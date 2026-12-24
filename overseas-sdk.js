@@ -1,0 +1,301 @@
+/* PopBurst ASMR · Overseas Platform SDK Adapter (YouTube Playables / Playgama Bridge v2 / CrazyGames v3 / Poki SDK)
+ * Includes Revenue-Optimized Ad Pacing:
+ * - Natural-breakpoint Interstitial/Midgame ads (90s initial grace + 150s cooldown, zero launch spam)
+ * - Rewarded Video ads across all 4 portals
+ * - Proper loadingStart/loadingStop, gameplayStart/gameplayStop, and platform audio mute sync
+ */
+window.PopOverseasSDK = (() => {
+  const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
+  const bootTs = Date.now();
+  const FIRST_AD_GRACE_MS = 90 * 1000;   // Never interrupt first 90s of onboarding
+  const INTERSTITIAL_CD_MS = 150 * 1000; // Minimum 2.5 min between interstitials
+  let lastInterstitialTs = 0;
+  let lastToyEnterTs = 0;
+  let adBusy = false;
+  let ytReadySent = false, cgInited = false, pgInited = false, pokiInited = false;
+  let inGameplay = false;
+
+  const safeAudioMute = (m) => { try { if (typeof ASMR !== 'undefined' && ASMR.setMuted) ASMR.setMuted(!!m); } catch (_) {} };
+  const safeAudioPause = () => { try { if (typeof ASMR !== 'undefined' && ASMR.suspendForBg) ASMR.suspendForBg(); } catch (_) {} };
+  const safeAudioResume = () => { try { if (typeof ASMR !== 'undefined' && ASMR.resumeFromBg) ASMR.resumeFromBg(); } catch (_) {} };
+
+  function applyPlatformUiPolicy() {
+    const inYT = platform === 'youtube' || (typeof window.ytgame !== 'undefined' && window.ytgame && window.ytgame.IN_PLAYABLES_ENV);
+    if (inYT) {
+      document.documentElement.classList.add('yt-playables-env');
+      ['lobbyPosterBtn', 'playPosterBtn', 'privacyLink'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+  }
+
+  function initYouTube() {
+    if (typeof window.ytgame === 'undefined' || !window.ytgame) return;
+    try {
+      if (window.ytgame.game && window.ytgame.game.firstFrameReady) window.ytgame.game.firstFrameReady();
+      if (window.ytgame.system) {
+        if (window.ytgame.system.isAudioEnabled) safeAudioMute(!window.ytgame.system.isAudioEnabled());
+        if (window.ytgame.system.onAudioEnabledChange) window.ytgame.system.onAudioEnabledChange(en => safeAudioMute(!en));
+        if (window.ytgame.system.onPause) window.ytgame.system.onPause(safeAudioPause);
+        if (window.ytgame.system.onResume) window.ytgame.system.onResume(safeAudioResume);
+      }
+      const sendReady = () => {
+        if (ytReadySent) return;
+        ytReadySent = true;
+        try { if (window.ytgame.game && window.ytgame.game.gameReady) window.ytgame.game.gameReady(); } catch (_) {}
+      };
+      if (document.readyState === 'complete') sendReady();
+      else window.addEventListener('load', sendReady, { once: true });
+      setTimeout(sendReady, 800);
+    } catch (_) {}
+  }
+
+  async function initCrazyGames() {
+    if (cgInited || typeof window.CrazyGames === 'undefined' || !window.CrazyGames || !window.CrazyGames.SDK) return;
+    cgInited = true;
+    try {
+      if (window.CrazyGames.SDK.init) await window.CrazyGames.SDK.init();
+      const g = window.CrazyGames.SDK.game;
+      if (g) {
+        if (g.sdkGameLoadingStart) g.sdkGameLoadingStart();
+        else if (g.loadingStart) g.loadingStart();
+        if (g.settings && typeof g.settings.muteAudio === 'boolean') safeAudioMute(g.settings.muteAudio);
+        if (g.addSettingsChangeListener) {
+          g.addSettingsChangeListener((newSettings) => {
+            if (newSettings && typeof newSettings.muteAudio === 'boolean') safeAudioMute(newSettings.muteAudio);
+          });
+        }
+        setTimeout(() => {
+          try {
+            if (g.sdkGameLoadingStop) g.sdkGameLoadingStop();
+            else if (g.loadingStop) g.loadingStop();
+          } catch (_) {}
+        }, 120);
+      }
+    } catch (_) {}
+  }
+
+  async function initPlaygama() {
+    if (pgInited || typeof window.bridge === 'undefined' || !window.bridge) return;
+    pgInited = true;
+    try {
+      if (window.bridge.initialize) await window.bridge.initialize();
+      if (window.bridge.platform && window.bridge.platform.sendMessage) {
+        window.bridge.platform.sendMessage('game_ready');
+      }
+      if (window.bridge.advertisement && window.bridge.advertisement.setMinimumDelayBetweenInterstitial) {
+        window.bridge.advertisement.setMinimumDelayBetweenInterstitial(120);
+      }
+      if (window.bridge.game && window.bridge.game.on) {
+        window.bridge.game.on('visibility_state_changed', s => (s === 'hidden' ? safeAudioPause() : safeAudioResume()));
+        window.bridge.game.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
+      }
+      if (window.bridge.platform && window.bridge.platform.on) {
+        window.bridge.platform.on('audio_state_changed', enabled => safeAudioMute(!enabled));
+      }
+    } catch (_) {}
+  }
+
+  async function initPoki() {
+    if (pokiInited || typeof window.PokiSDK === 'undefined' || !window.PokiSDK) return;
+    pokiInited = true;
+    try {
+      await window.PokiSDK.init();
+      window.PokiSDK.gameLoadingFinished && window.PokiSDK.gameLoadingFinished();
+    } catch (_) {}
+  }
+
+  function gameplayStart() {
+    lastToyEnterTs = Date.now();
+    if (inGameplay) return;
+    inGameplay = true;
+    try {
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.gameplayStart) {
+        window.CrazyGames.SDK.game.gameplayStart();
+      }
+      if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart();
+      if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
+        window.bridge.platform.sendMessage('gameplay_started');
+      }
+    } catch (_) {}
+  }
+
+  function gameplayStop() {
+    if (!inGameplay) return;
+    inGameplay = false;
+    try {
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.gameplayStop) {
+        window.CrazyGames.SDK.game.gameplayStop();
+      }
+      if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop();
+      if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
+        window.bridge.platform.sendMessage('gameplay_stopped');
+      }
+    } catch (_) {}
+  }
+
+  function maybeShowInterstitial(reason) {
+    if (adBusy) return false;
+    const now = Date.now();
+    if (now - bootTs < FIRST_AD_GRACE_MS) return false;
+    if (lastInterstitialTs && now - lastInterstitialTs < INTERSTITIAL_CD_MS) return false;
+    if (lastToyEnterTs && now - lastToyEnterTs < 20000) return false; // played at least 20s
+
+    // 1. Playgama Bridge Interstitial
+    if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showInterstitial) {
+      adBusy = true;
+      lastInterstitialTs = now;
+      gameplayStop();
+      const onState = state => {
+        if (state === 'opened') safeAudioPause();
+        if (state === 'closed' || state === 'failed') {
+          adBusy = false;
+          safeAudioResume();
+          try { window.bridge.advertisement.off && window.bridge.advertisement.off('interstitial_state_changed', onState); } catch (_) {}
+        }
+      };
+      try {
+        window.bridge.advertisement.on && window.bridge.advertisement.on('interstitial_state_changed', onState);
+        window.bridge.advertisement.showInterstitial();
+        return true;
+      } catch (_) { adBusy = false; safeAudioResume(); }
+    }
+
+    // 2. CrazyGames Midgame Interstitial
+    if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
+      adBusy = true;
+      lastInterstitialTs = now;
+      gameplayStop();
+      safeAudioPause();
+      try {
+        window.CrazyGames.SDK.ad.requestAd('midgame', {
+          adStarted: () => safeAudioPause(),
+          adFinished: () => { adBusy = false; safeAudioResume(); },
+          adError: () => { adBusy = false; safeAudioResume(); },
+        });
+        return true;
+      } catch (_) { adBusy = false; safeAudioResume(); }
+    }
+
+    // 3. YouTube Playables Interstitial
+    if (typeof window.ytgame !== 'undefined' && window.ytgame && window.ytgame.ads && window.ytgame.ads.requestInterstitialAd) {
+      adBusy = true;
+      lastInterstitialTs = now;
+      safeAudioPause();
+      window.ytgame.ads.requestInterstitialAd().then(() => {
+        adBusy = false; safeAudioResume();
+      }).catch(() => {
+        adBusy = false; safeAudioResume();
+      });
+      return true;
+    }
+
+    // 4. Poki Commercial Break
+    if (typeof window.PokiSDK !== 'undefined' && window.PokiSDK && window.PokiSDK.commercialBreak) {
+      adBusy = true;
+      lastInterstitialTs = now;
+      gameplayStop();
+      safeAudioPause();
+      window.PokiSDK.commercialBreak().then(() => {
+        adBusy = false; safeAudioResume();
+      }).catch(() => {
+        adBusy = false; safeAudioResume();
+      });
+      return true;
+    }
+
+    return false;
+  }
+
+  function showRewardedAd({ rewardName, title, onReward, onToast, onFallback }) {
+    if (adBusy) return true;
+
+    // 1. YouTube Playables Rewarded Ad
+    if (typeof window.ytgame !== 'undefined' && window.ytgame && window.ytgame.ads && window.ytgame.ads.requestRewardedAd) {
+      adBusy = true;
+      safeAudioPause();
+      window.ytgame.ads.requestRewardedAd(rewardName || 'free_gems').then(earned => {
+        adBusy = false; safeAudioResume();
+        if (earned) { lastInterstitialTs = Date.now(); onReward && onReward(); }
+        else onToast && onToast('Watch the full ad to claim your reward 🎬');
+      }).catch(() => {
+        adBusy = false; safeAudioResume();
+        onToast && onToast('Ad unavailable right now, please try again');
+      });
+      return true;
+    }
+
+    // 2. Playgama Bridge v2 Rewarded Ad
+    if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showRewarded) {
+      adBusy = true;
+      let handled = false;
+      gameplayStop();
+      const onState = state => {
+        if (state === 'opened') safeAudioPause();
+        if (state === 'rewarded') { handled = true; lastInterstitialTs = Date.now(); onReward && onReward(); }
+        if (state === 'closed' || state === 'failed') {
+          adBusy = false;
+          safeAudioResume();
+          try { window.bridge.advertisement.off && window.bridge.advertisement.off('rewarded_state_changed', onState); } catch (_) {}
+          if (state === 'failed' && !handled) onToast && onToast('Ad unavailable right now, please try again');
+        }
+      };
+      try {
+        window.bridge.advertisement.on && window.bridge.advertisement.on('rewarded_state_changed', onState);
+        const placement = (title && /涡轮|喷头|Turbo/i.test(title)) ? 'turbo_booster'
+          : (title && /锤|敲碎|Hammer/i.test(title)) ? 'hammer_revive'
+          : (title && /复活|护盾|清孔|磁铁|空罐/i.test(title)) ? 'puzzle_booster'
+          : 'free_gems';
+        window.bridge.advertisement.showRewarded(placement);
+        return true;
+      } catch (_) { adBusy = false; safeAudioResume(); }
+    }
+
+    // 3. CrazyGames SDK v3 Rewarded Ad
+    if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
+      adBusy = true;
+      gameplayStop();
+      safeAudioPause();
+      try {
+        window.CrazyGames.SDK.ad.requestAd('rewarded', {
+          adStarted: () => safeAudioPause(),
+          adFinished: () => {
+            adBusy = false; safeAudioResume();
+            lastInterstitialTs = Date.now();
+            onReward && onReward();
+          },
+          adError: () => {
+            adBusy = false; safeAudioResume();
+            onToast && onToast('Ad unavailable right now, please try again');
+          },
+        });
+        return true;
+      } catch (_) { adBusy = false; safeAudioResume(); }
+    }
+
+    // 4. Poki SDK Rewarded Break
+    if (typeof window.PokiSDK !== 'undefined' && window.PokiSDK && window.PokiSDK.rewardedBreak) {
+      adBusy = true;
+      gameplayStop();
+      safeAudioPause();
+      window.PokiSDK.rewardedBreak().then(success => {
+        adBusy = false; safeAudioResume();
+        if (success) { lastInterstitialTs = Date.now(); onReward && onReward(); }
+        else onToast && onToast('Watch the full ad to claim your reward 🎬');
+      }).catch(() => {
+        adBusy = false; safeAudioResume();
+        onToast && onToast('Ad unavailable right now, please try again');
+      });
+      return true;
+    }
+
+    return false;
+  }
+
+  function boot() { applyPlatformUiPolicy(); initYouTube(); initCrazyGames(); initPlaygama(); initPoki(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+
+  return { platform, gameplayStart, gameplayStop, maybeShowInterstitial, showRewardedAd };
+})();

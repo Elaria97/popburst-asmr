@@ -6,7 +6,7 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.17';
+  const BUILD_VERSION = '9.0.18';
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
   const FIRST_AD_GRACE_MS = 60 * 1000;   // Gentle grace period for non-Bridge portals
@@ -48,9 +48,25 @@ window.PopOverseasSDK = (() => {
   let cgLastSignalTs = 0;
 
   const safeAudioMute = (m) => {
-    try { if (typeof ASMR !== 'undefined' && ASMR.setMuted) ASMR.setMuted(!!m); } catch (_) {}
+    try {
+      if (typeof ASMR !== 'undefined') {
+        if (ASMR.setPlatformMuted) ASMR.setPlatformMuted(!!m);
+        else if (ASMR.setMuted) ASMR.setMuted(!!m);
+      }
+    } catch (_) {}
     try { window.dispatchEvent(new CustomEvent('popasmr:audiosync')); } catch (_) {}
   };
+  const safeFocusIframe = () => {
+    try {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && typeof document.hasFocus === 'function' && !document.hasFocus()) {
+        window.focus();
+      }
+    } catch (_) {}
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pointerdown', safeFocusIframe, { passive: true, capture: true });
+    window.addEventListener('touchstart', safeFocusIframe, { passive: true, capture: true });
+  }
   const safeGamePause = () => {
     try { if (typeof window.__POP_SET_PAUSED === 'function') window.__POP_SET_PAUSED(true); } catch (_) {}
   };
@@ -479,8 +495,22 @@ window.PopOverseasSDK = (() => {
           pgPlatformLang = String(window.bridge.platform.language);
         }
       } catch (_) {}
-      if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean' && !window.bridge.platform.isAudioEnabled) {
-        safeAudioMute(true);
+      // Subscribe to lifecycle/audio/pause events BEFORE async storage.get() so focus/audio transitions during boot are never missed
+      if (window.bridge.game && window.bridge.game.on) {
+        window.bridge.game.on('visibility_state_changed', s => {
+          if (s === 'hidden') { syncStorage(true); safeAudioPause(); }
+          else safeAudioResume();
+        });
+      }
+      if (window.bridge.platform && window.bridge.platform.on) {
+        window.bridge.platform.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
+        window.bridge.platform.on('audio_state_changed', enabled => safeAudioMute(!enabled));
+      }
+      if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean') {
+        safeAudioMute(!window.bridge.platform.isAudioEnabled);
+      }
+      if (window.bridge.platform && window.bridge.platform.isPaused === true) {
+        safeAudioPause();
       }
       if (window.bridge.advertisement && window.bridge.advertisement.interstitialState === 'opened') {
         safeAudioPause();
@@ -497,21 +527,14 @@ window.PopOverseasSDK = (() => {
           }
         } catch (_) {}
       }
+      if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean') {
+        safeAudioMute(!window.bridge.platform.isAudioEnabled);
+      }
       if (window.bridge.platform && window.bridge.platform.sendMessage) {
         reportLoadProgress(100);
         window.bridge.platform.sendMessage('game_ready');
       }
       try { window.dispatchEvent(new CustomEvent('popasmr:sdksync')); } catch (_) {}
-      if (window.bridge.game && window.bridge.game.on) {
-        window.bridge.game.on('visibility_state_changed', s => {
-          if (s === 'hidden') { syncStorage(true); safeAudioPause(); }
-          else safeAudioResume();
-        });
-      }
-      if (window.bridge.platform && window.bridge.platform.on) {
-        window.bridge.platform.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
-        window.bridge.platform.on('audio_state_changed', enabled => safeAudioMute(!enabled));
-      }
     } catch (_) {
       pgReady = true;
       flushPendingEvents();
@@ -618,6 +641,7 @@ window.PopOverseasSDK = (() => {
         done = true;
         clearTimeout(watchdog);
         adBusy = false;
+        safeFocusIframe();
         safeAudioResume();
         if (wasInGameplay && activeScene !== 'lobby') gameplayStart();
         try { window.bridge.advertisement.off && window.bridge.advertisement.off('interstitial_state_changed', onState); } catch (_) {}
@@ -725,6 +749,7 @@ window.PopOverseasSDK = (() => {
         done = true;
         clearTimeout(watchdog);
         adBusy = false;
+        safeFocusIframe();
         safeAudioResume();
         if (wasInGameplay && activeScene !== 'lobby') gameplayStart();
         try { window.bridge.advertisement.off && window.bridge.advertisement.off('rewarded_state_changed', onState); } catch (_) {}

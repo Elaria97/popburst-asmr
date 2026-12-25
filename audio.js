@@ -5,7 +5,7 @@ const ASMR = (() => {
   let ctx = null, master = null, comp = null;
   let panBank = null, silentBuf = null;
   let whiteBuf = null, pinkBuf = null;
-  let muted = false, stereo = true, volume = 0.85, unlocked = false;
+  let userMuted = false, platformMuted = false, muted = false, stereo = true, volume = 0.85, unlocked = false;
   let needsGestureWake = true;
   let bgSuspended = false;
   let lastClockWall = 0, lastClockAudio = -1, frozenStrikes = 0, lastStrikeWall = 0;
@@ -336,6 +336,7 @@ const ASMR = (() => {
   }
 
   function ensure(fromGesture = false) {
+    if (muted) return null;
     if (!fromGesture && (bgSuspended || (typeof document !== 'undefined' && document.hidden))) return null;
     if (fromGesture) {
       bgSuspended = false;
@@ -4634,39 +4635,84 @@ const ASMR = (() => {
     vibe(10);
   }
 
+  function applyEffectiveMuteState(fromUserGesture = false) {
+    muted = !!(userMuted || platformMuted);
+    clearTimeout(muteSuspendTimer); muteSuspendTimer = null;
+    if (muted) {
+      clearPendingSfxTimers();
+      clearTimeout(candleCrackleTimer); candleCrackleTimer = null;
+      clearTimeout(natureEventTimer); natureEventTimer = null;
+      try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(0); } catch (_) {}
+      if (master && ctx && ctx.state !== 'closed') {
+        try {
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          if (platformMuted) master.gain.setValueAtTime(0, ctx.currentTime);
+          else master.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+        } catch (_) {}
+      }
+      if (ctx && isCtxRunning(ctx) && typeof ctx.suspend === 'function') {
+        if (platformMuted) {
+          safePromise(ctx.suspend()).catch(() => {});
+        } else {
+          muteSuspendTimer = setTimeout(() => {
+            muteSuspendTimer = null;
+            if (muted && ctx && isCtxRunning(ctx) && typeof ctx.suspend === 'function') safePromise(ctx.suspend()).catch(() => {});
+          }, 140);
+        }
+      }
+    } else {
+      if (fromUserGesture) {
+        wakeFromGesture();
+      } else if (!bgSuspended && !(typeof document !== 'undefined' && document.hidden)) {
+        if (ctx && ctx.state !== 'closed' && !isCtxRunning(ctx) && !resumeInFlight && typeof ctx.resume === 'function') {
+          const localCtx = ctx;
+          resumeInFlight = true;
+          safePromise(localCtx.resume()).then(() => {
+            if (ctx !== localCtx) return;
+            resumeInFlight = false;
+            if (!isCtxRunning(localCtx) || muted) return;
+            needsGestureWake = false;
+            unlocked = true;
+            lastClockWall = performance.now();
+            lastClockAudio = localCtx.currentTime || 0;
+            frozenStrikes = 0;
+            if (master) {
+              try {
+                master.gain.cancelScheduledValues(localCtx.currentTime);
+                master.gain.setValueAtTime(volume, localCtx.currentTime);
+              } catch (_) {}
+            }
+            rearmAmbientDetailTimers();
+          }).catch(() => {
+            if (ctx === localCtx) resumeInFlight = false;
+          });
+        }
+      }
+      if (master && ctx && ctx.state !== 'closed') {
+        try {
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setTargetAtTime(volume, ctx.currentTime, 0.02);
+        } catch (_) {}
+      }
+      rearmAmbientDetailTimers();
+    }
+  }
+
   return {
     unlock: wakeFromGesture,
     wakeFromGesture,
     isHealthy,
     get unlocked() { return unlocked; },
-    get muted() { return muted; },
+    get muted() { return userMuted; },
+    get platformMuted() { return platformMuted; },
+    get effectiveMuted() { return muted; },
     setMuted(m) {
-      muted = !!m;
-      clearTimeout(muteSuspendTimer); muteSuspendTimer = null;
-      if (muted) {
-        clearPendingSfxTimers();
-        clearTimeout(candleCrackleTimer); candleCrackleTimer = null;
-        clearTimeout(natureEventTimer); natureEventTimer = null;
-        if (master && ctx && ctx.state !== 'closed') {
-          try {
-            master.gain.cancelScheduledValues(ctx.currentTime);
-            master.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
-          } catch (_) {}
-        }
-        muteSuspendTimer = setTimeout(() => {
-          muteSuspendTimer = null;
-          if (muted && ctx && isCtxRunning(ctx) && typeof ctx.suspend === 'function') safePromise(ctx.suspend()).catch(() => {});
-        }, 160);
-      } else {
-        wakeFromGesture();
-        if (master && ctx && ctx.state !== 'closed') {
-          try {
-            master.gain.cancelScheduledValues(ctx.currentTime);
-            master.gain.setTargetAtTime(volume, ctx.currentTime, 0.02);
-          } catch (_) {}
-        }
-        rearmAmbientDetailTimers();
-      }
+      userMuted = !!m;
+      applyEffectiveMuteState(true);
+    },
+    setPlatformMuted(m) {
+      platformMuted = !!m;
+      applyEffectiveMuteState(false);
     },
     suspendForBg() {
       bgSuspended = true;
@@ -4695,6 +4741,12 @@ const ASMR = (() => {
         lastClockWall = performance.now();
         lastClockAudio = ctx.currentTime || 0;
         frozenStrikes = 0;
+        if (master) {
+          try {
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.setTargetAtTime(volume, ctx.currentTime, 0.02);
+          } catch (_) {}
+        }
         rearmAmbientDetailTimers();
         return;
       }
@@ -4705,12 +4757,18 @@ const ASMR = (() => {
         safePromise(localCtx.resume()).then(() => {
           if (ctx !== localCtx) return;
           resumeInFlight = false;
-          if (!isCtxRunning(localCtx)) return;
+          if (!isCtxRunning(localCtx) || muted) return;
           needsGestureWake = false;
           unlocked = true;
           lastClockWall = performance.now();
           lastClockAudio = localCtx.currentTime || 0;
           frozenStrikes = 0;
+          if (master) {
+            try {
+              master.gain.cancelScheduledValues(localCtx.currentTime);
+              master.gain.setTargetAtTime(volume, localCtx.currentTime, 0.02);
+            } catch (_) {}
+          }
           rearmAmbientDetailTimers();
         }).catch(() => {
           if (ctx === localCtx) resumeInFlight = false;

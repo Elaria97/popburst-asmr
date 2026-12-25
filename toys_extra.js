@@ -1800,9 +1800,12 @@ const ToyExtra = (() => {
       ctx.save(); ctx.globalAlpha = st.life * 0.34; ctx.fillStyle = '#FFFFFF';
       ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
-    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(cx - 118, 92, 236, 30, 15); ctx.fill();
-    ctx.fillStyle = '#B45309'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(`🍿 ${fl.name} · 已爆 ${pcPopped}/${pcKernels.length} · ${Math.round(60 + pcHeat * 170)}°C`, cx, 107);
+    const pcHudMsg = `🍿 ${fl.name} · 已爆 ${pcPopped}/${pcKernels.length} · ${Math.round(60 + pcHeat * 170)}°C`;
+    ctx.font = 'bold 12px sans-serif';
+    const pcHudW = Math.min(W - 20, Math.max(220, ctx.measureText(pcHudMsg).width + 30));
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(cx - pcHudW * 0.5, 92, pcHudW, 30, 15); ctx.fill();
+    ctx.fillStyle = '#B45309'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(pcHudMsg, cx, 107, pcHudW - 18);
   }
 
   function drawBubble(ctx, b) {
@@ -2048,13 +2051,16 @@ const ToyExtra = (() => {
       ctx.restore();
     }
 
-    // 6. 顶部半透明毛玻璃计数胶囊
+    // 6. 顶部半透明毛玻璃计数胶囊（动态适配中英文宽度）
     ctx.save();
+    const bbHudMsg = `✨ 已戳破 ${bbPopCount} 颗彩虹泡泡`;
+    ctx.font = 'bold 12px sans-serif';
+    const bbHudW = Math.min(W - 20, Math.max(192, ctx.measureText(bbHudMsg).width + 30));
     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.beginPath(); ctx.roundRect(cx - 96, 90, 192, 28, 14); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(cx - bbHudW * 0.5, 90, bbHudW, 28, 14); ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = '#0369A1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(`✨ 已戳破 ${bbPopCount} 颗彩虹泡泡`, cx, 104);
+    ctx.fillStyle = '#0369A1'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(bbHudMsg, cx, 104, bbHudW - 18);
     ctx.restore();
   }
 

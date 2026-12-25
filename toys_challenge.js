@@ -591,12 +591,15 @@ const ToyChallenge = (() => {
     ctx.restore();
     ctx.restore();
 
-    // 按住提示气泡（仅开局首关显示）
+    // 按住提示气泡（仅开局首关显示，动态测量文本宽度确保英文与中文均完整包裹零溢出）
     if (brPhase === 'idle' && brScore === 0) {
+      const tipMsg = '👇 长按屏幕伸长桥杆，松手放桥！';
+      ctx.font = 'bold 12.5px sans-serif';
+      const tipW = Math.min(W - 20, Math.max(208, ctx.measureText(tipMsg).width + 32));
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.beginPath(); ctx.roundRect(W * 0.5 - 104, gy - 116, 208, 34, 17); ctx.fill();
-      ctx.fillStyle = '#7C3AED'; ctx.font = 'bold 12.5px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('👇 长按屏幕伸长桥杆，松手放桥！', W * 0.5, gy - 99);
+      ctx.beginPath(); ctx.roundRect(W * 0.5 - tipW * 0.5, gy - 116, tipW, 34, 17); ctx.fill();
+      ctx.fillStyle = '#7C3AED'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(tipMsg, W * 0.5, gy - 99, tipW - 18);
     }
 
     // 坠崖失败居中提示卡片（严格水平/视觉居中，绝不偏左或被刘海/底栏遮挡！）
@@ -2373,12 +2376,15 @@ const ToyChallenge = (() => {
       ctx.fillStyle = bok; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
     });
 
-    // 顶部法式奶油糖果招牌胶囊
+    // 顶部法式奶油糖果招牌胶囊（动态适配中英文宽度）
+    const soHudMsg = `🍬 第 ${soLevel}/6 关 · 已走 ${soMoves} 步${soLevel >= 3 ? ' · 含金箔盲盒糖' : ''}`;
+    ctx.font = 'bold 12px sans-serif';
+    const soHudW = Math.min(W - 20, Math.max(230, ctx.measureText(soHudMsg).width + 30));
     ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
-    ctx.beginPath(); ctx.roundRect(W * 0.5 - 126, 86, 252, 32, 16); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(W * 0.5 - soHudW * 0.5, 86, soHudW, 32, 16); ctx.fill();
     ctx.strokeStyle = '#F9A8D4'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9D174D'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(`🍬 第 ${soLevel}/6 关 · 已走 ${soMoves} 步${soLevel >= 3 ? ' · 含金箔盲盒糖' : ''}`, W * 0.5, 102);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9D174D';
+    ctx.fillText(soHudMsg, W * 0.5, 102, soHudW - 18);
 
     const rects = getSortJarRects();
 

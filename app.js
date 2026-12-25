@@ -28,15 +28,15 @@
     { id: 'sq_mochi', cat: 'squishy', toy: 'squishy', sub: 'sq_mochi', name: '芝士烤年糕', desc: '两半拉开 · 芝士瀑布拉丝', tag: '拉丝', bg: 'linear-gradient(145deg,#FFF7E8,#F0DCC0)', img: 'assets/sq_mochi.webp' },
     { id: 'slime', cat: 'squishy', toy: 'slime', name: '拟真史莱姆', desc: '冰淇淋厚膏 · 自由加珠子亮粉', tag: '5材质', bg: 'linear-gradient(145deg,#FFF5E0,#FFE8F0)', img: 'assets/cv_slime.webp', cover: true },
 
-    // --- 🌿 写实美食 & 强迫症馆（16 款 · 爆款前置，限定放第3/6/7位首屏高曝光）---
+    // --- 🌿 写实美食 & 强迫症馆（16 款 · 镰刀割韭菜#1、冰糖葫芦#2、限定火漆印章#3首屏曝光、手剥玉米#4）---
+    { id: 'ocd_chives', cat: 'ocd', toy: 'ocd', sub: 'chives', name: '镰刀割韭菜', desc: '湿土晨露 · 一茬接一茬', tag: '热门', bg: 'linear-gradient(145deg,#DCFCE7,#86EFAC)', img: 'assets/cv_chives.webp', cover: true },
     { id: 'food_tanghulu', cat: 'ocd', toy: 'food', sub: 'tanghulu', name: '冰糖葫芦', desc: '铜锅熬糖 · 晶莹脆壳咔嚓咬', tag: '热门', bg: 'linear-gradient(145deg,#FFF1E6,#FFD2B8)', img: 'assets/cv_tanghulu.webp', cover: true, playCost: 15 },
-    { id: 'food_corn_peel', cat: 'ocd', toy: 'food', sub: 'corn_peel', name: '手剥玉米粒', desc: '117粒啵嗒剥空 · 露蜂窝玉米芯', tag: '爆款', bg: 'linear-gradient(145deg,#FFF9D6,#FDE68A)', img: 'assets/cv_corn_peel.webp', cover: true, playCost: 15 },
     { id: 'ex_wax_seal', cat: 'ocd', toy: 'extra', sub: 'wax_seal', name: '复古火漆印章', desc: '混色大理石蜡 · 精雕浮雕+24K描金', tag: '限定', bg: 'linear-gradient(145deg,#FDF2F8,#FDE6D8)', img: 'assets/cv_ex_wax.webp', cover: true, isNew: true, adLock: true, unlockCost: 120 },
+    { id: 'food_corn_peel', cat: 'ocd', toy: 'food', sub: 'corn_peel', name: '手剥玉米粒', desc: '117粒啵嗒剥空 · 露蜂窝玉米芯', tag: '爆款', bg: 'linear-gradient(145deg,#FFF9D6,#FDE68A)', img: 'assets/cv_corn_peel.webp', cover: true, playCost: 15 },
     { id: 'craft_tape', cat: 'ocd', toy: 'craft', sub: 'tape', name: '撕封箱胶带', desc: '瓦楞快递箱 · 真开箱蹦3D盲盒', tag: '超爽', bg: 'linear-gradient(145deg,#F3E6D3,#DFC4A0)', img: 'assets/cv_tape.webp', cover: true, playCost: 10 },
     { id: 'kit_egg', cat: 'ocd', toy: 'kitchen', sub: 'egg', name: '碗沿敲鸡蛋', desc: '咔嗒磕裂蛋壳 · 滑出Q弹金蛋黄', tag: '磕蛋', bg: 'linear-gradient(145deg,#FFF7E6,#F2E1C9)', img: 'assets/cv_egg.webp', cover: true, playCost: 10 },
     { id: 'kit_blender', cat: 'ocd', toy: 'kitchen', sub: 'blender', name: '破壁榨汁机', desc: '投鲜果冰块 · 高速旋涡打奶昔', tag: '限定', bg: 'linear-gradient(145deg,#FFF0F3,#FDE8D8)', img: 'assets/cv_blender.webp', cover: true, adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'ex_popcorn', cat: 'ocd', toy: 'extra', sub: 'popcorn', name: '噼啪爆米花', desc: '黄油铜锅加热 · 4 口味满锅连爆', tag: '限定', bg: 'linear-gradient(145deg,#FFF7ED,#FED7AA)', img: 'assets/cv_ex_popcorn.webp', cover: true, isNew: true, adLock: true, unlockCost: 120, playCost: 10 },
-    { id: 'ocd_chives', cat: 'ocd', toy: 'ocd', sub: 'chives', name: '镰刀割韭菜', desc: '湿土晨露 · 一茬接一茬', tag: '热门', bg: 'linear-gradient(145deg,#DCFCE7,#86EFAC)', img: 'assets/cv_chives.webp', cover: true },
     { id: 'craft_mochi_pound', cat: 'ocd', toy: 'craft', sub: 'mochi_pound', name: '木槌打麻糍', desc: '花岗岩臼咚噗叽 · 黄豆粉软糯', tag: '好评', bg: 'linear-gradient(145deg,#FFF4E0,#EED4AE)', img: 'assets/cv_mochi_pound.webp', cover: true, playCost: 15 },
     { id: 'kit_peel', cat: 'ocd', toy: 'kitchen', sub: 'peel', name: '削果皮/蔬菜', desc: '3D不锈钢刨刀 · 削出超长卷皮', tag: '刨皮', bg: 'linear-gradient(145deg,#FFF3E4,#F6DEC4)', img: 'assets/cv_peel.webp', cover: true, playCost: 15 },
     { id: 'veggie_prep', cat: 'ocd', toy: 'veggie_prep', name: '田园切择菜', desc: '4档切薄黄瓜/莲藕 · 撕豆筋掐银芽', tag: '切菜', bg: 'linear-gradient(145deg,#F3EDE6,#E2D5C5)', img: 'assets/cv_veggie.webp', cover: true, playCost: 15 },

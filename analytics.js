@@ -41,10 +41,10 @@ const PopAnalytics = (() => {
 
   function getUid() {
     try {
-      let u = localStorage.getItem(UID_KEY);
+      let u = sessionStorage.getItem(UID_KEY);
       if (!u) {
         u = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-        localStorage.setItem(UID_KEY, u);
+        sessionStorage.setItem(UID_KEY, u);
       }
       return u;
     } catch (_) {
@@ -93,7 +93,7 @@ const PopAnalytics = (() => {
 
   let data = defaultData();
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
     if (saved && saved.toys && saved.funnel) {
       data = {
         ...defaultData(),
@@ -108,7 +108,7 @@ const PopAnalytics = (() => {
   let saveT = null;
   function persist(immediate = false) {
     const doSave = () => {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_) {}
+      try { sessionStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_) {}
     };
     if (immediate) { clearTimeout(saveT); saveT = null; doSave(); return; }
     if (!saveT) saveT = setTimeout(() => { saveT = null; doSave(); }, 800);

@@ -5,8 +5,8 @@ const PopGrowth = (() => {
   const PROPS_KEY = 'popasmr_props_v1';
   const EQUIP_KEY = 'popasmr_equip_v1';
 
-  const INITIAL_FREE_COINS = 180; // 新玩家首次进入免费体验积分 180💎（约先体验 10~12 局）
-  const DAILY_FREE_COINS = 80;    // 每日打卡免费送 80💎（约畅玩 4~6 局）
+  const INITIAL_FREE_COINS = 60; // 新玩家首次进入免费体验积分 180💎（约先体验 10~12 局）
+  const DAILY_FREE_COINS = 30;    // 每日打卡免费送 80💎（约畅玩 4~6 局）
   const AD_COINS_REWARD = 60;     // 看 1 次免费激励广告领 +60💎
   const SHARE_COINS_REWARD = 30;  // 分享给好友玩领 +30💎
   const WISH_COINS_REWARD = 20;   // 许愿墙写心愿领 +20💎

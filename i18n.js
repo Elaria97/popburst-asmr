@@ -251,7 +251,7 @@ const PopI18n = (() => {
     setTxt('#pmPosterLabel', isEn() ? 'Share Poster' : '分享战绩海报');
     setTxt('#pmStereoLabel', isEn() ? '3D Stereo' : '耳机立体声');
     setTxt('#audioTip', t('audioTip', '🎧 点击画面开启立体声 ASMR 音效'));
-    setTxt('.ad-banner-l b', isEn() ? '🎁 Free Gems · Unlock 16 Exclusive Toys' : '🎁 免费领积分 · 解锁 16 款限定玩具');
+    setTxt('.ad-banner-l b', isEn() ? '🎁 Free Gems · Unlock 15 Exclusive Toys' : '🎁 免费领积分 · 解锁 15 款限定玩具');
     setTxt('#openEarnBtn', isEn() ? 'Free Gems' : '免费领');
     setTxt('.ctab[data-cat="challenge"]', isEn() ? '⚡ Puzzles' : '⚡ 烧脑闯关');
     setTxt('.ctab[data-cat="fav"]', isEn() ? '❤️ Favs' : '❤️ 收藏');

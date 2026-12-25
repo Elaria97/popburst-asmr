@@ -161,9 +161,15 @@
     } catch (_) { return 0; }
   })();
   let scoreSaveTimer = null;
+  let lastSavedScore = score;
   function saveScore(immediate = false) {
+    if (score === lastSavedScore) {
+      if (immediate && scoreSaveTimer) { clearTimeout(scoreSaveTimer); scoreSaveTimer = null; }
+      return;
+    }
     if (immediate) {
       clearTimeout(scoreSaveTimer); scoreSaveTimer = null;
+      lastSavedScore = score;
       try { localStorage.setItem('popasmr_score', String(score)); } catch (_) {}
       if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
       return;
@@ -171,9 +177,11 @@
     if (!scoreSaveTimer) {
       scoreSaveTimer = setTimeout(() => {
         scoreSaveTimer = null;
+        if (score === lastSavedScore) return;
+        lastSavedScore = score;
         try { localStorage.setItem('popasmr_score', String(score)); } catch (_) {}
-      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
-      }, 800);
+        if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
+      }, 4000);
     }
   }
   let particles = [], floats = [], shakeMag = 0;
@@ -278,17 +286,25 @@
   let playPrefs = {};
   try { playPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (_) { playPrefs = {}; }
   let prefSaveTimer = null;
+  let playPrefsDirty = false;
   function savePlayPrefs(immediate = false) {
+    if (!playPrefsDirty) {
+      if (immediate && prefSaveTimer) { clearTimeout(prefSaveTimer); prefSaveTimer = null; }
+      return;
+    }
     if (immediate) {
       clearTimeout(prefSaveTimer); prefSaveTimer = null;
+      playPrefsDirty = false;
       try { localStorage.setItem(PREFS_KEY, JSON.stringify(playPrefs)); } catch (_) {}
       return;
     }
     if (!prefSaveTimer) {
       prefSaveTimer = setTimeout(() => {
         prefSaveTimer = null;
+        if (!playPrefsDirty) return;
+        playPrefsDirty = false;
         try { localStorage.setItem(PREFS_KEY, JSON.stringify(playPrefs)); } catch (_) {}
-      }, 900);
+      }, 6000);
     }
   }
   function recordPlayOpen(cardId) {
@@ -297,7 +313,8 @@
     e.opens += 1;
     e.lastAt = Date.now();
     playPrefs[cardId] = e;
-    savePlayPrefs(true);
+    playPrefsDirty = true;
+    savePlayPrefs(false);
   }
   function recordPlayPts(cardId, pts) {
     if (!cardId || !pts) return;
@@ -305,6 +322,7 @@
     e.pts += Math.max(1, pts);
     e.lastAt = Date.now();
     playPrefs[cardId] = e;
+    playPrefsDirty = true;
     savePlayPrefs(false);
   }
   function syncActiveCardBySub(toyId, subId) {
@@ -1042,7 +1060,7 @@
     }
     releaseAllInput();
     saveScore(true);
-    savePlayPrefs(true);
+    savePlayPrefs(false);
     if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('back');
     if (active && active.onExit) active.onExit();
     curScreen = 'lobby';
@@ -1777,7 +1795,7 @@
   window.addEventListener('popasmr:cloudsync', () => {
     try {
       const n = Number(localStorage.getItem('popasmr_score') || 0);
-      if (Number.isFinite(n) && n > score) { score = n; syncScore(false); }
+      if (Number.isFinite(n) && n > score) { score = n; lastSavedScore = n; syncScore(false); }
       const rf = JSON.parse(localStorage.getItem(FAVS_KEY) || '[]');
       if (Array.isArray(rf)) { favIds = rf.filter(id => CATALOG_BY_ID.has(id)); syncFavUI(); }
       markShelfDirty();

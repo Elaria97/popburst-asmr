@@ -156,11 +156,21 @@ const PopGrowth = (() => {
     return false;
   }
 
-  function recordPlay() {
+  let playCountTimer = null;
+  let pendingDailyPlays = 0;
+  function flushPendingPlays() {
+    if (playCountTimer) { clearTimeout(playCountTimer); playCountTimer = null; }
+    if (!pendingDailyPlays) return;
     const st = getDailyState();
-    st.plays = (st.plays || 0) + 1;
+    st.plays = (st.plays || 0) + pendingDailyPlays;
+    pendingDailyPlays = 0;
     saveDailyState(st);
   }
+  function recordPlay() {
+    pendingDailyPlays += 1;
+    if (!playCountTimer) playCountTimer = setTimeout(flushPendingPlays, 5000);
+  }
+  if (typeof window !== 'undefined') { window.addEventListener('pagehide', flushPendingPlays); }
 
   // 一键分享领积分（支持从积分中心、积分不足弹窗、海报弹窗统一触发）
   let shareBusy = false;

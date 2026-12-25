@@ -6,7 +6,7 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.9';
+  const BUILD_VERSION = '9.0.10';
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
   const FIRST_AD_GRACE_MS = 60 * 1000;   // Gentle grace period for non-Bridge portals
@@ -37,6 +37,7 @@ window.PopOverseasSDK = (() => {
   let lastLevelStartKey = '';
   let lastLevelStartTs = 0;
   const pendingEvents = [];
+  const pendingPlatformMsgs = [];
   let cgGameplayActive = false;
   let cgPendingStopTimer = null;
   let cgPendingStartTimer = null;
@@ -71,6 +72,15 @@ window.PopOverseasSDK = (() => {
   }
 
   function flushPendingEvents() {
+    while (pendingPlatformMsgs.length > 0) {
+      const [name, opts] = pendingPlatformMsgs.shift();
+      try {
+        if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
+          if (opts && typeof opts === 'object') window.bridge.platform.sendMessage(name, opts);
+          else window.bridge.platform.sendMessage(name);
+        }
+      } catch (_) {}
+    }
     while (pendingEvents.length > 0) {
       const [ev, data] = pendingEvents.shift();
       sendBridgeEvent(ev, data);
@@ -177,6 +187,10 @@ window.PopOverseasSDK = (() => {
   }
 
   function sendPlatformMsg(name, options) {
+    if (platform === 'playgama' && !pgReady) {
+      if (pendingPlatformMsgs.length < 16) pendingPlatformMsgs.push([name, options]);
+      return;
+    }
     try {
       if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
         if (options && typeof options === 'object') window.bridge.platform.sendMessage(name, options);
@@ -407,8 +421,8 @@ window.PopOverseasSDK = (() => {
     if (pgInited || typeof window.bridge === 'undefined' || !window.bridge) return;
     pgInited = true;
     try {
-      try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       if (window.bridge.initialize) await window.bridge.initialize();
+      try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       pgReady = true;
       flushPendingEvents();
       // Read platform language per Playgama Bridge SDK checklist
@@ -516,9 +530,7 @@ window.PopOverseasSDK = (() => {
     try {
       cgEmitStart();
       if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart();
-      if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
-        window.bridge.platform.sendMessage('gameplay_started');
-      }
+      sendPlatformMsg('gameplay_started');
     } catch (_) {}
   }
 
@@ -531,9 +543,7 @@ window.PopOverseasSDK = (() => {
     try {
       cgEmitStop(!!immediate);
       if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop();
-      if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
-        window.bridge.platform.sendMessage('gameplay_stopped');
-      }
+      sendPlatformMsg('gameplay_stopped');
     } catch (_) {}
   }
 

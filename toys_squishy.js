@@ -91,13 +91,13 @@ const ToySquishy = (() => {
 
     // --- 软糯拉丝类（2 款）---
     { id: 'sq_mochi', name: '芝士烤年糕', phys: 'mochi', tag: '超长拉丝',
-      shard: '#D97706', strandA: 'rgba(255, 240, 200, 0.96)', strandB: 'rgba(255, 255, 255, 0.98)',
-      strandShadow: 'rgba(150, 88, 24, 0.34)',
+      shard: '#D97706', strandA: 'rgba(255, 249, 234, 0.96)', strandB: 'rgba(255, 255, 255, 0.99)',
+      strandShadow: 'rgba(218, 194, 154, 0.36)',
       bagLabel: '拉丝芝士烤年糕', bagStamp: '烤年糕', bagStampEn: 'CHEESE MOCHI',
-      hint: '按住往任意方向拉扯！拉出超真实芝士年糕拉丝，也能揉成褶皱年糕团！' },
+      hint: '按住往两边拉扯！两半焦香烤年糕缓缓拉开，中间拉出超逼真芝士瀑布拉丝！' },
     { id: 'sq_guava', name: '奶油芭乐', phys: 'mochi', tag: '软糯拉丝',
-      shard: '#DB2777', strandA: 'rgba(255, 196, 216, 0.96)', strandB: 'rgba(255, 250, 252, 0.98)',
-      strandShadow: 'rgba(168, 48, 92, 0.30)',
+      shard: '#DB2777', strandA: 'rgba(255, 214, 228, 0.94)', strandB: 'rgba(255, 252, 254, 0.98)',
+      strandShadow: 'rgba(222, 152, 178, 0.28)',
       bagLabel: '奶油芭乐拉丝捏', bagStamp: '奶油芭乐', bagStampEn: 'CREAM GUAVA',
       hint: '粉嫩奶油软糯拉丝：按住拉出绵密奶霜拉丝，或揉搓成 Q 弹立体软团！' },
 
@@ -132,6 +132,7 @@ const ToySquishy = (() => {
   let dents = [];
   let strands = [];   // 真实变宽悬链线拉丝 { ax, ay, tx, ty, wRoot, wMid, wTip, sag, seed, alpha, snapped }
   let snapDrops = []; // 拉丝崩断后弹回飞溅的小奶滴/糖浆珠
+  let mochiSplit = 0, mochiSplitTarget = 0, mochiSplitTilt = 0; // 芝士烤年糕两半真实分离拉丝间距与倾角！
   let crumpled = false, crumpleLevel = 0, stretchAmt = 0;
   let bagRipAnim = 0; // 拆袋撕膜动效 1->0
   let vibOn = true;   // 手机高频微震动触觉反馈开关
@@ -316,6 +317,7 @@ const ToySquishy = (() => {
     mashChunks = []; mixSwirls = []; mashLevel = 0;
     cellDmg = Array.from({ length: G }, () => new Float32Array(G));
     dents = []; strands = []; snapDrops = []; crumbs = [];
+    mochiSplit = 0; mochiSplitTarget = 0; mochiSplitTilt = 0;
     dragPiece = null; swipePts = [];
     touches.clear(); touchRipples = [];
     prevTwoDist = 0; twoHandPullAcc = 0; twoHandCd = 0; autoTwoHand = null; press = null;
@@ -389,35 +391,67 @@ const ToySquishy = (() => {
     ];
   }
 
-  // ---------- 超自然半透明食物本色拉丝生成器（烤年糕/芭乐/芋泥奶酪球/黑糖珍珠均具备厚实弹性拉丝桥！）----------
+  // ---------- V7.7 电影级 3D 分离纤维拉丝引擎（错落融根 + 细腰收颈 + 独立立体圆柱光影 + 蛛网细丝，彻底告别扁平胶带纸条！）----------
   function updateViscousStrands(anchorX, anchorY, tipX, tipY, count = 4) {
     const m = M();
     const isElastic = m.phys === 'mochi' || m.mashStyle === 'stretch';
     const dist = Math.hypot(tipX - anchorX, tipY - anchorY);
-    if (dist < (isElastic ? 16 : 36)) { strands = []; return; }
+    if (dist < (isElastic ? 14 : 34)) { strands = []; return; }
     const ang = Math.atan2(tipY - anchorY, tipX - anchorX);
-    const perp = ang + Math.PI / 2;
-    const tension = Math.min(1, dist / (isElastic ? 175 : 195));
-    const nStrands = Math.min(isElastic ? 6 : 4, Math.max(2, isElastic ? count + 2 : count));
+    const cosA = Math.cos(ang), sinA = Math.sin(ang);
+    const perpX = -sinA, perpY = cosA;
+    const tension = Math.min(1, dist / (isElastic ? 185 : 195));
+    // 拉丝由 2~3 根饱满主纤维 + 6~8 根粗细错落的细丝组成，丝与丝之间留出真实透底空隙！
+    const nStrands = isElastic ? 10 : Math.min(6, Math.max(4, count + 1));
     const next = [];
     for (let k = 0; k < nStrands; k++) {
-      const f = nStrands === 1 ? 0 : (k / (nStrands - 1)) - 0.5;
-      const spreadRoot = (isElastic ? 46 : 32) * (1 - tension * 0.20);
-      const spreadTip = (isElastic ? 22 : 14) * (1 - tension * 0.30);
-      const ax = anchorX + Math.cos(perp) * f * spreadRoot + Math.cos(ang) * 6;
-      const ay = anchorY + Math.sin(perp) * f * spreadRoot + Math.sin(ang) * 6;
-      const tx = tipX + Math.cos(perp) * f * spreadTip;
-      const ty = tipY + Math.sin(perp) * f * spreadTip;
-      const isMain = Math.abs(f) < 0.32;
-      const thinFactor = Math.max(isElastic ? 0.36 : 0.20, 1 - tension * (isElastic ? 0.54 : 0.76));
+      // 稳定伪随机种子（保证拖动过程中每根细丝连贯不闪烁！）
+      const h1 = Math.sin(k * 12.9898 + 1.7) * 43758.5453;
+      const r1 = h1 - Math.floor(h1); // 0..1
+      const h2 = Math.sin(k * 78.233 + 3.1) * 43758.5453;
+      const r2 = h2 - Math.floor(h2); // 0..1
+      const h3 = Math.sin(k * 39.425 + 5.3) * 43758.5453;
+      const r3 = h3 - Math.floor(h3); // 0..1
+
+      const f = nStrands === 1 ? 0 : (k / (nStrands - 1)) - 0.5; // -0.5 .. +0.5
+      // 外侧最细的蛛网丝在拉得很长时会自然绷断消失，更有真实拉丝张力！
+      const isMain = k === 3 || k === 5 || (isElastic && k === 6);
+      const isMed = !isMain && (k % 2 === 0);
+      if (!isMain && !isMed && tension > 0.72 + r3 * 0.25) continue;
+
+      const spreadRoot = (isElastic ? 56 : 36) * (0.85 + r1 * 0.30);
+      const spreadTip = (isElastic ? 26 : 16) * (0.80 + r2 * 0.35);
+      // 关键：每根丝的起止点沿拉伸方向大幅错落（彻底消灭“整齐竖直切口胶带感”！）
+      const alongRoot = (r1 - 0.5) * (isElastic ? 28 : 16) - Math.abs(f) * 14;
+      const alongTip = (r2 - 0.5) * (isElastic ? 16 : 10) - Math.abs(f) * 8;
+      const perpOffRoot = (f + (r3 - 0.5) * 0.14) * spreadRoot;
+      const perpOffTip = (f * 0.85 + (r1 - 0.5) * 0.16) * spreadTip;
+
+      const ax = anchorX + perpX * perpOffRoot + cosA * alongRoot;
+      const ay = anchorY + perpY * perpOffRoot + sinA * alongRoot;
+      const tx = tipX + perpX * perpOffTip + cosA * alongTip;
+      const ty = tipY + perpY * perpOffTip + sinA * alongTip;
+
+      // 强烈真实沙漏收腰（粗根融进年糕 -> 中段骤然收细成圆柱丝线 -> 丝间清晰透底！）
+      const neck = Math.max(0.22, 1 - tension * (isElastic ? 0.62 : 0.76));
+      const baseW = isElastic
+        ? (isMain ? (4.4 + r1 * 1.8) : isMed ? (2.1 + r2 * 1.1) : (0.85 + r3 * 0.75))
+        : (isMain ? (2.6 + r1 * 1.1) : (0.85 + r2 * 0.8));
+
       next.push({
         ax, ay, tx, ty,
-        wRoot: (isElastic ? (isMain ? 19 : 10.5) : (isMain ? 10.5 : 5.5)) * (0.82 + 0.18 * (1 - Math.abs(f))),
-        wMid: (isElastic ? (isMain ? 8.2 : 3.6) : (isMain ? 2.6 : 1.1)) * thinFactor,
-        wTip: (isElastic ? (isMain ? 11.5 : 6.0) : (isMain ? 5.5 : 2.8)) * (0.75 + 0.25 * thinFactor),
-        sag: (isElastic ? 6 : 8) + tension * 16 + Math.sin(k * 2.3) * 6,
-        alpha: isElastic ? (isMain ? 0.92 : 0.74) : Math.max(0.28, (isMain ? 0.60 : 0.40) * (1 - tension * 0.22)),
-        beadT: 0.32 + (k * 0.19) % 0.45,
+        wRoot: baseW * (isMain ? 2.55 : 2.1) * (0.85 + r2 * 0.3),
+        wMid: Math.max(0.55, baseW * neck * (isMain ? 0.86 : 0.62)),
+        wTip: baseW * (isMain ? 1.85 : 1.55) * (0.8 + r1 * 0.3),
+        sag: (4 + tension * 14) * (0.65 + r3 * 0.85) + (f * 10),
+        sway: (r2 - 0.5) * (isElastic ? 14 : 8) * (0.5 + tension * 0.6),
+        alpha: isElastic
+          ? (isMain ? 0.96 : isMed ? 0.86 : 0.68)
+          : (isMain ? 0.78 : 0.52),
+        isMain,
+        isHair: !isMain && !isMed,
+        beadT: 0.26 + r1 * 0.48,
+        hasBead: isMed || (!isMain && r3 > 0.45),
       });
     }
     strands = next;
@@ -429,65 +463,220 @@ const ToySquishy = (() => {
         snapDrops.push({
           x: mx, y: my,
           vx: (Math.random() - 0.5) * 3.5, vy: -1.2 - Math.random() * 2.2,
-          r: 2.0 + Math.random() * 2.4, life: 1,
+          r: 1.8 + Math.random() * 2.0, life: 1,
         });
       }
     }
   }
 
-  // ---------- 真实流体/拉丝渲染（无假白线、无生硬硬边：纯本色半透明流体桥 + 微弱侧缘高光）----------
-  function drawViscousStrand(ctx, s, colBody, _colSpec, colShadow) {
-    const mx = (s.ax + s.tx) * 0.5;
-    const my = (s.ay + s.ty) * 0.5 + s.sag;
+  // ---------- V7.8 3D 丝滑融化纤维拉丝渲染（零发灰发褐污条、两端羽化无缝融进食物表皮！）----------
+  function drawViscousStrand(ctx, s, colBody, colSpec, colShadow) {
     const ang = Math.atan2(s.ty - s.ay, s.tx - s.ax);
     const nx = -Math.sin(ang), ny = Math.cos(ang);
+    const mx = (s.ax + s.tx) * 0.5 + nx * (s.sway || 0);
+    const my = (s.ay + s.ty) * 0.5 + s.sag + ny * (s.sway || 0) * 0.4;
 
     ctx.save();
     ctx.globalAlpha = s.alpha;
 
-    const traceWeb = (ox, oy, scale = 1) => {
+    // 极细蛛网丝：柔润丝滑单弧 + 极淡本色阴影（零生硬黑线！）
+    if (s.isHair) {
+      ctx.lineCap = 'round';
+      const lgH = ctx.createLinearGradient(s.ax, s.ay, s.tx, s.ty);
+      lgH.addColorStop(0, 'rgba(255,252,245,0)');
+      lgH.addColorStop(0.18, colBody);
+      lgH.addColorStop(0.82, colBody);
+      lgH.addColorStop(1, 'rgba(255,252,245,0)');
+      ctx.strokeStyle = lgH;
+      ctx.lineWidth = Math.max(0.85, s.wMid * 1.15);
       ctx.beginPath();
-      ctx.moveTo(s.ax + nx * s.wRoot * scale + ox, s.ay + ny * s.wRoot * scale + oy);
-      ctx.quadraticCurveTo(mx + nx * s.wMid * scale + ox, my + ny * s.wMid * scale + oy, s.tx + nx * s.wTip * scale + ox, s.ty + ny * s.wTip * scale + oy);
-      ctx.lineTo(s.tx - nx * s.wTip * scale + ox, s.ty - ny * s.wTip * scale + oy);
-      ctx.quadraticCurveTo(mx - nx * s.wMid * scale + ox, my - ny * s.wMid * scale + oy, s.ax - nx * s.wRoot * scale + ox, s.ay - ny * s.wRoot * scale + oy);
+      ctx.moveTo(s.ax, s.ay);
+      ctx.quadraticCurveTo(mx, my, s.tx, s.ty);
+      ctx.stroke();
+
+      if (s.hasBead) {
+        const t = s.beadT || 0.48;
+        const bx = (1 - t) * (1 - t) * s.ax + 2 * (1 - t) * t * mx + t * t * s.tx;
+        const by = (1 - t) * (1 - t) * s.ay + 2 * (1 - t) * t * my + t * t * s.ty;
+        ctx.fillStyle = colBody;
+        ctx.beginPath(); ctx.ellipse(bx, by, s.wMid * 1.6 + 0.8, s.wMid * 0.95 + 0.45, ang, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.beginPath(); ctx.arc(bx - 0.35, by - 0.35, Math.max(0.55, s.wMid * 0.42), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 主丝 & 中丝：细腰悬链线 + 两端渐隐无缝融入（彻底杜绝大圆头与脏棕色阴影！）
+    const p1x = s.ax * 0.72 + mx * 0.28, p1y = s.ay * 0.72 + my * 0.28;
+    const p2x = s.tx * 0.72 + mx * 0.28, p2y = s.ty * 0.72 + my * 0.28;
+    const traceFilament = (ox, oy, scale = 1) => {
+      const wr = s.wRoot * 0.72 * scale, wm = s.wMid * 0.85 * scale, wt = s.wTip * 0.72 * scale;
+      ctx.beginPath();
+      ctx.moveTo(s.ax + nx * wr + ox, s.ay + ny * wr + oy);
+      ctx.bezierCurveTo(
+        p1x + nx * wm * 1.1 + ox, p1y + ny * wm * 1.1 + oy,
+        p2x + nx * wm * 1.1 + ox, p2y + ny * wm * 1.1 + oy,
+        s.tx + nx * wt + ox, s.ty + ny * wt + oy
+      );
+      ctx.lineTo(s.tx - nx * wt + ox, s.ty - ny * wt + oy);
+      ctx.bezierCurveTo(
+        p2x - nx * wm * 1.1 + ox, p2y - ny * wm * 1.1 + oy,
+        p1x - nx * wm * 1.1 + ox, p1y - ny * wm * 1.1 + oy,
+        s.ax - nx * wr + ox, s.ay - ny * wr + oy
+      );
       ctx.closePath();
     };
 
-    // 1. 极淡暖色柔影（紧贴底面，拒绝生硬描边）
-    traceWeb(1.2, 3.2, 1.04);
-    ctx.fillStyle = colShadow || 'rgba(92, 48, 20, 0.09)';
+    // 1. 极轻柔同色暖影（淡雅透明，绝不发黑发棕！）
+    traceFilament(1.0, 2.8, 1.03);
+    ctx.fillStyle = colShadow || 'rgba(186, 148, 108, 0.14)';
+    ctx.globalAlpha = s.alpha * 0.42;
     ctx.fill();
 
-    // 2. 纯本色半透明粘稠流体丝（两头自然渐隐融入，中段微透不泛白！）
-    traceWeb(0, 0, 1);
-    const rg = ctx.createLinearGradient(s.ax, s.ay, s.tx, s.ty);
-    rg.addColorStop(0, 'rgba(255,245,230,0)');
-    rg.addColorStop(0.22, colBody);
-    rg.addColorStop(0.50, colBody);
-    rg.addColorStop(0.78, colBody);
-    rg.addColorStop(1, 'rgba(255,245,230,0)');
-    ctx.fillStyle = rg;
+    // 2. 丝滑两端渐隐本色纤维体（从两端柔润溶出，绝无贴片硬切边！）
+    ctx.globalAlpha = s.alpha;
+    traceFilament(0, 0, 1);
+    const bodyG = ctx.createLinearGradient(s.ax, s.ay, s.tx, s.ty);
+    bodyG.addColorStop(0, 'rgba(255,252,246,0)');
+    bodyG.addColorStop(0.16, colBody);
+    bodyG.addColorStop(0.50, colSpec || colBody);
+    bodyG.addColorStop(0.84, colBody);
+    bodyG.addColorStop(1, 'rgba(255,252,246,0)');
+    ctx.fillStyle = bodyG;
     ctx.fill();
 
-    // 3. 仅在较粗主丝上缘加极细一层 0.55px 暖光反光，绝不画亮白线！
-    if (s.wMid > 1.0) {
-      ctx.strokeStyle = 'rgba(255, 250, 236, 0.26)';
-      ctx.lineWidth = 0.65;
+    // 3. 极细水润柔光丝脊
+    ctx.strokeStyle = 'rgba(255, 255, 254, 0.56)';
+    ctx.lineWidth = Math.max(0.55, s.wMid * 0.28);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(s.ax + nx * s.wRoot * 0.22, s.ay + ny * s.wRoot * 0.22);
+    ctx.bezierCurveTo(
+      p1x + nx * s.wMid * 0.30, p1y + ny * s.wMid * 0.30,
+      p2x + nx * s.wMid * 0.30, p2y + ny * s.wMid * 0.30,
+      s.tx + nx * s.wTip * 0.22, s.ty + ny * s.wTip * 0.22
+    );
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ---------- V7.9 芝士烤年糕专属「真实两半拉裂 · 有机交错马苏里拉芝士瀑布拉丝」----------
+  // 直接绑定左右两半实拍年糕内缝实时坐标并深嵌 28px（绝不断开留缝！），粗细交错 + 真实透底扯孔 + 柔润奶白 3D 体积感！
+  function drawMochiSplitCheeseBridge(ctx, splitPx, leftInnerX, rightInnerX) {
+    if (splitPx <= 1.5) return;
+    const t = Math.min(1, splitPx / 128);
+    // 深入左右两半实拍烤年糕内侧 28px，无论拉多长两头永远严丝合缝藏在焦香年糕边下！
+    const xL = leftInnerX - 28;
+    const xR = rightInnerX + 28;
+    const midX = (xL + xR) * 0.5;
+    const span = Math.max(10, xR - xL);
+    const halfH = boxH * (0.37 - t * 0.045);
+    const waistH = halfH * Math.max(0.28, 0.76 - t * 0.46);
+    const sagAll = 3 + t * 14;
+
+    ctx.save();
+    // 1. 夹心芝士下方极柔和的暖桌影
+    const shG = ctx.createRadialGradient(midX, cy + waistH + 16, 8, midX, cy + waistH + 16, span * 0.52);
+    shG.addColorStop(0, `rgba(148, 108, 66, ${0.14 * t})`);
+    shG.addColorStop(1, 'rgba(148, 108, 66, 0)');
+    ctx.fillStyle = shG;
+    ctx.beginPath(); ctx.ellipse(midX, cy + waistH + 16, span * 0.48, 13, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 2. 4 条粗细不均、有真实沙漏收腰与有机波浪的「主熔化马苏里拉厚奶带」（彻底告别均匀百叶窗平行线！）
+    const bands = [
+      { yL: -0.64, yR: -0.52, yM: -0.46, wRoot: 24, wMid: 8.5,  sag: 0.45, tint: 0 },
+      { yL: -0.14, yR: -0.26, yM: -0.10, wRoot: 30, wMid: 12.5, sag: 0.72, tint: 1 },
+      { yL:  0.26, yR:  0.14, yM:  0.22, wRoot: 28, wMid: 11.0, sag: 0.92, tint: 0 },
+      { yL:  0.66, yR:  0.56, yM:  0.58, wRoot: 22, wMid: 7.5,  sag: 1.12, tint: 1 },
+    ];
+    for (const b of bands) {
+      const y0 = cy + b.yL * halfH;
+      const y1 = cy + b.yR * halfH;
+      const ym = cy + b.yM * waistH + sagAll * b.sag;
+      const wr = b.wRoot * (1 - t * 0.16);
+      const wm = Math.max(2.4, b.wMid * (1 - t * 0.54));
+
+      const traceBand = (oy = 0, scale = 1) => {
+        ctx.beginPath();
+        ctx.moveTo(xL, y0 - wr * scale + oy);
+        ctx.bezierCurveTo(
+          xL + span * 0.28, ym - wm * 1.15 * scale + oy,
+          xR - span * 0.28, ym - wm * 1.15 * scale + oy,
+          xR, y1 - wr * scale + oy
+        );
+        ctx.lineTo(xR, y1 + wr * scale + oy);
+        ctx.bezierCurveTo(
+          xR - span * 0.28, ym + wm * 1.15 * scale + oy,
+          xL + span * 0.28, ym + wm * 1.15 * scale + oy,
+          xL, y0 + wr * scale + oy
+        );
+        ctx.closePath();
+      };
+
+      // 立体柔奶影
+      traceBand(2.2, 1.04);
+      ctx.fillStyle = 'rgba(218, 184, 134, 0.26)';
+      ctx.fill();
+
+      // 3D 圆柱熔化奶酪厚质感渐变（上沿乳白柔光 -> 中段浓香奶黄 -> 下沿微暖芝士影）
+      traceBand(0, 1);
+      const bg = ctx.createLinearGradient(midX, ym - wr, midX, ym + wr);
+      bg.addColorStop(0, '#FFFFFF');
+      bg.addColorStop(0.28, b.tint ? '#FFFBF0' : '#FFF7E2');
+      bg.addColorStop(0.76, b.tint ? '#FBECC8' : '#F8E4B4');
+      bg.addColorStop(1, '#E8C98F');
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      // 丝滑顶部水润高光反光带
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.lineWidth = Math.max(1.0, wm * 0.34);
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(s.ax + nx * s.wRoot * 0.35, s.ay + ny * s.wRoot * 0.35);
-      ctx.quadraticCurveTo(mx + nx * s.wMid * 0.35, my + ny * s.wMid * 0.35, s.tx + nx * s.wTip * 0.35, s.ty + ny * s.wTip * 0.35);
+      ctx.moveTo(xL, y0 - wr * 0.42);
+      ctx.bezierCurveTo(
+        xL + span * 0.28, ym - wm * 0.46,
+        xR - span * 0.28, ym - wm * 0.46,
+        xR, y1 - wr * 0.42
+      );
       ctx.stroke();
     }
 
-    // 4. 丝膜中段凝聚的一颗极小同色液珠（真实流体毛细收颈感）
-    const t = s.beadT || 0.46;
-    const bx = (1 - t) * (1 - t) * s.ax + 2 * (1 - t) * t * mx + t * t * s.tx;
-    const by = (1 - t) * (1 - t) * s.ay + 2 * (1 - t) * t * my + t * t * s.ty;
-    ctx.fillStyle = colBody;
-    ctx.beginPath(); ctx.ellipse(bx, by, Math.max(1.5, s.wMid * 1.25), Math.max(1.0, s.wMid * 0.8), ang, 0, Math.PI * 2); ctx.fill();
+    // 3. 9 根斜向交错、粗细不一的细拉丝纤维（跨越相邻芝士带斜向牵拉，呈现真实芝士拉丝的杂乱自然张力！）
+    const crossStrands = [
+      [-0.78, -0.34, -0.52, 2.2, 0.55],
+      [-0.42, -0.02, -0.24, 1.4, 0.68],
+      [-0.22, -0.62, -0.36, 1.2, 0.42],
+      [-0.04,  0.34,  0.14, 2.5, 0.85],
+      [ 0.10, -0.18, -0.02, 1.3, 0.72],
+      [ 0.38,  0.04,  0.22, 1.8, 0.90],
+      [ 0.52,  0.76,  0.64, 1.5, 1.08],
+      [ 0.78,  0.36,  0.54, 1.1, 1.02],
+      [-0.56,  0.12, -0.18, 1.0, 0.62],
+    ];
+    ctx.lineCap = 'round';
+    for (let i = 0; i < crossStrands.length; i++) {
+      const [yLf, yRf, yMf, w0, sagM] = crossStrands[i];
+      if (w0 < 1.35 && t > 0.80 + (i % 3) * 0.08) continue;
+      const y0 = cy + yLf * halfH;
+      const y1 = cy + yRf * halfH;
+      const ym = cy + yMf * waistH + sagAll * sagM;
+      const w = Math.max(0.75, w0 * (1 - t * 0.42));
 
+      ctx.strokeStyle = 'rgba(226, 194, 142, 0.34)';
+      ctx.lineWidth = w + 1.2;
+      ctx.beginPath(); ctx.moveTo(xL, y0 + 1.2); ctx.quadraticCurveTo(midX, ym + 1.4, xR, y1 + 1.2); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 252, 244, 0.94)';
+      ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(xL, y0); ctx.quadraticCurveTo(midX, ym, xR, y1); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.lineWidth = Math.max(0.45, w * 0.38);
+      ctx.beginPath(); ctx.moveTo(xL, y0 - w * 0.22); ctx.quadraticCurveTo(midX, ym - w * 0.22, xR, y1 - w * 0.22); ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -726,6 +915,7 @@ const ToySquishy = (() => {
 
     crumpled = true;
     crumpleLevel = Math.min(1, crumpleLevel + 0.55);
+    mochiSplitTarget = 0; mochiSplit *= 0.35;
     const isSoftSquish = m.phys === 'mochi' || (m.phys === 'burst' && (m.mashStyle === 'stretch' || m.mashStyle === 'juicy'));
     const twist = (Math.random() < 0.5 ? 1 : -1) * (isSoftSquish ? 0.24 : (0.72 + crumpleLevel * 0.45));
     const lobePhase = Math.random() * Math.PI * 2;
@@ -1063,31 +1253,40 @@ const ToySquishy = (() => {
       if (spd > 5) ASMR.jamSlosh(Math.min(1, spd / 16), pan);
     }
 
-    // 烤年糕 / 芭乐：低阈值跟手大幅拉长形变 + 清晰粘稠拉丝 + 高对比深色飘字！
+    // 烤年糕 / 芭乐：烤年糕走「真实两半分离 + 中缝奶白芝士瀑布拉丝」；奶油芭乐走平滑弹性拉长！
     if (isMochi && activeT) {
       if (touches.size < 2) {
         const pullDx = px - activeT.sx, pullDy = py - activeT.sy;
         const pullDist = Math.hypot(pullDx, pullDy);
-        const nextStretch = Math.min(100, Math.round((pullDist / (boxW * 0.52)) * 100));
+        const maxSplit = bagged ? Math.min(92, W * 0.24) : Math.min(144, W * 0.38);
+        const nextStretch = Math.min(100, Math.round((pullDist / (maxSplit * 0.95)) * 100));
         if (Math.abs(nextStretch - stretchAmt) >= 3) { stretchAmt = nextStretch; host.refreshUI(); }
-        if (pullDist > 16) {
-          // 沿拖拽方向施加真实弹性椭球拉长与垂直腰部微收窄（泊松比形变），视觉与延展百分比完全一致！
+        if (m.id === 'sq_mochi') {
+          // 烤年糕专属：将左右两半真实拉开，不扭曲畸变年糕表面，由两半中缝拉出奶白芝士瀑布！
+          if (pullDist > 10) {
+            crumpled = false; crumpleLevel = Math.max(0, crumpleLevel - 0.08);
+            mochiSplitTarget = Math.min(maxSplit, pullDist * 0.96);
+            mochiSplitTilt = Math.max(-0.14, Math.min(0.14, (pullDy / (pullDist + 20)) * 0.14));
+            strands = []; // 由真实中缝芝士桥接管，绝不在年糕表面叠贴假胶带！
+            if (spd > 2) ASMR.mochiStretch(spd, pan);
+          }
+        } else if (pullDist > 16) {
+          // 奶油芭乐：平滑 S 型渐变权重柔弹拉伸 + 柔润粉色奶霜拉丝！
           const ux = pullDx / pullDist, uy = pullDy / pullDist;
           const perpX = -uy, perpY = ux;
-          const elong = Math.min(1, pullDist / (boxW * 0.55));
+          const elong = Math.min(1, pullDist / (boxW * 0.58));
           for (let r = 0; r <= G; r++) for (let c = 0; c <= G; c++) {
             const p = mesh[r][c];
             const ox = p.rx - cx, oy = p.ry - cy;
             const along = ox * ux + oy * uy;
             const across = ox * perpX + oy * perpY;
-            if (along > -boxW * 0.15) {
-              const targetDx = ux * (along * 0.42 + 24) * elong - perpX * across * 0.24 * elong;
-              const targetDy = uy * (along * 0.42 + 24) * elong - perpY * across * 0.24 * elong;
-              p.restDx = p.restDx * 0.82 + Math.max(-145, Math.min(145, targetDx)) * 0.18;
-              p.restDy = p.restDy * 0.82 + Math.max(-145, Math.min(145, targetDy)) * 0.18;
-            }
+            const wSmooth = 1 / (1 + Math.exp(-(along + boxW * 0.05) / (boxW * 0.22)));
+            const targetDx = (ux * (along * 0.38 + 20) * elong - perpX * across * 0.22 * elong) * wSmooth;
+            const targetDy = (uy * (along * 0.38 + 20) * elong - perpY * across * 0.22 * elong) * wSmooth;
+            p.restDx = p.restDx * 0.82 + Math.max(-138, Math.min(138, targetDx)) * 0.18;
+            p.restDy = p.restDy * 0.82 + Math.max(-138, Math.min(138, targetDy)) * 0.18;
           }
-          updateViscousStrands(cx + ux * 10, cy + uy * 10, px, py, 4);
+          updateViscousStrands(activeT.sx * 0.45 + cx * 0.55, activeT.sy * 0.45 + cy * 0.55, px, py, 5);
           if (spd > 2) ASMR.mochiStretch(spd, pan);
         }
       }
@@ -1324,12 +1523,20 @@ const ToySquishy = (() => {
         }
         touchRipples.push({ x: mx, y: my, r: 10, maxR: 56, life: 1, dual: true });
       } else if (isStretch) {
-        // 双手向外扯开：在左手与右手之间直接拉出超仿真食物本色柔韧拉丝！
-        if (dist > 56 && (m.phys === 'mochi' || m.phys === 'burst')) {
-          updateViscousStrands(x1, y1, x2, y2, 4);
-          if (m.phys === 'mochi') {
-            const nextStretch = Math.min(100, Math.round(((dist - 40) / (boxW * 0.85)) * 100));
+        // 双手向外扯开：烤年糕直接拉开两半呈现夹心芝士瀑布；其他款式拉出食物本色细丝！
+        if (dist > 52 && (m.phys === 'mochi' || m.phys === 'burst')) {
+          if (m.id === 'sq_mochi') {
+            const maxSplit = bagged ? Math.min(96, W * 0.25) : Math.min(148, W * 0.39);
+            mochiSplitTarget = Math.min(maxSplit, Math.max(mochiSplitTarget, (dist - 36) * 0.88));
+            strands = [];
+            const nextStretch = Math.min(100, Math.round((mochiSplitTarget / maxSplit) * 100));
             if (Math.abs(nextStretch - stretchAmt) >= 4) { stretchAmt = nextStretch; host.refreshUI(); }
+          } else {
+            updateViscousStrands(x1, y1, x2, y2, 4);
+            if (m.phys === 'mochi') {
+              const nextStretch = Math.min(100, Math.round(((dist - 40) / (boxW * 0.85)) * 100));
+              if (Math.abs(nextStretch - stretchAmt) >= 4) { stretchAmt = nextStretch; host.refreshUI(); }
+            }
           }
           if (twoHandCd <= 0) {
             twoHandCd = 0.22;
@@ -1704,6 +1911,17 @@ const ToySquishy = (() => {
       if (dn.life <= 0) { dents.splice(i, 1); dentRemoved = true; }
     }
     if (dentRemoved && m.phys === 'bread') host.refreshUI();
+
+    if (m.id === 'sq_mochi') {
+      // 松手后两半烤年糕在黏稠芝士拉力下缓慢弹回贴合，极具解压 Q 弹手感！
+      if (!press) {
+        mochiSplitTarget *= Math.pow(0.32, dt);
+        if (mochiSplitTarget < 0.8) mochiSplitTarget = 0;
+        mochiSplitTilt *= Math.pow(0.25, dt);
+      }
+      mochiSplit += (mochiSplitTarget - mochiSplit) * Math.min(1, dt * (press ? 12 : 4.2));
+      if (mochiSplit < 0.4) mochiSplit = 0;
+    }
 
     if (!press && strands.length) {
       for (let i = strands.length - 1; i >= 0; i--) {
@@ -2405,19 +2623,58 @@ const ToySquishy = (() => {
       ctx.restore();
     }
 
-    // 4. 10×10 软体无缝实拍贴图网格（无任何暗膜与三角形格子线，已揉碎脱落的单元格真实缺口裂开！）
+    // 4. 10×10 软体无缝实拍贴图网格（烤年糕拉丝时自动切换为「底层夹心芝士瀑布 + 左右两半焦香年糕自然盖边」！）
     if (im && im.complete && im.naturalWidth > 0) {
       const iw = im.naturalWidth, ih = im.naturalHeight;
-      for (let r = 0; r < G; r++) {
-        for (let c = 0; c < G; c++) {
-          if (m.phys === 'burst' && (mashLevel >= 0.88 || (cellDmg[r] && cellDmg[r][c] >= 1))) continue;
-          const p00 = mesh[r][c], p10 = mesh[r][c + 1], p01 = mesh[r + 1][c], p11 = mesh[r + 1][c + 1];
-          const x00 = p00.rx + p00.dx, y00 = p00.ry + p00.dy;
-          const x10 = p10.rx + p10.dx, y10 = p10.ry + p10.dy;
-          const x01 = p01.rx + p01.dx, y01 = p01.ry + p01.dy;
-          const x11 = p11.rx + p11.dx, y11 = p11.ry + p11.dy;
-          drawTexturedTri(ctx, im, x00, y00, x10, y10, x11, y11, p00.u * iw, p00.v * ih, p10.u * iw, p10.v * ih, p11.u * iw, p11.v * ih);
-          drawTexturedTri(ctx, im, x00, y00, x11, y11, x01, y01, p00.u * iw, p00.v * ih, p11.u * iw, p11.v * ih, p01.u * iw, p01.v * ih);
+      if (m.id === 'sq_mochi' && mochiSplit > 1.5) {
+        const halfSplit = mochiSplit * 0.5;
+        const tilt = mochiSplitTilt + Math.min(0.08, (mochiSplit / 145) * 0.07);
+        const midCol = Math.floor(G / 2);
+        const seamNode = mesh[Math.floor(G / 2)][midCol];
+        const seamShift = (seamNode ? seamNode.dx * 0.24 : 0);
+        const leftInnerX = cx - halfSplit + seamShift;
+        const rightInnerX = cx + halfSplit + seamShift;
+
+        // (1) 先画两半中缝间的有机交错 3D 马苏里拉芝士拉丝瀑布（严丝合缝深嵌两半内缘，零断开！）
+        ctx.save();
+        if (bagged) { traceBagPouchPath(ctx, bx + 4, by + 4, bw - 8, bh - 8, 0); ctx.clip(); }
+        drawMochiSplitCheeseBridge(ctx, mochiSplit, leftInnerX, rightInnerX);
+        ctx.restore();
+
+        // (2) 左右两半实拍焦香烤年糕分别向两侧拉开并带微倾角，天然遮住芝士拉丝根部（100% 真拉丝零贴片感！）
+        const drawMochiHalf = (cStart, cEnd, shiftX, angRot) => {
+          ctx.save();
+          if (bagged) { traceBagPouchPath(ctx, bx + 4, by + 4, bw - 8, bh - 8, 0); ctx.clip(); }
+          ctx.translate(cx + shiftX, cy);
+          ctx.rotate(angRot);
+          ctx.translate(-cx, -cy);
+          for (let r = 0; r < G; r++) {
+            for (let c = cStart; c < cEnd; c++) {
+              const p00 = mesh[r][c], p10 = mesh[r][c + 1], p01 = mesh[r + 1][c], p11 = mesh[r + 1][c + 1];
+              const x00 = p00.rx + p00.dx * 0.24, y00 = p00.ry + p00.dy * 0.24;
+              const x10 = p10.rx + p10.dx * 0.24, y10 = p10.ry + p10.dy * 0.24;
+              const x01 = p01.rx + p01.dx * 0.24, y01 = p01.ry + p01.dy * 0.24;
+              const x11 = p11.rx + p11.dx * 0.24, y11 = p11.ry + p11.dy * 0.24;
+              drawTexturedTri(ctx, im, x00, y00, x10, y10, x11, y11, p00.u * iw, p00.v * ih, p10.u * iw, p10.v * ih, p11.u * iw, p11.v * ih);
+              drawTexturedTri(ctx, im, x00, y00, x11, y11, x01, y01, p00.u * iw, p00.v * ih, p11.u * iw, p11.v * ih, p01.u * iw, p01.v * ih);
+            }
+          }
+          ctx.restore();
+        };
+        drawMochiHalf(0, midCol, -halfSplit, -tilt);
+        drawMochiHalf(midCol, G, halfSplit, tilt);
+      } else {
+        for (let r = 0; r < G; r++) {
+          for (let c = 0; c < G; c++) {
+            if (m.phys === 'burst' && (mashLevel >= 0.88 || (cellDmg[r] && cellDmg[r][c] >= 1))) continue;
+            const p00 = mesh[r][c], p10 = mesh[r][c + 1], p01 = mesh[r + 1][c], p11 = mesh[r + 1][c + 1];
+            const x00 = p00.rx + p00.dx, y00 = p00.ry + p00.dy;
+            const x10 = p10.rx + p10.dx, y10 = p10.ry + p10.dy;
+            const x01 = p01.rx + p01.dx, y01 = p01.ry + p01.dy;
+            const x11 = p11.rx + p11.dx, y11 = p11.ry + p11.dy;
+            drawTexturedTri(ctx, im, x00, y00, x10, y10, x11, y11, p00.u * iw, p00.v * ih, p10.u * iw, p10.v * ih, p11.u * iw, p11.v * ih);
+            drawTexturedTri(ctx, im, x00, y00, x11, y11, x01, y01, p00.u * iw, p00.v * ih, p11.u * iw, p11.v * ih, p01.u * iw, p01.v * ih);
+          }
         }
       }
 

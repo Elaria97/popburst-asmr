@@ -101,10 +101,43 @@ const ToyIce = (() => {
     buildOrganicIceTiles(false);
   }
 
+  function canUsePhoneShake() {
+    if (typeof GameGlobal !== 'undefined' && GameGlobal.__IS_WX_DEVTOOLS) return false;
+    if (typeof wx !== 'undefined' && typeof wx.startAccelerometer === 'function') return true;
+    if (typeof window !== 'undefined' && window.bridge && window.bridge.device && window.bridge.device.type) {
+      const dt = String(window.bridge.device.type).toLowerCase();
+      if (dt === 'mobile' || dt === 'tablet') return true;
+      if (dt === 'desktop') return false;
+    }
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 1) return true;
+    return false;
+  }
+
+  function getStageBox() {
+    const dockTop = (typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number' && window.__PLAY_DOCK_TOP_LOCAL > 140)
+      ? window.__PLAY_DOCK_TOP_LOCAL
+      : (H - 120);
+    const topSafe = dockTop < 440 ? 64 : 88;
+    const availH = Math.max(140, dockTop - topSafe);
+    return { topSafe, dockTop, availH, scy: topSafe + availH * 0.5 };
+  }
+
+  function cupGeo() {
+    const sb = getStageBox();
+    const sc = Math.max(0.62, Math.min(1, (sb.availH - 22) / 260));
+    const topW = 198 * sc, botW = 156 * sc, ch = 246 * sc;
+    const y0 = sb.scy - ch * 0.5;
+    return { sc, topW, botW, ch, y0, cy: sb.scy };
+  }
+
   function buildOrganicIceTiles(preserveStage = false) {
     const cols = 5, rows = 5;
-    const lakeW = Math.max(120, Math.min(316, W - 46)), lakeH = 316;
-    const x0 = cx - lakeW / 2, y0 = cy - lakeH / 2;
+    const sb = getStageBox();
+    const lakeW = Math.max(120, Math.min(316, W - 46));
+    const lakeH = Math.max(140, Math.min(316, sb.availH - 20));
+    const x0 = cx - lakeW / 2, y0 = sb.scy - lakeH / 2;
     const cw = lakeW / cols, ch = lakeH / rows;
     // 构建自然扰动的交错网格顶点：彻底告别生硬九宫格方块，变成贝加尔湖真实不规则多边形冰面！
     const pts = [];
@@ -153,10 +186,11 @@ const ToyIce = (() => {
   }
 
   function blockGeo() {
-    const sz = Math.min(206, W * 0.54);
-    const dx = 24, dy = 20; // 3/4 立体顶面与右侧面厚重透视
+    const sb = getStageBox();
+    const sz = Math.min(206, W * 0.54, Math.max(115, sb.availH * 0.74));
+    const dx = Math.round(24 * (sz / 206)), dy = Math.round(20 * (sz / 206)); // 3/4 立体顶面与右侧面厚重透视
     const x0 = cx - sz / 2 - dx * 0.35;
-    const y0 = cy - sz / 2 + 12;
+    const y0 = sb.scy - sz / 2 + 6;
     return { sz, dx, dy, x0, y0, bcx: x0 + sz * 0.5, bcy: y0 + sz * 0.5 };
   }
 
@@ -316,6 +350,29 @@ const ToyIce = (() => {
     }
   }
 
+  function disableMotionSensor(silent) {
+    motionState = 'off';
+    prevAcc = null;
+    cupTiltX = 0;
+    cupTiltY = 0.28;
+    if (motionBound) {
+      window.removeEventListener('devicemotion', onDeviceMotion);
+      motionBound = false;
+    }
+    if (!silent) {
+      host && host.toast('已关闭手机摇晃感应');
+      host && host.refreshUI();
+    }
+  }
+
+  async function toggleMotionSensor() {
+    if (motionState === 'on') {
+      disableMotionSensor(false);
+      return;
+    }
+    await enableMotionSensor();
+  }
+
   async function enableMotionSensor() {
     if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
       motionState = 'no_https';
@@ -339,13 +396,19 @@ const ToyIce = (() => {
           return;
         }
       }
-      if (isActive && !motionBound) {
+      prevAcc = null;
+      lastMotionShake = 0;
+      if (motionBound) {
+        window.removeEventListener('devicemotion', onDeviceMotion);
+        motionBound = false;
+      }
+      if (isActive) {
         window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
         motionBound = true;
       }
       motionState = 'on';
       ASMR.chime(0);
-      host && host.toast('📱 手机摇晃 & 倾斜重力感应已开启！快晃动手机听叮当冰块！', 2600);
+      host && host.toast('📱 摇晃感应已开启！晃动手机听清脆冰块叮当！', 2600);
       host && host.refreshUI();
     } catch (_) {
       motionState = 'denied';
@@ -366,10 +429,15 @@ const ToyIce = (() => {
         <div class="sub-actions"><button class="act-btn primary-press" data-act="hit">${hitLabel}</button><button class="act-btn" data-act="reset">🔄 换新蓝冰</button></div>`;
     }
     if (m.id === 'cup') {
-      const sLabel = motionState === 'on' ? '📱 体感已开' : '📱 摇晃感应';
+      const showShake = canUsePhoneShake();
+      const sLabel = motionState === 'on' ? '✅ 摇晃已开·点关' : '📱 点此开启摇晃';
+      const sHint = showShake
+        ? (motionState === 'on' ? '📱 摇晃已开启·晃动听叮当' : '甩滑屏幕或点左下角开启摇晃')
+        : '甩滑冰杯或点下方摇冰听叮当';
+      const motionBtn = showShake ? `<button class="act-btn ${motionState === 'on' ? 'on' : ''}" data-act="motion">${sLabel}</button>` : '';
       return `${pills}
-        <div class="sub-stat-bar"><span>冰块数量 <b>${cubes.length}</b> 颗</span><span class="stat-hint">甩滑或点击摇冰听叮当</span></div>
-        <div class="sub-actions"><button class="act-btn ${motionState === 'on' ? 'on' : ''}" data-act="motion">${sLabel}</button><button class="act-btn primary-press" data-act="shake">🥤 摇冰杯</button></div>`;
+        <div class="sub-stat-bar"><span>冰块数量 <b>${cubes.length}</b> 颗</span><span class="stat-hint">${sHint}</span></div>
+        <div class="sub-actions">${motionBtn}<button class="act-btn primary-press" data-act="shake">🥤 摇冰杯</button></div>`;
     }
     const left = tiles.filter(t => t.stage < 2).length;
     return `${pills}
@@ -379,7 +447,9 @@ const ToyIce = (() => {
 
   function onAction(act, val) {
     if (act === 'mode') {
-      modeIdx = +val; resetMode(); host && host.setHint && host.setHint(M().hint); host && host.refreshUI();
+      modeIdx = +val;
+      if (M().id !== 'cup' && motionState === 'on') disableMotionSensor(true);
+      resetMode(); host && host.setHint && host.setHint(M().hint); host && host.refreshUI();
     } else if (act === 'hit') {
       if (freed) {
         freedCooldown = 0;
@@ -393,7 +463,7 @@ const ToyIce = (() => {
     } else if (act === 'shake') {
       shakeCup();
     } else if (act === 'motion') {
-      enableMotionSensor();
+      toggleMotionSensor();
     } else if (act === 'reset') {
       resetMode(); ASMR.glazePour(0); host && host.refreshUI();
     }
@@ -498,7 +568,9 @@ const ToyIce = (() => {
     }
     if (M().id === 'cup') {
       cupShakeX *= 0.84; cupShakeY *= 0.84;
-      const minX = cx - 70, maxX = cx + 70, minY = cy - 90, maxY = cy + 92;
+      const cg = cupGeo();
+      const minX = cx - cg.botW * 0.44, maxX = cx + cg.botW * 0.44;
+      const minY = cg.y0 + 26 * cg.sc, maxY = cg.y0 + cg.ch - 26 * cg.sc;
       for (const cb of cubes) {
         cb.vx += cupTiltX; cb.vy += cupTiltY;
         cb.x += cb.vx; cb.y += cb.vy; cb.rot += cb.vr;
@@ -935,7 +1007,8 @@ const ToyIce = (() => {
 
       ctx.save();
       ctx.translate(cupShakeX, cupShakeY);
-      const topW = 198, botW = 156, ch = 246, y0 = cy - ch / 2;
+      const cg2 = cupGeo();
+      const { topW, botW, ch, y0 } = cg2;
       const traceCup = () => {
         ctx.beginPath();
         ctx.moveTo(cx - topW / 2, y0);
@@ -995,8 +1068,10 @@ const ToyIce = (() => {
       studioBg.addColorStop(0, '#F1F8FD'); studioBg.addColorStop(1, '#DCECF7');
       ctx.fillStyle = studioBg; ctx.fillRect(0, -24, W, H + 104);
 
-      const lakeW = Math.max(120, Math.min(316, W - 46)), lakeH = 316;
-      const x0 = cx - lakeW / 2, y0 = cy - lakeH / 2;
+      const sbL = getStageBox();
+      const lakeW = Math.max(120, Math.min(316, W - 46));
+      const lakeH = Math.max(140, Math.min(316, sbL.availH - 20));
+      const x0 = cx - lakeW / 2, y0 = sbL.scy - lakeH / 2;
       ctx.save();
       // 柔和结霜雪岸外框阴影 + 冰雪岸边晕边
       ctx.shadowColor = 'rgba(14, 74, 118, 0.22)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 10;
@@ -1157,7 +1232,8 @@ const ToyIce = (() => {
 
   function onEnter() {
     isActive = true;
-    if (motionState === 'on' && !motionBound) {
+    if (motionState === 'on' && M().id === 'cup' && !motionBound) {
+      prevAcc = null;
       window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
       motionBound = true;
     }
@@ -1166,10 +1242,7 @@ const ToyIce = (() => {
     isActive = false;
     press = null;
     clearTimers();
-    if (motionBound) {
-      window.removeEventListener('devicemotion', onDeviceMotion);
-      motionBound = false;
-    }
+    disableMotionSensor(true);
   }
 
   return {

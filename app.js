@@ -572,7 +572,7 @@
       requestAnimationFrame(() => {
         if (cvRect) {
           const dr = ctrl.getBoundingClientRect();
-          if (dr.height > 10 && dr.top > 120) window.__PLAY_DOCK_TOP_LOCAL = Math.max(160, dr.top - cvRect.top - 18);
+          if (dr.height > 10 && dr.top > 120) window.__PLAY_DOCK_TOP_LOCAL = Math.max(160, dr.top - cvRect.top - 18) / stageScale;
         }
       });
       const rows = Array.from(ctrl.querySelectorAll('.sub-pills, .pill-row, .color-pills'));
@@ -1032,6 +1032,12 @@
 
   // ---------- 进入 / 退出全屏游戏 ----------
   let cvRect = null;
+  let stageScale = 1;
+  function computeStageScale() {
+    if (Math.min(W, H) < 540) return 1;
+    const availH = Math.max(300, H - 150);
+    return Math.max(1, Math.min(1.48, Math.min(W / 420, availH / 470)));
+  }
   function updateCvRect() { cvRect = cv.getBoundingClientRect(); return cvRect; }
   function fit() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1040,12 +1046,13 @@
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     updateCvRect();
+    stageScale = computeStageScale();
     const dockEl = elControls;
     if (dockEl && cvRect) {
       const dr = dockEl.getBoundingClientRect();
-      window.__PLAY_DOCK_TOP_LOCAL = (dr.height > 10 && dr.top > 120) ? Math.max(160, dr.top - cvRect.top - 18) : (H - 86);
+      window.__PLAY_DOCK_TOP_LOCAL = ((dr.height > 10 && dr.top > 120) ? Math.max(160, dr.top - cvRect.top - 18) : (H - 86)) / stageScale;
     }
-    if (active && active.resize) active.resize(W, H - 64);
+    if (active && active.resize) active.resize(W / stageScale, (H - 64) / stageScale);
   }
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => { if (curScreen === 'play') requestAnimationFrame(fit); }).observe(wrap);
@@ -1087,13 +1094,6 @@
     setHint(toy.hint || '');
     syncScore(true);
     syncFavUI();
-    window._sdkToyOpenTs = Date.now();
-    window._sdkToyEnded = false;
-    if (typeof window.PopOverseasSDK !== 'undefined') {
-      window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + card.id);
-      window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
-      if (card.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(card.cat || 'toy', card.id);
-    }
     requestAnimationFrame(() => { fit(); refreshUI(true); });
   }
 
@@ -1262,7 +1262,7 @@
   // ---------- 画布触控（支持多指 / 双手同步捏点击 & 单指兼容） ----------
   function pt(e) {
     const r = cvRect || updateCvRect();
-    return [e.clientX - r.left, e.clientY - r.top - 18];
+    return [(e.clientX - r.left) / stageScale, (e.clientY - r.top - 18) / stageScale];
   }
   const activePointers = new Map();
   let downId = null;
@@ -1435,6 +1435,7 @@
       ctx.save();
       ctx.translate(0, 18);
       if (shakeMag > 0) ctx.translate((Math.random() - 0.5) * shakeMag * 2, (Math.random() - 0.5) * shakeMag * 2);
+      if (stageScale !== 1) ctx.scale(stageScale, stageScale);
       try { active.draw && active.draw(ctx); } catch (err) {
         if (!active._errLogged) { active._errLogged = true; console.error('[PopToy draw]', active.id, err); }
       }

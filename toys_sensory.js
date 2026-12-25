@@ -70,6 +70,7 @@ const ToySensory = (() => {
   let bellRings = 0;
   let motionOn = false;
   let motionHandler = null;
+  let motionPrevAcc = null;
   let lastRingT = 0;
 
   const M = () => MODES[modeIdx];
@@ -121,24 +122,51 @@ const ToySensory = (() => {
     host && host.refreshUI();
   }
 
+  function canUsePhoneShake() {
+    if (typeof GameGlobal !== 'undefined' && GameGlobal.__IS_WX_DEVTOOLS) return false;
+    if (typeof wx !== 'undefined' && typeof wx.startAccelerometer === 'function') return true;
+    if (typeof window !== 'undefined' && window.bridge && window.bridge.device && window.bridge.device.type) {
+      const dt = String(window.bridge.device.type).toLowerCase();
+      if (dt === 'mobile' || dt === 'tablet') return true;
+      if (dt === 'desktop') return false;
+    }
+    const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+    if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) return true;
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches && (navigator.maxTouchPoints || 0) > 1) return true;
+    return false;
+  }
+
+  function getBellLayout(bellId) {
+    const dockTop = (typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number' && window.__PLAY_DOCK_TOP_LOCAL > 140)
+      ? window.__PLAY_DOCK_TOP_LOCAL
+      : (H - 130);
+    const beamY = dockTop < 440 ? Math.max(52, Math.min(84, Math.round(dockTop * 0.21))) : 84;
+    const pivotY = beamY + 16;
+    const dropMap = { glass: 364, rattle: 334, seashell: 312, gold: 304, nutshell: 274, sleigh: 270, brass: 254 };
+    const needDrop = dropMap[bellId] || 320;
+    const bellScale = Math.max(0.45, Math.min(1, (dockTop - pivotY - 12) / needDrop));
+    return { dockTop, beamY, pivotY, bellScale };
+  }
+
   function triggerBellRing(energy, pan) {
     const now = performance.now();
     if (now - lastRingT < 75) return;
     lastRingT = now;
     const b = BELLS[bellIdx];
+    const bl = getBellLayout(b.id);
     ASMR.bellRing(b.id, energy, pan);
     bellRings++;
     soundWaves.push({
-      x: cx + Math.sin(bellAng) * 90,
-      y: cy - 10 + Math.cos(bellAng) * 40,
-      r: 22,
+      x: cx + Math.sin(bellAng) * 90 * bl.bellScale,
+      y: bl.pivotY + 140 * bl.bellScale,
+      r: 22 * bl.bellScale,
       life: 1,
       col: b.id === 'glass' ? '#7DD3FC' : (b.id === 'seashell' ? '#F472B6' : (b.id === 'nutshell' ? '#B87B48' : (b.id === 'sleigh' ? '#F87171' : '#FBBF24'))),
     });
     if (soundWaves.length > 10) soundWaves.shift();
     const popTxt = b.id === 'rattle' ? '咚嗒!' : (b.id === 'nutshell' ? '咔哒哒~' : (b.id === 'seashell' ? '叮嗒~' : '叮铃~'));
     const popCol = b.id === 'glass' ? '#0284C7' : (b.id === 'seashell' ? '#DB2777' : (b.id === 'nutshell' ? '#8C5124' : '#D97706'));
-    host && host.addScore(2, cx + pan * 55, cy - 75, popTxt, popCol);
+    host && host.addScore(2, cx + pan * 55, Math.max(88, bl.pivotY + 80 * bl.bellScale), popTxt, popCol);
   }
 
   let isActive = false;
@@ -147,6 +175,7 @@ const ToySensory = (() => {
   function toggleMotion() {
     if (motionOn) {
       motionOn = false;
+      motionPrevAcc = null;
       if (motionHandler) window.removeEventListener('devicemotion', motionHandler);
       motionHandler = null;
       host && host.toast('已关闭手机摇晃感应');
@@ -157,19 +186,27 @@ const ToySensory = (() => {
       if (!isActive) return;
       if (motionHandler) window.removeEventListener('devicemotion', motionHandler);
       motionOn = true;
+      motionPrevAcc = null;
       motionHandler = e => {
         if (!isActive || M().id !== 'bell') return;
         const acc = e.accelerationIncludingGravity || e.acceleration;
         if (!acc) return;
-        const ax = acc.x || 0;
-        const mag = Math.hypot(ax, acc.y || 0, acc.z || 0);
-        if (mag > 14.5) {
+        const ax = acc.x || 0, ay = acc.y || 0, az = acc.z || 0;
+        const mag = Math.hypot(ax, ay, az);
+        let dMag = 0;
+        if (motionPrevAcc) {
+          dMag = Math.hypot(ax - motionPrevAcc.x, ay - motionPrevAcc.y, az - motionPrevAcc.z);
+        }
+        motionPrevAcc = { x: ax, y: ay, z: az };
+        if (mag > 13.5 || dMag > 5.5) {
+          ASMR.unlock();
+          const strength = Math.max(mag - 11.5, dMag * 0.9);
           bellVel += Math.max(-9, Math.min(9, ax * 0.65));
-          triggerBellRing(Math.min(1.25, (mag - 12) * 0.14), Math.max(-0.7, Math.min(0.7, ax / 12)));
+          triggerBellRing(Math.min(1.25, Math.max(0.35, strength * 0.14)), Math.max(-0.7, Math.min(0.7, ax / 12)));
         }
       };
       window.addEventListener('devicemotion', motionHandler, { passive: true });
-      host && host.toast('📱 摇晃手机即可叮铃铃摇响铃铛！');
+      host && host.toast('📱 摇晃感应已开启！晃动手机即可叮铃铃响！');
       host && host.refreshUI();
     };
     if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
@@ -204,6 +241,7 @@ const ToySensory = (() => {
     if (motionOn && motionHandler) {
       window.removeEventListener('devicemotion', motionHandler);
       motionHandler = null;
+      motionPrevAcc = null;
       motionOn = false;
     }
   }
@@ -284,6 +322,13 @@ const ToySensory = (() => {
       host && host.refreshUI();
       return;
     }
+    if (act === 'ring') {
+      const dir = bellAng >= 0 ? -1 : 1;
+      bellVel += dir * 6.2;
+      triggerBellRing(1.05, dir * 0.45);
+      host && host.refreshUI();
+      return;
+    }
     if (act === 'motion') { toggleMotion(); return; }
   }
 
@@ -303,14 +348,21 @@ const ToySensory = (() => {
           <button class="act-btn primary-press" data-hold="squeeze">💥 按住捏裂</button>
         </div>`;
     }
+    const showShake = canUsePhoneShake();
+    const statRight = showShake
+      ? (motionOn ? '📱 摇晃已开启·晃动发声' : '👆 点左下角开启手机摇晃')
+      : '划动或点按钮摇响风铃';
+    const leftBtn = showShake
+      ? `<button class="act-btn ${motionOn ? 'on' : ''}" data-act="motion">${motionOn ? '✅ 摇晃已开·点关' : '📱 点此开启摇晃'}</button>`
+      : `<button class="act-btn" data-act="ring">🔔 摇响铃铛</button>`;
     return `${modeBar}
       <div class="sub-pills">${BELLS.map((it, i) => `<button class="pill ${i === bellIdx ? 'on' : ''}" data-act="bell" data-v="${i}">${it.name}</button>`).join('')}</div>
       <div class="sub-stat-bar">
         <span class="mini-stat">${BELLS[bellIdx].name} · 清脆摇响 <b>${bellRings}</b> 声</span>
-        <span class="mini-stat">左右立体声共鸣</span>
+        <span class="mini-stat">${statRight}</span>
       </div>
       <div class="sub-actions wide-grid cols-2">
-        <button class="act-btn ${motionOn ? 'on' : ''}" data-act="motion">📱 ${motionOn ? '摇晃感应:开' : '摇晃手机'}</button>
+        ${leftBtn}
         <button class="act-btn primary-press" data-act="breeze">💨 阵风吹响</button>
       </div>`;
   }
@@ -368,6 +420,18 @@ const ToySensory = (() => {
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#F8F2E9'); bg.addColorStop(1, '#E8DAC8');
     ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
+
+    const dockTop = (typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number' && window.__PLAY_DOCK_TOP_LOCAL > 140)
+      ? window.__PLAY_DOCK_TOP_LOCAL
+      : (H - 130);
+    const topSafe = dockTop < 440 ? 64 : 92;
+    const availH = Math.max(140, dockTop - topSafe);
+    const nutScale = Math.max(0.55, Math.min(1, availH / 268));
+    const targetCy = topSafe + availH * 0.52;
+    ctx.save();
+    ctx.translate(cx, targetCy);
+    ctx.scale(nutScale, nutScale);
+    ctx.translate(-cx, -cy);
 
     // 1. 车削实木圆盘（多层立体阴影 + 胡桃木纹 + 倒角高光盘沿）
     ctx.save();
@@ -584,6 +648,7 @@ const ToySensory = (() => {
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
+    ctx.restore();
   }
 
   // ---------- 绘制：2. 7 款精致立体摇铃（天然果壳摇铃 / 珍珠贝壳风铃 / 樱花玻璃风铃 / 复古黄铜手铃 / 招财金铃 / 圣诞串铃 / 朱漆拨浪鼓） ----------
@@ -766,13 +831,15 @@ const ToySensory = (() => {
       ctx.restore();
     }
 
-    // 顶部精细原木横梁挂架（下移留出充足空间，彻底避让顶部副标题提示文字！）
-    const beamG = ctx.createLinearGradient(0, 84, 0, 102);
+    // 顶部精细原木横梁挂架（自适应缩放，确保在 PC 宽屏/横屏/小屏下 7 款风铃全部完整露出，不被底部操作栏遮挡！）
+    const bl = getBellLayout(b.id);
+    const beamY = bl.beamY;
+    const beamG = ctx.createLinearGradient(0, beamY, 0, beamY + 18);
     beamG.addColorStop(0, '#D4B08C'); beamG.addColorStop(0.5, '#B0855B'); beamG.addColorStop(1, '#7D5736');
     ctx.fillStyle = beamG;
-    ctx.fillRect(0, 84, W, 16);
+    ctx.fillRect(0, beamY, W, 16);
     ctx.fillStyle = 'rgba(255, 246, 230, 0.28)';
-    ctx.fillRect(0, 85, W, 2.2);
+    ctx.fillRect(0, beamY + 1, W, 2.2);
 
     // 清脆立体声波光环
     for (const sw of soundWaves) {
@@ -783,9 +850,10 @@ const ToySensory = (() => {
       ctx.restore();
     }
 
-    const pivotY = 100;
+    const pivotY = bl.pivotY;
     ctx.save();
     ctx.translate(cx, pivotY);
+    ctx.scale(bl.bellScale, bl.bellScale);
     ctx.rotate(bellAng);
 
     if (b.id === 'nutshell') {

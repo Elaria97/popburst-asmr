@@ -15,7 +15,7 @@ const ToyFood = (() => {
     grape:      'assets/th_grape.webp?v=114',
     orange:     'assets/th_orange.webp?v=114',
     hawthorn:   'assets/th_hawthorn.webp?v=114',
-    copper_pan: 'assets/food_copper_pan.webp?v=4',
+    copper_pan: 'assets/food_copper_pan.webp?v=5',
     bowl_back:  'assets/food_ceramic_bowl_back.webp?v=2',
     bowl_front: 'assets/food_ceramic_bowl_front.webp?v=2',
   };
@@ -142,9 +142,9 @@ const ToyFood = (() => {
   // 糖葫芦初始化与逻辑
   // =========================================================================
   function panGeo() {
-    // 实拍原比例零变形手工锤纹红铜锅：黄金比例居中偏上，消除顶部大片空白，口径优雅适中！
-    const py = Math.min(H - 274, Math.max(372, H * 0.54));
-    return { x: cx - 14, y: py, rx: Math.min(144, W * 0.37), ry: 54 };
+    // 满锅金黄糖浆 + 更扁平大气的实拍锤纹红铜锅：锅体适度放大居中，木柄自然探出右侧画外！
+    const py = Math.min(H - 270, Math.max(376, H * 0.545));
+    return { x: cx - 4, y: py, rx: Math.min(162, W * 0.42), ry: 58 };
   }
 
   function initTanghulu() {
@@ -855,17 +855,17 @@ const ToyFood = (() => {
     ctx.globalAlpha = dim;
     const panIm = FRUIT_IMGS.copper_pan;
     if (panIm && panIm.complete && panIm.naturalWidth > 0) {
-      // 100% 原始无畸变实拍手工锤纹红铜锅 + 实时柔润多层暖棕棚拍接触阴影（零生硬灰影！）
-      const drawW = Math.min(W * 1.02, pg.rx * 2.74);
+      // 更大更满的扁平锤纹红铜锅（锅身大气居中、木柄自然延伸至右侧画外，不再为迁就锅柄而缩窄锅口！）
+      const drawW = Math.min(W * 1.24, pg.rx * 3.12);
       const drawH = drawW * (panIm.naturalHeight / panIm.naturalWidth);
-      const imgX = pg.x - drawW * 0.346;
-      const imgY = pg.y - drawH * 0.531;
+      const imgX = pg.x - drawW * 0.344;
+      const imgY = pg.y - drawH * 0.521;
 
       // (a) 柔润棚拍双层桌面投影（紧贴锅底的深暖接触影 + 向右下柔散的环境漫反射影）
-      const baseCx = imgX + drawW * 0.348;
-      const baseCy = imgY + drawH * 0.895;
-      const baseRx = drawW * 0.315;
-      const baseRy = drawH * 0.145;
+      const baseCx = imgX + drawW * 0.346;
+      const baseCy = imgY + drawH * 0.905;
+      const baseRx = drawW * 0.318;
+      const baseRy = drawH * 0.155;
       ctx.save();
       const ambG = ctx.createRadialGradient(baseCx + 12, baseCy + 10, baseRx * 0.18, baseCx + 12, baseCy + 10, baseRx * 1.18);
       ambG.addColorStop(0, 'rgba(98, 56, 30, 0.24)');
@@ -888,8 +888,8 @@ const ToyFood = (() => {
 
       ctx.drawImage(panIm, imgX, imgY, drawW, drawH);
 
-      // 在红铜锅琥珀糖浆液面内叠加细腻的实时焦糖微气泡与蘸糖琥珀波纹！
-      const sRx = drawW * 0.295, sRy = drawH * 0.295;
+      // 在满满的红铜锅琥珀糖浆液面内叠加细腻的实时焦糖微气泡与蘸糖琥珀波纹！
+      const sRx = drawW * 0.296, sRy = drawH * 0.268;
       ctx.save();
       ctx.beginPath(); ctx.ellipse(pg.x, pg.y, sRx, sRy, 0, 0, Math.PI * 2); ctx.clip();
       for (const b of panBubbles) {

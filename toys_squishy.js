@@ -1619,9 +1619,9 @@ const ToySquishy = (() => {
       p.dy = Math.max(-cap, Math.min(cap, p.dy + p.vy));
     }
 
-    // 限制流动范围严格留在袋内视觉留白内（彻底杜绝底部被直线裁切！）
-    const limX = bagged ? (boxW * 0.54) : boxW * 0.68;
-    const limY = bagged ? (boxH * 0.52) : boxH * 0.62;
+    // 套袋时严格留在袋内留白区；拆袋后允许果汁/流心自然向外溢出摊开至更宽桌面！
+    const limX = bagged ? (boxW * 0.54) : Math.max(boxW * 0.88, W * 0.46);
+    const limY = bagged ? (boxH * 0.52) : Math.max(boxH * 0.78, H * 0.42);
     for (const j of jams) {
       j.r += (j.targetR - j.r) * Math.min(1, dt * 6.5);
       j.x += j.vx; j.y += j.vy; j.vx *= 0.85; j.vy *= 0.85;
@@ -2011,25 +2011,28 @@ const ToySquishy = (() => {
     }
   }
 
-  // ---------- V7.1 电影级羽化浸润无缝流沙融合器（软羽化油晕渗入酥皮 + 无缝起沙材质 + 零剪纸硬边、零拼缝！）----------
+  // ---------- V7.6 电影级羽化浸润无缝流沙融合器（拆袋全画幅自由溢出零矩形裁切 + 圆润有机液滴曲线！）----------
   function drawUnifiedLavaLayer(ctx, m, bx, by, bw, bh) {
     if (m.phys !== 'burst' || (!burstPits.length && !jams.length)) return;
     const tex = ensureLavaTexture(m);
-    const pad = 40;
-    const lw = Math.max(64, Math.ceil(bw + pad * 2));
-    const lh = Math.max(64, Math.ceil(bh + pad * 2));
+    const pad = 68;
+    // 拆袋裸捏时离屏画布扩展至整个舞台全画幅 (W × H)，彻底消灭左右/上下隐形矩形切边，让果汁自然自由溢出！
+    const ox0 = bagged ? (bx - pad) : 0;
+    const oy0 = bagged ? (by - pad) : 0;
+    const lw = bagged ? Math.max(64, Math.ceil(bw + pad * 2)) : Math.max(64, Math.ceil(W));
+    const lh = bagged ? Math.max(64, Math.ceil(bh + pad * 2)) : Math.max(64, Math.ceil(H));
     if (!lavaWorkCanvas) lavaWorkCanvas = makeOffscreenCanvas(lw, lh);
     if (!lavaWorkCanvas || !tex) return;
     if (lavaWorkCanvas.width !== lw || lavaWorkCanvas.height !== lh) {
       lavaWorkCanvas.width = lw; lavaWorkCanvas.height = lh;
     }
 
-    const ox0 = bx - pad, oy0 = by - pad;
     const wc = lavaWorkCanvas.getContext('2d');
     const isMatte = m.fillFx === 'paste' || m.fillFx === 'cream';
     const isOil = m.fillFx === 'oil';
+    const isSoftFluid = (m.mashStyle || 'shatter') !== 'shatter';
 
-    // Helper: 软羽化有机流沙蒙版（中心浓实、边缘丝滑羽化融进真实食物表皮——彻底消灭剪纸贴纸硬边！）
+    // Helper: 软羽化有机液滴/流沙蒙版（平滑二次贝塞尔有机曲线 + 100% 羽化渐隐，绝无矩形切边与尖角多边形！）
     const paintFeatheredMask = (scaleMul = 1, edgeSoft = 0.55) => {
       for (const pit of burstPits) {
         const [px, py] = uvToScreen(pit.u, pit.v);
@@ -2037,21 +2040,31 @@ const ToySquishy = (() => {
         if (R < 2) continue;
         const lx = px - ox0, ly = py - oy0;
         const maxR = R * (pit.stage >= 2 ? 1.32 : 1.05);
-        // 有机裂口多边形剪裁 + 内部柔羽化径向渐变，既有自然裂口形态又完全没有纸片切边！
         wc.save();
         wc.beginPath();
         const N = pit.lobes.length;
+        const pts = [];
         for (let i = 0; i < N; i++) {
           const a = (i / N) * Math.PI * 2 + pit.rot;
-          const rr = maxR * pit.lobes[i];
-          const vx = lx + Math.cos(a) * rr, vy = ly + Math.sin(a) * rr * 0.88;
-          if (i === 0) wc.moveTo(vx, vy); else wc.lineTo(vx, vy);
+          // 爆汁/拉丝液滴轮廓更圆润自然，告别锯齿星形角
+          const lobeVal = isSoftFluid ? (0.82 + (pit.lobes[i] - 0.64) * 0.45) : pit.lobes[i];
+          const rr = maxR * lobeVal;
+          pts.push([lx + Math.cos(a) * rr, ly + Math.sin(a) * rr * 0.90]);
+        }
+        for (let i = 0; i < N; i++) {
+          const cur = pts[i], nxt = pts[(i + 1) % N];
+          const mx = (cur[0] + nxt[0]) * 0.5, my = (cur[1] + nxt[1]) * 0.5;
+          if (i === 0) {
+            const prv = pts[N - 1];
+            wc.moveTo((prv[0] + cur[0]) * 0.5, (prv[1] + cur[1]) * 0.5);
+          }
+          wc.quadraticCurveTo(cur[0], cur[1], mx, my);
         }
         wc.closePath();
-        const mg = wc.createRadialGradient(lx, ly, maxR * 0.16, lx, ly, maxR * 1.05);
+        const mg = wc.createRadialGradient(lx, ly, maxR * 0.14, lx, ly, maxR * 1.08);
         mg.addColorStop(0, 'rgba(0,0,0,1)');
-        mg.addColorStop(edgeSoft, 'rgba(0,0,0,0.88)');
-        mg.addColorStop(0.86, 'rgba(0,0,0,0.32)');
+        mg.addColorStop(edgeSoft, 'rgba(0,0,0,0.86)');
+        mg.addColorStop(0.84, 'rgba(0,0,0,0.30)');
         mg.addColorStop(1, 'rgba(0,0,0,0)');
         wc.fillStyle = mg;
         wc.fill();

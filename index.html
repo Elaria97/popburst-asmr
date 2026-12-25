@@ -14,7 +14,7 @@
   <link rel="manifest" href="manifest.json?v=132">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=125">
   <link rel="apple-touch-icon" href="assets/icon-192.png?v=125">
-  <link rel="stylesheet" href="style.css?v=256">
+  <link rel="stylesheet" href="style.css?v=257">
 </head>
 <body translate="no" class="notranslate">
 <div id="app">
@@ -26,20 +26,20 @@
     <header class="game-top">
       <button type="button" class="game-logo profile-trigger" id="profileOpenBtn" title="点击查看个人信息与好友">
         <span class="logo-badge has-img">
-          <img id="lobbyAvatarImg" src="assets/app_logo.webp?v=125" alt="爽感爆爆屋 · 个人头像">
+          <img id="lobbyAvatarImg" src="assets/app_logo.webp?v=125" alt="PopBurst ASMR">
           <span class="avatar-emoji-face hide" id="lobbyAvatarEmoji" aria-hidden="true"></span>
           <em class="avatar-lv-pill" id="avatarLvBadge">Lv.1</em>
         </span>
         <div class="brand-txt">
-          <b>爽感爆爆屋</b>
-          <small class="brand-sub">解压玩具 · 沉浸ASMR</small>
+          <b>PopBurst</b>
+          <small class="brand-sub">3D ASMR Toy Box</small>
         </div>
       </button>
       <div class="top-btns">
         <!-- 免费领积分与道具工坊入口（圆润双色钻石 + 居中加号） -->
         <button class="coin-pill" id="lobbyShopBtn" title="免费领积分与道具工坊">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M6.5 4.5h11l4 5.5L12 20.5 2.5 10l4-5.5Z" fill="#FFE08A" stroke="#D97706" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 10h19M9 4.5 7.5 10 12 20.5 16.5 10 15 4.5" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/></svg>
-          <b id="lobbyCoins">180</b>
+          <b id="lobbyCoins">60</b>
           <span class="coin-plus" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 2.2v7.6M2.2 6h7.6"/></svg></span>
         </button>
         <!-- 可爱双色圆润平面图标组：爱心许愿信 / 星芒分享 / 猫耳立体声 / 萌音开关 -->
@@ -107,7 +107,7 @@
           <span>✨ <i id="playScore">0</i></span>
         </div>
         <div class="hud-r">
-          <button class="flat-ic sm ic-fav" id="playFavBtn" title="收藏此玩具" aria-label="收藏">
+          <button class="flat-ic sm ic-fav" id="playFavBtn" title="Favorite" aria-label="Favorite">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 20.4s-7.2-4.6-9.2-8.7C1.3 8.6 3.2 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.6 0 5.5 3.6 4 6.7-2 4.1-9.2 8.7-9.2 8.7Z" stroke="#E11D48" stroke-width="1.9" stroke-linejoin="round"/></svg>
           </button>
           <button class="flat-ic sm ic-sound" data-mute title="静音" aria-label="静音">
@@ -176,7 +176,7 @@
     <div class="ad-stage-mock">
       <div class="ad-mock-badge">激励视频广告位</div>
       <div class="ad-mock-emoji">🌽🌸🌕</div>
-      <h4>爽感爆爆屋 · 免费畅玩赞助</h4>
+      <h4>PopBurst ASMR · Free Play</h4>
       <p>免费观看 5 秒赞助手卡，即可领取丰厚积分或永久解锁玩具</p>
     </div>
     <div class="ad-reward-tip" id="adRewardTitle">观看完即可领取奖励</div>
@@ -263,7 +263,7 @@
     </div>
     <div class="profile-hero">
       <div class="profile-avatar-lg" id="profileAvatarLg">
-        <img id="profileAvatarImg" src="assets/app_logo.webp?v=125" alt="头像">
+        <img id="profileAvatarImg" src="assets/app_logo.webp?v=125" alt="Avatar">
         <span class="avatar-emoji-face hide" id="profileAvatarEmoji" aria-hidden="true"></span>
         <em class="avatar-lv-pill lg" id="profileLvPill">Lv.1</em>
       </div>
@@ -303,12 +303,12 @@
 <div class="toast" id="toast"></div>
 
 <script src="config.js?v=206"></script>
-<script src="i18n.js?v=256"></script>
-<script src="i18n_full_en.js?v=256"></script>
+<script src="i18n.js?v=257"></script>
+<script src="i18n_full_en.js?v=257"></script>
 <script src="analytics.js?v=206"></script>
 <script src="assets/meta.js?v=49"></script>
 <script src="audio.js?v=248"></script>
-<script src="growth.js?v=256"></script>
+<script src="growth.js?v=257"></script>
 <script src="toys_squishy.js?v=248"></script>
 <script src="toys_ocd.js?v=205"></script>
 <script src="toys_craft.js?v=205"></script>
@@ -333,9 +333,9 @@
 <script src="toys_palette.js?v=205"></script>
 <script src="toys_veggie.js?v=205"></script>
 <script src="toys_nature.js?v=213"></script>
-<script src="toys_challenge.js?v=256"></script>
-<script src="toys_extra.js?v=256"></script>
-<script src="overseas-sdk.js?v=256"></script>
-<script src="app.js?v=256"></script>
+<script src="toys_challenge.js?v=257"></script>
+<script src="toys_extra.js?v=257"></script>
+<script src="overseas-sdk.js?v=257"></script>
+<script src="app.js?v=257"></script>
 </body>
 </html>

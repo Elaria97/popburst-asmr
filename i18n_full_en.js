@@ -157,9 +157,9 @@
       }
     }
     if (root.querySelectorAll) {
-      root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(el => {
+      root.querySelectorAll('[title],[placeholder],[aria-label],[alt]').forEach(el => {
         if (skipIds.has(el.id)) return;
-        ['title', 'placeholder', 'aria-label'].forEach(attr => {
+        ['title', 'placeholder', 'aria-label', 'alt'].forEach(attr => {
           const v = el.getAttribute(attr);
           if (v && CJK_RE.test(v)) el.setAttribute(attr, translateOne(v));
         });

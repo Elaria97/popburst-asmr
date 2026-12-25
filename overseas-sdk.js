@@ -1,10 +1,12 @@
 /* PopBurst ASMR · Overseas Platform SDK Adapter (YouTube Playables / Playgama Bridge v2 / CrazyGames v3 / Poki SDK)
- * Includes Revenue-Optimized Ad Pacing:
+ * Includes Revenue-Optimized Ad Pacing & Playgama Telemetry (V9.0.5):
  * - Natural-breakpoint Interstitial/Midgame ads (90s initial grace + 150s cooldown, zero launch spam)
  * - Rewarded Video ads across all 4 portals
- * - Proper loadingStart/loadingStop, gameplayStart/gameplayStop, and platform audio mute sync
+ * - Playgama Bridge v2 custom analytics (first_toy_opened, toy_session_ended, puzzle_outcome, shop_opened, unlock_toy) + level_started/completed/failed
+ * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
+  const BUILD_VERSION = '9.0.5';
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
   const FIRST_AD_GRACE_MS = 90 * 1000;   // Never interrupt first 90s of onboarding
@@ -14,10 +16,127 @@ window.PopOverseasSDK = (() => {
   let adBusy = false;
   let ytReadySent = false, cgInited = false, pgInited = false, pokiInited = false;
   let inGameplay = false;
+  let firstToyTracked = false;
+  let activeLevel = null;
+  let lastLevelStartKey = '';
+  let lastLevelStartTs = 0;
+  let cgGameplayActive = false;
+  let cgPendingStopTimer = null;
+  let cgPendingStartTimer = null;
+  let cgLastSignalTs = 0;
 
   const safeAudioMute = (m) => { try { if (typeof ASMR !== 'undefined' && ASMR.setMuted) ASMR.setMuted(!!m); } catch (_) {} };
   const safeAudioPause = () => { try { if (typeof ASMR !== 'undefined' && ASMR.suspendForBg) ASMR.suspendForBg(); } catch (_) {} };
   const safeAudioResume = () => { try { if (typeof ASMR !== 'undefined' && ASMR.resumeFromBg) ASMR.resumeFromBg(); } catch (_) {} };
+
+  function sanitizeFlatData(obj) {
+    const out = { build_version: BUILD_VERSION };
+    if (obj && typeof obj === 'object') {
+      Object.keys(obj).forEach((k) => {
+        const v = obj[k];
+        if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+          if (typeof v === 'number' && !Number.isFinite(v)) return;
+          out[k] = v;
+        }
+      });
+    }
+    return out;
+  }
+
+  function trackEvent(eventName, data) {
+    if (!eventName || typeof eventName !== 'string') return;
+    try {
+      if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.analytics && window.bridge.analytics.send) {
+        window.bridge.analytics.send(eventName, sanitizeFlatData(data));
+      }
+    } catch (_) {}
+  }
+
+  function sendPlatformMsg(name, options) {
+    try {
+      if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
+        if (options && typeof options === 'object') window.bridge.platform.sendMessage(name, options);
+        else window.bridge.platform.sendMessage(name);
+      }
+    } catch (_) {}
+  }
+
+  function levelStart(world, level) {
+    const w = String(world || 'toy');
+    const lv = String(level || '1');
+    const now = Date.now();
+    const key = w + ':' + lv;
+    if (key === lastLevelStartKey && now - lastLevelStartTs < 400) return;
+    lastLevelStartKey = key;
+    lastLevelStartTs = now;
+    activeLevel = { world: w, level: lv, startedAt: now };
+    sendPlatformMsg('level_started', { world: w, level: lv });
+    if (!firstToyTracked) {
+      firstToyTracked = true;
+      trackEvent('first_toy_opened', {
+        world: w,
+        level: lv,
+        sec_since_boot: Math.max(0, Math.round((now - bootTs) / 1000)),
+      });
+    }
+  }
+
+  function levelComplete(world, level, extra) {
+    const w = String(world || (activeLevel && activeLevel.world) || 'toy');
+    const lv = String(level || (activeLevel && activeLevel.level) || '1');
+    const dur = activeLevel ? Math.max(0, Math.round((Date.now() - activeLevel.startedAt) / 1000)) : 0;
+    sendPlatformMsg('level_completed', { world: w, level: lv });
+    if (extra && extra.achievement) {
+      sendPlatformMsg('player_got_achievement');
+      try {
+        if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.happytime) {
+          window.CrazyGames.SDK.game.happytime();
+        }
+      } catch (_) {}
+    }
+    if (extra && extra.puzzle) {
+      trackEvent('puzzle_outcome', {
+        puzzle_id: w,
+        level: lv,
+        outcome: 'win',
+        score: typeof extra.score === 'number' ? extra.score : 0,
+        duration_sec: dur,
+      });
+    }
+  }
+
+  function levelFail(world, level, reason, extra) {
+    const w = String(world || (activeLevel && activeLevel.world) || 'toy');
+    const lv = String(level || (activeLevel && activeLevel.level) || '1');
+    const dur = activeLevel ? Math.max(0, Math.round((Date.now() - activeLevel.startedAt) / 1000)) : 0;
+    sendPlatformMsg('level_failed', { world: w, level: lv });
+    trackEvent('puzzle_outcome', {
+      puzzle_id: w,
+      level: lv,
+      outcome: 'fail',
+      reason: String(reason || 'failed'),
+      score: extra && typeof extra.score === 'number' ? extra.score : 0,
+      duration_sec: dur,
+    });
+  }
+
+  function toySessionEnd(toyId, cat, durationSec, exitReason, isChallenge) {
+    if (!toyId) return;
+    const dur = Math.max(0, Math.round(durationSec || 0));
+    trackEvent('toy_session_ended', {
+      toy_id: String(toyId),
+      cat: String(cat || 'toy'),
+      duration_sec: dur,
+      exit_reason: String(exitReason || 'back'),
+    });
+    if (!isChallenge && dur >= 15) {
+      sendPlatformMsg('level_completed', { world: String(cat || 'toy'), level: String(toyId) });
+    }
+  }
+
+  function shopOpened(source) {
+    trackEvent('shop_opened', { source: String(source || 'lobby') });
+  }
 
   function applyPlatformUiPolicy() {
     const inYT = platform === 'youtube' || (typeof window.ytgame !== 'undefined' && window.ytgame && window.ytgame.IN_PLAYABLES_ENV);
@@ -81,6 +200,9 @@ window.PopOverseasSDK = (() => {
     pgInited = true;
     try {
       if (window.bridge.initialize) await window.bridge.initialize();
+      if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean' && !window.bridge.platform.isAudioEnabled) {
+        safeAudioMute(true);
+      }
       if (window.bridge.platform && window.bridge.platform.sendMessage) {
         window.bridge.platform.sendMessage('game_ready');
       }
@@ -89,9 +211,9 @@ window.PopOverseasSDK = (() => {
       }
       if (window.bridge.game && window.bridge.game.on) {
         window.bridge.game.on('visibility_state_changed', s => (s === 'hidden' ? safeAudioPause() : safeAudioResume()));
-        window.bridge.game.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
       }
       if (window.bridge.platform && window.bridge.platform.on) {
+        window.bridge.platform.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
         window.bridge.platform.on('audio_state_changed', enabled => safeAudioMute(!enabled));
       }
     } catch (_) {}
@@ -106,14 +228,58 @@ window.PopOverseasSDK = (() => {
     } catch (_) {}
   }
 
+  function cgEmitStart() {
+    if (cgPendingStopTimer) { clearTimeout(cgPendingStopTimer); cgPendingStopTimer = null; }
+    if (cgPendingStartTimer) { clearTimeout(cgPendingStartTimer); cgPendingStartTimer = null; }
+    if (cgGameplayActive) return;
+    const now = Date.now();
+    const wait = 450 - (now - cgLastSignalTs);
+    if (wait > 0) {
+      cgPendingStartTimer = setTimeout(() => {
+        cgPendingStartTimer = null;
+        if (inGameplay && !cgGameplayActive) cgEmitStart();
+      }, wait);
+      return;
+    }
+    cgGameplayActive = true;
+    cgLastSignalTs = now;
+    try {
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.gameplayStart) {
+        window.CrazyGames.SDK.game.gameplayStart();
+      }
+    } catch (_) {}
+  }
+
+  function cgEmitStop(immediate) {
+    if (cgPendingStartTimer) { clearTimeout(cgPendingStartTimer); cgPendingStartTimer = null; }
+    if (cgPendingStopTimer) { clearTimeout(cgPendingStopTimer); cgPendingStopTimer = null; }
+    if (!cgGameplayActive) return;
+    const doStop = () => {
+      if (!cgGameplayActive) return;
+      cgGameplayActive = false;
+      cgLastSignalTs = Date.now();
+      try {
+        if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.gameplayStop) {
+          window.CrazyGames.SDK.game.gameplayStop();
+        }
+      } catch (_) {}
+    };
+    if (immediate) {
+      doStop();
+    } else {
+      cgPendingStopTimer = setTimeout(() => {
+        cgPendingStopTimer = null;
+        if (!inGameplay) doStop();
+      }, 650);
+    }
+  }
+
   function gameplayStart() {
     lastToyEnterTs = Date.now();
     if (inGameplay) return;
     inGameplay = true;
     try {
-      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.gameplayStart) {
-        window.CrazyGames.SDK.game.gameplayStart();
-      }
+      cgEmitStart();
       if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart();
       if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
         window.bridge.platform.sendMessage('gameplay_started');
@@ -121,13 +287,14 @@ window.PopOverseasSDK = (() => {
     } catch (_) {}
   }
 
-  function gameplayStop() {
-    if (!inGameplay) return;
+  function gameplayStop(immediate) {
+    if (!inGameplay) {
+      if (immediate) cgEmitStop(true);
+      return;
+    }
     inGameplay = false;
     try {
-      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game && window.CrazyGames.SDK.game.gameplayStop) {
-        window.CrazyGames.SDK.game.gameplayStop();
-      }
+      cgEmitStop(!!immediate);
       if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop();
       if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
         window.bridge.platform.sendMessage('gameplay_stopped');
@@ -146,7 +313,7 @@ window.PopOverseasSDK = (() => {
     if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showInterstitial) {
       adBusy = true;
       lastInterstitialTs = now;
-      gameplayStop();
+      gameplayStop(true);
       const onState = state => {
         if (state === 'opened') safeAudioPause();
         if (state === 'closed' || state === 'failed') {
@@ -166,7 +333,7 @@ window.PopOverseasSDK = (() => {
     if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
       adBusy = true;
       lastInterstitialTs = now;
-      gameplayStop();
+      gameplayStop(true);
       safeAudioPause();
       try {
         window.CrazyGames.SDK.ad.requestAd('midgame', {
@@ -195,7 +362,7 @@ window.PopOverseasSDK = (() => {
     if (typeof window.PokiSDK !== 'undefined' && window.PokiSDK && window.PokiSDK.commercialBreak) {
       adBusy = true;
       lastInterstitialTs = now;
-      gameplayStop();
+      gameplayStop(true);
       safeAudioPause();
       window.PokiSDK.commercialBreak().then(() => {
         adBusy = false; safeAudioResume();
@@ -230,7 +397,7 @@ window.PopOverseasSDK = (() => {
     if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showRewarded) {
       adBusy = true;
       let handled = false;
-      gameplayStop();
+      gameplayStop(true);
       const onState = state => {
         if (state === 'opened') safeAudioPause();
         if (state === 'rewarded') { handled = true; lastInterstitialTs = Date.now(); onReward && onReward(); }
@@ -255,7 +422,7 @@ window.PopOverseasSDK = (() => {
     // 3. CrazyGames SDK v3 Rewarded Ad
     if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
       adBusy = true;
-      gameplayStop();
+      gameplayStop(true);
       safeAudioPause();
       try {
         window.CrazyGames.SDK.ad.requestAd('rewarded', {
@@ -283,7 +450,7 @@ window.PopOverseasSDK = (() => {
     // 4. Poki SDK Rewarded Break
     if (typeof window.PokiSDK !== 'undefined' && window.PokiSDK && window.PokiSDK.rewardedBreak) {
       adBusy = true;
-      gameplayStop();
+      gameplayStop(true);
       safeAudioPause();
       window.PokiSDK.rewardedBreak().then(success => {
         adBusy = false; safeAudioResume();
@@ -303,5 +470,18 @@ window.PopOverseasSDK = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 
-  return { platform, gameplayStart, gameplayStop, maybeShowInterstitial, showRewardedAd };
+  return {
+    platform,
+    buildVersion: BUILD_VERSION,
+    gameplayStart,
+    gameplayStop,
+    maybeShowInterstitial,
+    showRewardedAd,
+    trackEvent,
+    levelStart,
+    levelComplete,
+    levelFail,
+    toySessionEnd,
+    shopOpened,
+  };
 })();

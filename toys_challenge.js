@@ -93,6 +93,7 @@ const ToyChallenge = (() => {
       w: 58 + Math.random() * 42,
       spd: 6 + Math.random() * 7,
     }));
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_bridge', '1');
     host && host.refreshUI && host.refreshUI();
   }
 
@@ -188,6 +189,7 @@ const ToyChallenge = (() => {
           const gain = brLandResult === 'perfect' ? 2 : 1;
           brScore += gain;
           if (brScore > brBest) brBest = brScore;
+          if (brScore > 0 && brScore % 5 === 0 && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_bridge', String(brScore), { puzzle: true, score: brScore, achievement: true });
           if (brLandResult === 'perfect') {
             brStreak++;
             try { ASMR.giftFanfare(0); } catch (_) {}
@@ -228,6 +230,7 @@ const ToyChallenge = (() => {
       if (brHero.y > H + 70) {
         brPhase = 'lose';
         brLoseT = 0;
+        if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelFail) window.PopOverseasSDK.levelFail('challenge_bridge', String(brScore + 1), brLandResult === 'short' ? 'short_pole' : 'long_pole', { puzzle: true, score: brScore });
         host && host.toast && host.toast(
           isAdOn()
             ? `💥 本局通过 ${brScore} 座悬崖！点屏幕重开或看视频原地复活`
@@ -704,6 +707,7 @@ const ToyChallenge = (() => {
       const donor = scScrews.find(s => s.colIdx === scBoxes[0].colIdx);
       if (donor) { const tmp = topScrews[0].colIdx; topScrews[0].colIdx = donor.colIdx; donor.colIdx = tmp; }
     }
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_screw', String(scLevel));
     host && host.refreshUI && host.refreshUI();
   }
 
@@ -751,6 +755,7 @@ const ToyChallenge = (() => {
     const leftScrews = scScrews.filter(s => !s.removed).length;
     if (leftScrews === 0 && scWait.length === 0 && scFlying.length === 0) {
       scState = 'win'; ASMR.giftFanfare(0);
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_screw', String(scLevel), { puzzle: true, score: 100, achievement: true });
       if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(25);
       host && host.burst && host.burst(W * 0.5, H * 0.48, '#FDE047', 34);
       host && host.addScore && host.addScore(100, W * 0.5, H * 0.36, `🎉 第 ${scLevel} 关小鸭获救!`, '#10B981');
@@ -759,6 +764,7 @@ const ToyChallenge = (() => {
     } else if (scWait.length >= scWaitMax && scFlying.length === 0) {
       if (!scWait.some(w => scBoxes.some(b => b && b.colIdx === w.colIdx && b.filled < 3))) {
         scState = 'lose'; ASMR.bombCartoonBoom(0); host && host.shake && host.shake(5);
+        if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelFail) window.PopOverseasSDK.levelFail('challenge_screw', String(scLevel), 'holes_full', { puzzle: true, score: 0 });
         host && host.toast && host.toast(
           isAdOn()
             ? '😵 暂存孔塞满啦！可看激励视频清孔复活或重开'
@@ -1481,6 +1487,7 @@ const ToyChallenge = (() => {
       }
     }
     recalcCleanPct();
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_clean', String(clIdx + 1));
     host && host.refreshUI && host.refreshUI();
   }
 
@@ -1501,6 +1508,7 @@ const ToyChallenge = (() => {
     clPct = Math.max(0, Math.min(100, Math.round((1 - dirtySum / Math.max(1, maxSum)) * 100)));
     if (clPct >= 95 && clState === 'play') {
       clState = 'win'; clMud.fill(0); clStain.fill(0); clFoam.fill(0); clPct = 100;
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_clean', String(clIdx + 1), { puzzle: true, score: 100, achievement: true });
       if (clMudCv) clMudCv.getContext('2d').clearRect(0, 0, CL_TEX_SZ, CL_TEX_SZ);
       if (clStainCv) clStainCv.getContext('2d').clearRect(0, 0, CL_TEX_SZ, CL_TEX_SZ);
       if (clFoamCv) clFoamCv.getContext('2d').clearRect(0, 0, CL_TEX_SZ, CL_TEX_SZ);
@@ -1676,6 +1684,7 @@ const ToyChallenge = (() => {
       soJars.push({ items, sealed: false });
     }
     soJars.push({ items: [], sealed: false }, { items: [], sealed: false });
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_sort', String(soLevel));
     host && host.refreshUI && host.refreshUI();
   }
 
@@ -1736,6 +1745,7 @@ const ToyChallenge = (() => {
     }
     if (soJars.every(j => j.items.length === 0 || j.sealed)) {
       soState = 'win'; ASMR.giftFanfare(0);
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_sort', String(soLevel), { puzzle: true, score: Math.max(10, 100 - soMoves), achievement: true });
       if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(20);
       host && host.burst && host.burst(W * 0.5, H * 0.44, '#FDE047', 30);
       host && host.addScore && host.addScore(80, W * 0.5, H * 0.35, `🎉 第 ${soLevel} 关挑拣完美通关!`, '#10B981');
@@ -1785,6 +1795,7 @@ const ToyChallenge = (() => {
     preloadFruitImgs();
     mgBalls = []; mgSplashes = []; mgCurTier = 0; mgNextTier = 1; mgAimX = W * 0.5;
     mgDragging = false; mgDropCool = 0; mgScore = 0; mgDangerT = 0; mgState = 'play';
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_merge', '1');
     host && host.refreshUI && host.refreshUI();
   }
 
@@ -1866,6 +1877,7 @@ const ToyChallenge = (() => {
           host && host.addScore && host.addScore(nf.pts, mx, my - nf.r, `✨ 合出${nf.name}!`, nf.c2);
           if (nt === FRUITS.length - 1) {
             ASMR.giftFanfare(0);
+            if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_merge', 'watermelon', { puzzle: true, score: mgScore, achievement: true });
             if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(30);
             host && host.toast && host.toast('🍉 合出沙瓤大西瓜！奖励 +30💎！', 2600);
           }
@@ -1877,6 +1889,7 @@ const ToyChallenge = (() => {
       mgDangerT += dt;
       if (mgDangerT >= 2.5) {
         mgState = 'lose'; ASMR.bombCartoonBoom(0); host && host.shake && host.shake(5);
+        if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelFail) window.PopOverseasSDK.levelFail('challenge_merge', '1', 'overflow', { puzzle: true, score: mgScore });
         host && host.toast && host.toast(
           isAdOn()
             ? '🍉 溢出警戒线啦！看广告敲碎 3 颗鲜果可续命'
@@ -1985,6 +1998,7 @@ const ToyChallenge = (() => {
         clTime = Math.max(0, clTime - dt);
         if (clTime <= 0) {
           clState = 'lose'; ASMR.bombCartoonBoom(0);
+          if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelFail) window.PopOverseasSDK.levelFail('challenge_clean', String(clIdx + 1), 'timeout', { puzzle: true, score: clPct });
           host && host.toast && host.toast(
             isAdOn()
               ? '⏰ 时间到啦！看广告开涡轮喷头 +20s 续关！'

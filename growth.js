@@ -439,6 +439,7 @@ const PopGrowth = (() => {
         onReward: () => {
           unlockId(card.id);
           track('unlock_toy', { toy_id: card.id, toy_name: card.name, method: 'ad' });
+          if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.trackEvent) window.PopOverseasSDK.trackEvent('unlock_toy', { toy_id: card.id, method: 'ad' });
           onToast && onToast(`🎉 已永久解锁「${card.name}」，本局免费畅玩！`);
           onUnlocked && onUnlocked(true); // freeFirstPlay = true
         },
@@ -451,6 +452,7 @@ const PopGrowth = (() => {
         spendCoins(unlockCost);
         unlockId(card.id);
         track('unlock_toy', { toy_id: card.id, toy_name: card.name, method: 'coin', cost: unlockCost });
+        if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.trackEvent) window.PopOverseasSDK.trackEvent('unlock_toy', { toy_id: card.id, method: 'coin', cost: unlockCost });
         safeAsmr('chime', 0);
         close();
         onToast && onToast(`💎 已用 ${unlockCost} 积分永久解锁「${card.name}」！`);

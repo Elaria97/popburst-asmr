@@ -217,7 +217,9 @@
     if (pBtn) {
       const on = !!(activeCard && isFav(activeCard.id));
       pBtn.classList.toggle('on', on);
-      pBtn.title = on ? '取消收藏' : '收藏此玩具';
+      const _enFav = typeof PopI18n !== 'undefined' && PopI18n.isEn();
+      pBtn.title = on ? (_enFav ? 'Remove Favorite' : '取消收藏') : (_enFav ? 'Favorite' : '收藏此玩具');
+      pBtn.setAttribute('aria-label', pBtn.title);
     }
   }
   function toggleFav(cardId) {
@@ -307,7 +309,10 @@
     const found = CATALOG_BY_TOY_SUB.get(`${toyId}:${subId}`);
     if (found && (!activeCard || activeCard.id !== found.id)) {
       if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('switch');
+      if (activeCard && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge');
       activeCard = found;
+      window._sdkToyOpenTs = Date.now();
+      if (found.toy !== 'challenge' && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(found.cat || 'toy', found.id);
       syncFavUI();
       recordPlayOpen(found.id);
       if (typeof PopAnalytics !== 'undefined') {
@@ -861,6 +866,7 @@
   // 底部福利条领积分 & 顶部积分中心 & 许愿箱 & 分享海报
   const openShopUI = (tab = 'earn') => {
     ASMR.unlock(); ASMR.ratchetTick(2, 0);
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.shopOpened) window.PopOverseasSDK.shopOpened(curScreen === 'play' ? 'play_menu' : 'lobby');
     PopGrowth.openShop(tab, toast);
   };
   const openEarnBtn = $('#openEarnBtn');
@@ -953,6 +959,7 @@
   function openCard(cardId) {
     releaseAllInput();
     if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('switch');
+    if (curScreen === 'play' && activeCard && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge');
     if (active && active.onExit) active.onExit();
     const card = CATALOG_BY_ID.get(cardId) || CATALOG[0];
     const toy = card && TOYS[card.toy];
@@ -983,14 +990,19 @@
     setHint(toy.hint || '');
     syncScore(true);
     syncFavUI();
-    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.gameplayStart) window.PopOverseasSDK.gameplayStart();
+    window._sdkToyOpenTs = Date.now();
+    if (typeof window.PopOverseasSDK !== 'undefined') {
+      window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
+      if (card.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(card.cat || 'toy', card.id);
+    }
     requestAnimationFrame(() => { fit(); refreshUI(true); });
   }
 
   function backToLobby() {
     ASMR.ratchetTick(0, 0);
     if (typeof window.PopOverseasSDK !== 'undefined') {
-      window.PopOverseasSDK.gameplayStop && window.PopOverseasSDK.gameplayStop();
+      if (activeCard && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'back', activeCard.toy === 'challenge');
+      window.PopOverseasSDK.gameplayStop && window.PopOverseasSDK.gameplayStop(false);
       window.PopOverseasSDK.maybeShowInterstitial && window.PopOverseasSDK.maybeShowInterstitial('back_to_lobby');
     }
     releaseAllInput();

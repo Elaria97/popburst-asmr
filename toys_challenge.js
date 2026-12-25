@@ -21,6 +21,8 @@ const ToyChallenge = (() => {
   let modeIdx = 0;
   const M = () => MODES[modeIdx] || MODES[0];
   const isAdOn = () => typeof PopGrowth !== 'undefined' && typeof PopGrowth.isAdEnabled === 'function' && PopGrowth.isAdEnabled();
+  const isOverseasPortal = () => typeof window !== 'undefined' && typeof window.POP_OVERSEAS_PLATFORM === 'string' && window.POP_OVERSEAS_PLATFORM !== 'web';
+  const showBoosterBtn = () => !isOverseasPortal() || isAdOn();
 
   // 预加载 3D 棚拍小鸭精灵（用于悬崖搭桥主角 & 拧螺丝被困小鸭！）
   const duckImgRec = { img: null, ok: false };
@@ -55,7 +57,19 @@ const ToyChallenge = (() => {
   let brTapTipT = 0;
   let brClouds = [];
 
-  function getBridgeGroundY() { return Math.min(H - 165, Math.max(415, H * 0.67)); }
+  function getBridgeGroundY() {
+    if (H < 440) return Math.min(H - 82, Math.max(175, H * 0.62));
+    return Math.min(H - 165, Math.max(415, H * 0.67));
+  }
+  function getBridgeAnchorX() {
+    return W > 520 ? Math.min(180, Math.round(W * 0.16)) : 26;
+  }
+  function ensureBridgePlatforms() {
+    if (!brPlatforms.length) return;
+    while (brPlatforms[brPlatforms.length - 1].x + brPlatforms[brPlatforms.length - 1].w < brCamX + W + 260) {
+      brPlatforms.push(spawnNextPlatform(brPlatforms[brPlatforms.length - 1]));
+    }
+  }
 
   function spawnNextPlatform(prev) {
     // 随分数递增提高难度：距离拉开、落脚悬崖变窄！
@@ -78,20 +92,23 @@ const ToyChallenge = (() => {
     brGrowT = 0;
     brLoseT = 0;
     brTapTipT = 0;
-    const p0 = { x: 26, w: 78, bullX: 65 };
+    const ax = getBridgeAnchorX();
+    const p0 = { x: ax, w: 78, bullX: ax + 39 };
     const p1 = spawnNextPlatform(p0);
     const p2 = spawnNextPlatform(p1);
     const p3 = spawnNextPlatform(p2);
     brPlatforms = [p0, p1, p2, p3];
     brCamX = 0; brTargetCamX = 0;
+    ensureBridgePlatforms();
     const gy = getBridgeGroundY();
     brHero = { x: Math.max(p0.x + 16, p0.x + p0.w - 31), y: gy, vy: 0, rot: 0, walkPh: 0 };
     brPole = { x: p0.x + p0.w - 3, len: 0, ang: 0 };
     brPhase = 'idle';
     brLastTickLen = 0;
-    brClouds = Array.from({ length: 6 }, (_, i) => ({
-      x: i * 95 + Math.random() * 40,
-      y: 120 + (i % 3) * 58,
+    const cloudCnt = Math.max(6, Math.ceil(W / 120));
+    brClouds = Array.from({ length: cloudCnt }, (_, i) => ({
+      x: i * (W / cloudCnt) + Math.random() * 40,
+      y: (H < 440 ? 58 : 120) + (i % 3) * (H < 440 ? 30 : 58),
       w: 58 + Math.random() * 42,
       spd: 6 + Math.random() * 7,
     }));
@@ -110,7 +127,7 @@ const ToyChallenge = (() => {
       host && host.refreshUI && host.refreshUI();
       return;
     }
-    brCamX = cur.x - 26;
+    brCamX = cur.x - getBridgeAnchorX();
     brTargetCamX = brCamX;
     brHero = { x: Math.max(cur.x + 16, cur.x + cur.w - 31), y: gy, vy: 0, rot: 0, walkPh: 0 };
     brPole = { x: cur.x + cur.w - 3, len: 0, ang: 0 };
@@ -210,8 +227,8 @@ const ToyChallenge = (() => {
           }
           // 推进平台 & 镜头平滑前移
           brPlatforms.shift();
-          brPlatforms.push(spawnNextPlatform(brPlatforms[brPlatforms.length - 1]));
-          brTargetCamX = brPlatforms[0].x - 26;
+          brTargetCamX = brPlatforms[0].x - getBridgeAnchorX();
+          ensureBridgePlatforms();
           brPole = { x: brPlatforms[0].x + brPlatforms[0].w - 3, len: 0, ang: 0 };
           brLastTickLen = 0;
           brPhase = 'pan';
@@ -512,15 +529,16 @@ const ToyChallenge = (() => {
     ctx.quadraticCurveTo(W * 0.88, gy - 54, W + 4, gy - 16);
     ctx.lineTo(W + 4, H + 220); ctx.closePath(); ctx.fill();
 
-    // 顶部大号分数 HUD
+    // 顶部大号分数 HUD（手机横屏上移紧凑布局，绝不与下方提示气泡重叠！）
+    const hudY = H < 440 ? 44 : 92, hudH = H < 440 ? 34 : 40;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-    ctx.beginPath(); ctx.roundRect(W * 0.5 - 94, 92, 188, 40, 20); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(W * 0.5 - 94, hudY, 188, hudH, hudH * 0.5); ctx.fill();
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#B45309'; ctx.font = 'bold 18px sans-serif';
-    ctx.fillText(`★ 第 ${brScore + 1} 关`, W * 0.5 - 28, 112);
+    ctx.fillStyle = '#B45309'; ctx.font = H < 440 ? 'bold 16px sans-serif' : 'bold 18px sans-serif';
+    ctx.fillText(`★ 第 ${brScore + 1} 关`, W * 0.5 - 28, hudY + hudH * 0.5);
     ctx.fillStyle = '#0F766E'; ctx.font = 'bold 11.5px sans-serif';
-    ctx.fillText(`最高 ${brBest}`, W * 0.5 + 48, 112);
+    ctx.fillText(`最高 ${brBest}`, W * 0.5 + 48, hudY + hudH * 0.5);
 
     // 2. 世界坐标系（随镜头平滑左移）
     ctx.save();
@@ -606,11 +624,12 @@ const ToyChallenge = (() => {
       const pulse = brTapTipT > 0 ? (0.85 + Math.sin(nowT * 10) * 0.15) : 1;
       ctx.save();
       ctx.globalAlpha = pulse;
+      const tipY = Math.max(hudY + hudH + 10, gy - 116);
       ctx.fillStyle = brTapTipT > 0 ? '#FEF3C7' : 'rgba(255,255,255,0.92)';
-      ctx.beginPath(); ctx.roundRect(W * 0.5 - tipW * 0.5, gy - 116, tipW, 34, 17); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(W * 0.5 - tipW * 0.5, tipY, tipW, 34, 17); ctx.fill();
       if (brTapTipT > 0) { ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2; ctx.stroke(); }
       ctx.fillStyle = brTapTipT > 0 ? '#B45309' : '#7C3AED'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(tipMsg, W * 0.5, gy - 99, tipW - 18);
+      ctx.fillText(tipMsg, W * 0.5, tipY + 17, tipW - 18);
       ctx.restore();
     }
 
@@ -619,19 +638,20 @@ const ToyChallenge = (() => {
       ctx.save();
       ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
       ctx.fillRect(0, -24, W, H + 104);
-      const cw = Math.min(280, W - 44), ch = 130;
+      const cw = Math.min(316, W - 32), ch = 130;
       const cx0 = (W - cw) * 0.5;
-      const cy0 = Math.max(155, Math.min(gy - 142, H * 0.46 - ch * 0.5));
+      const cy0 = Math.max(H < 440 ? 54 : 155, Math.min(H - ch - 68, H * 0.46 - ch * 0.5));
       ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
       ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 20); ctx.fill();
       ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#DC2626'; ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('😱 小鸭掉进峡谷啦！', W * 0.5, cy0 + 32);
+      ctx.fillText('😱 小鸭掉进峡谷啦！', W * 0.5, cy0 + 32, cw - 24);
       ctx.fillStyle = '#334155'; ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(`本局闯过 ${brScore} 座悬崖 · 历史最高 ${brBest}`, W * 0.5, cy0 + 65);
+      ctx.fillText(`本局闯过 ${brScore} 座悬崖 · 历史最高 ${brBest}`, W * 0.5, cy0 + 65, cw - 24);
       ctx.fillStyle = '#0F766E'; ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('👆 轻点屏幕立即重开，或点下方「原地复活」', W * 0.5, cy0 + 99);
+      const loseHint = (showBoosterBtn() && !brRevived) ? '👆 轻点屏幕立即重开，或点下方「原地复活」' : '👆 轻点屏幕立即重新挑战';
+      ctx.fillText(loseHint, W * 0.5, cy0 + 99, cw - 24);
       ctx.restore();
     }
   }
@@ -647,10 +667,73 @@ const ToyChallenge = (() => {
     { id: 'purple', fill: '#8B5CF6', rim: '#5B21B6', hi: '#DDD6FE', name: '紫' },
   ];
   let scLevel = 1, scBoards = [], scScrews = [], scBoxes = [], scBoxQueue = [];
-  let scWaitMax = 5, scWait = [], scFlying = [], scState = 'play', scDuckT = 0;
+  let scWaitMax = 5, scWait = [], scFlying = [], scState = 'play', scDuckT = 0, scRevived = false;
+  let scLayoutSnap = null;
+
+  function getScrewLayout() {
+    const isLand = W > H && H < 480 && W >= 560;
+    const dockTopRaw = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number')
+      ? GameGlobal.__PLAY_DOCK_TOP_LOCAL
+      : ((typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number') ? window.__PLAY_DOCK_TOP_LOCAL : 0);
+    const botPad = isLand ? 58 : 68;
+    const wxDockTop = dockTopRaw > 180 ? (dockTopRaw - 12) : (H - botPad);
+    const maxBotY = Math.min(H - botPad, wxDockTop);
+
+    if (isLand) {
+      const boardTop = 48;
+      const availH = Math.max(150, maxBotY - boardTop);
+      const scScale = Math.max(0.62, Math.min(0.92, availH / 232));
+      const boardCx = Math.round(W * 0.31);
+      const boardCy = boardTop + availH * 0.50;
+      const rightCx = Math.round(W * 0.72);
+      const boxW = 104, boxH = 44, boxGap = 14, boxY = 72;
+      const trayW = Math.min(266, Math.round(W * 0.36));
+      const trayX = rightCx - trayW * 0.5, trayY = 124, trayH = 34, waitY = trayY + trayH * 0.5;
+      const duckSz = Math.max(66, Math.min(88, Math.round(maxBotY - (trayY + trayH) - 42)));
+      const duckY = Math.min(maxBotY - duckSz * 0.5 - 4, trayY + trayH + 42 + duckSz * 0.48);
+      return {
+        isLand: true, maxBotY, scScale, boardCx, boardCy,
+        lblX: rightCx, lblY: 51,
+        boxCx: rightCx, boxW, boxH, boxGap, boxY,
+        trayX, trayY, trayW, trayH, waitY,
+        duckX: rightCx, duckY, duckSz,
+      };
+    }
+
+    const scScale = Math.max(0.76, Math.min(1, (maxBotY - 226) / 220));
+    const boardCx = W * 0.5;
+    const boardCy = Math.max(226 + Math.round(102 * scScale), Math.min(maxBotY - Math.round(102 * scScale), H * 0.55));
+    const trayW = Math.min(W - 44, 420);
+    return {
+      isLand: false, maxBotY, scScale, boardCx, boardCy,
+      lblX: W * 0.5, lblY: 97.5,
+      boxCx: W * 0.5, boxW: 114, boxH: 52, boxGap: 18, boxY: 124,
+      trayX: (W - trayW) * 0.5, trayY: 182, trayW, trayH: 36, waitY: 200,
+      duckX: W * 0.5, duckY: boardCy, duckSz: Math.round(128 * scScale),
+    };
+  }
+
+  function relayoutScrewEntities() {
+    if (!scBoards.length || !scLayoutSnap) return;
+    const L = getScrewLayout();
+    const ox = scLayoutSnap.boardCx, oy = scLayoutSnap.boardCy, os = scLayoutSnap.scScale || 1;
+    const k = L.scScale / os;
+    for (const b of scBoards) {
+      b.x = L.boardCx + (b.x - ox) * k;
+      b.y = L.boardCy + (b.y - oy) * k;
+      b.w = Math.round(b.w * k);
+      b.h = Math.round(b.h * k);
+    }
+    for (const s of scScrews) {
+      s.x = L.boardCx + (s.x - ox) * k;
+      s.y = L.boardCy + (s.y - oy) * k;
+    }
+    scLayoutSnap = { boardCx: L.boardCx, boardCy: L.boardCy, scScale: L.scScale };
+  }
 
   function buildScrewLevel(lv) {
     scLevel = Math.max(1, Math.min(6, lv));
+    scRevived = false;
     scState = 'play'; scWaitMax = 5; scWait = []; scFlying = []; scDuckT = 0;
     const numColors = Math.min(5, 2 + Math.ceil(scLevel * 0.6));
     const triplesPerColor = scLevel <= 2 ? 2 : (scLevel <= 4 ? 2 : 3);
@@ -668,12 +751,10 @@ const ToyChallenge = (() => {
     scBoxes = [{ colIdx: boxQueue.shift(), filled: 0 }, { colIdx: boxQueue.shift(), filled: 0 }];
     scBoxQueue = boxQueue;
 
-    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
-      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 16)
-      : (H - 68);
-    const maxBotY = Math.min(H - 68, wxDockTop);
-    const scScale = Math.max(0.76, Math.min(1, (maxBotY - 226) / 220));
-    const cx = W * 0.5, cy = Math.max(226 + Math.round(102 * scScale), Math.min(maxBotY - Math.round(102 * scScale), H * 0.55));
+    const L = getScrewLayout();
+    const scScale = L.scScale;
+    const cx = L.boardCx, cy = L.boardCy;
+    scLayoutSnap = { boardCx: cx, boardCy: cy, scScale };
     const boardPalette = [
       ['rgba(251, 146, 60, 0.72)', '#EA580C', '#FFEDD5'],
       ['rgba(96, 165, 250, 0.72)', '#2563EB', '#DBEAFE'],
@@ -737,11 +818,17 @@ const ToyChallenge = (() => {
     return false;
   }
 
-  function getScrewBoxPos(idx) { const bw = 114, bh = 52, gap = 18; return { x: (W - (bw * 2 + gap)) * 0.5 + idx * (bw + gap), y: 124, w: bw, h: bh }; }
+  function getScrewBoxPos(idx) {
+    const L = getScrewLayout();
+    const total = L.boxW * 2 + L.boxGap;
+    return { x: L.boxCx - total * 0.5 + idx * (L.boxW + L.boxGap), y: L.boxY, w: L.boxW, h: L.boxH };
+  }
   function getWaitHolePos(idx) {
-    const gap = 8, sz = Math.min(44, Math.floor((W - 44 - gap * (scWaitMax - 1)) / scWaitMax));
+    const L = getScrewLayout();
+    const gap = L.isLand ? 6 : 8;
+    const sz = Math.min(L.isLand ? 34 : 44, Math.floor((L.trayW - 18 - gap * (scWaitMax - 1)) / scWaitMax));
     const total = scWaitMax * sz + (scWaitMax - 1) * gap;
-    return { x: (W - total) * 0.5 + idx * (sz + gap) + sz * 0.5, y: 200, r: sz * 0.44 };
+    return { x: L.trayX + (L.trayW - total) * 0.5 + idx * (sz + gap) + sz * 0.5, y: L.waitY, r: sz * 0.44 };
   }
 
   function refillBoxAndDrainWait() {
@@ -806,7 +893,7 @@ const ToyChallenge = (() => {
       let destX, destY;
       if (boxIdx >= 0) {
         const bp = getScrewBoxPos(boxIdx);
-        destX = bp.x + 25 + scBoxes[boxIdx].filled * 32; destY = bp.y + bp.h * 0.56;
+        destX = bp.x + 23 + scBoxes[boxIdx].filled * ((bp.w - 46) / 2); destY = bp.y + bp.h * 0.56;
         scBoxes[boxIdx].filled++;
       } else {
         if (scWait.length >= scWaitMax) { host && host.toast && host.toast('😵 暂存孔满啦！试试磁铁清孔道具吧', 1600); return; }
@@ -852,6 +939,7 @@ const ToyChallenge = (() => {
   }
 
   function screwClearWaitRevive() {
+    scRevived = true;
     scWait = []; if (scWaitMax < 6) scWaitMax = 6; scState = 'play';
     ASMR.giftFanfare(0);
     host && host.toast && host.toast('✨ 复活成功！暂存孔已扩充至 6 格并清空！', 2000);
@@ -870,7 +958,7 @@ const ToyChallenge = (() => {
   const GRID_N = 30;
   const CL_TEX_SZ = 400; // 高清离屏画布分辨率 + 真实物件轮廓遮罩
   let clIdx = 0, clTool = 'scrape', clMud = null, clStain = null, clFoam = null, clMask = null;
-  let clPct = 0, clTime = 55, clState = 'play', clTurbo = false, clDown = false;
+  let clPct = 0, clTime = 55, clState = 'play', clTurbo = false, clDown = false, clRevived = false;
   let clPtr = { x: 195, y: 360 }, clPrevPtr = null, clSparkles = [], clLastSfx = 0;
   let clBaseCv = null, clStainCv = null, clMudCv = null, clFoamCv = null, clFloorCv = null, clFloorKey = '';
 
@@ -1486,6 +1574,7 @@ const ToyChallenge = (() => {
 
   function initClean(idx = clIdx) {
     clIdx = (idx + CLEAN_ITEMS.length) % CLEAN_ITEMS.length;
+    clRevived = false;
     clTool = 'scrape'; clTime = 55; clState = 'play'; clTurbo = false; clSparkles = []; clPrevPtr = null;
     buildCleanTextures(CLEAN_ITEMS[clIdx]);
     const total = GRID_N * GRID_N;
@@ -1506,13 +1595,14 @@ const ToyChallenge = (() => {
   }
 
   function getCleanBox() {
-    // 显著放大清洁物件尺寸，并贴合微信双排底栏与矮屏净空，绝不被底栏遮挡！
-    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
-      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 16)
-      : (H - 96);
-    const topY = 136;
-    const maxBotY = Math.min(H - 96, wxDockTop);
-    const sz = Math.max(176, Math.min(W - 14, maxBotY - topY, 368));
+    // 显著放大清洁物件尺寸，并贴合微信双排底栏与 H5 矮屏/横屏净空，绝不被底栏遮挡！
+    const dockTopRaw = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number')
+      ? GameGlobal.__PLAY_DOCK_TOP_LOCAL
+      : ((typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number') ? window.__PLAY_DOCK_TOP_LOCAL : 0);
+    const wxDockTop = dockTopRaw > 180 ? (dockTopRaw - 14) : (H - 96);
+    const topY = H < 460 ? 82 : 136;
+    const maxBotY = Math.min(H - (H < 460 ? 64 : 96), wxDockTop);
+    const sz = Math.max(128, Math.min(W - 24, maxBotY - topY, 368));
     const y = Math.max(topY, Math.min(maxBotY - sz, topY + (maxBotY - topY - sz) * 0.45));
     return { x: (W - sz) * 0.5, y, sz };
   }
@@ -1709,13 +1799,31 @@ const ToyChallenge = (() => {
   }
 
   function getSortJarRects() {
-    const n = soJars.length, row1 = Math.ceil(n / 2), row2 = n - row1, maxCols = Math.max(row1, row2);
-    const gapX = 14, jw = Math.min(68, Math.floor((W - 34 - gapX * (maxCols - 1)) / maxCols));
+    const n = soJars.length;
+    const isLand = W > H && H < 480 && W >= 560;
+    const dockTopRaw = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number')
+      ? GameGlobal.__PLAY_DOCK_TOP_LOCAL
+      : ((typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number') ? window.__PLAY_DOCK_TOP_LOCAL : 0);
+    const wxDockTop = dockTopRaw > 180 ? (dockTopRaw - 18) : (H - 64);
+    const maxBotY = Math.min(H - (isLand ? 58 : 64), wxDockTop);
+
+    if (isLand) {
+      const topY = 82;
+      const gapX = 12;
+      const jw = Math.min(68, Math.floor((W - 44 - gapX * (n - 1)) / Math.max(1, n)));
+      const availH = Math.max(110, maxBotY - topY);
+      const jh = Math.max(100, Math.min(156, availH - 16));
+      const rw = n * jw + (n - 1) * gapX;
+      const x0 = (W - rw) * 0.5;
+      const y = Math.max(topY, Math.min(maxBotY - jh, topY + (availH - jh) * 0.52));
+      const rects = [];
+      for (let c = 0; c < n; c++) rects.push({ idx: c, row: 0, x: x0 + c * (jw + gapX), y, w: jw, h: jh });
+      return rects;
+    }
+
+    const row1 = Math.ceil(n / 2), row2 = n - row1, maxCols = Math.max(row1, row2);
+    const gapX = 14, jw = Math.min(68, Math.floor((Math.min(W, 560) - 34 - gapX * (maxCols - 1)) / maxCols));
     const topY = 128;
-    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
-      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 22)
-      : (H - 64);
-    const maxBotY = Math.min(H - 64, wxDockTop);
     const availH = Math.max(210, maxBotY - topY);
     const rowGap = availH < 320 ? 30 : 46;
     const jh = Math.max(90, Math.min(146, Math.floor((availH - rowGap) / 2)));
@@ -1812,26 +1920,28 @@ const ToyChallenge = (() => {
   }
   function preloadFruitImgs() { FRUITS.forEach(f => getFruitImg(f.img)); }
 
-  let mgBalls = [], mgSplashes = [], mgCurTier = 0, mgNextTier = 1, mgAimX = 195, mgDragging = false, mgDropCool = 0, mgScore = 0, mgDangerT = 0, mgState = 'play';
+  let mgBalls = [], mgSplashes = [], mgCurTier = 0, mgNextTier = 1, mgAimX = 195, mgDragging = false, mgDropCool = 0, mgScore = 0, mgDangerT = 0, mgState = 'play', mgRevived = false;
 
   function getMergeJar() {
+    const ultra = H < 460;
     const compact = H < 580;
-    const scoreY = compact ? 74 : 86;
-    const scoreH = compact ? 30 : 36;
-    const evoY = scoreY + scoreH + 4;
-    const evoH = compact ? 22 : 28;
-    const topY = evoY + evoH + 8;
-    const botPad = compact ? 46 : 78;
-    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
-      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 14)
-      : (H - botPad);
+    const scoreY = ultra ? 54 : (compact ? 74 : 86);
+    const scoreH = ultra ? 24 : (compact ? 30 : 36);
+    const evoY = scoreY + scoreH + (ultra ? 3 : 4);
+    const evoH = ultra ? 18 : (compact ? 22 : 28);
+    const topY = evoY + evoH + (ultra ? 5 : 8);
+    const botPad = ultra ? 78 : (compact ? 56 : 78);
+    const dockTopRaw = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number')
+      ? GameGlobal.__PLAY_DOCK_TOP_LOCAL
+      : ((typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number') ? window.__PLAY_DOCK_TOP_LOCAL : 0);
+    const wxDockTop = dockTopRaw > 180 ? (dockTopRaw - 12) : (H - botPad);
     const maxBotY = Math.min(H - botPad, wxDockTop);
-    const availH = Math.max(210, maxBotY - topY);
+    const availH = Math.max(132, maxBotY - topY);
     const jh = Math.min(availH, 420);
-    const jw = Math.min(W - 30, 344);
+    const jw = Math.min(W - 30, ultra ? Math.max(240, Math.min(344, jh * 1.65)) : 344);
     const x = (W - jw) * 0.5;
     const y = Math.max(topY, maxBotY - jh);
-    const fScale = Math.max(0.62, Math.min(1, jh / 360));
+    const fScale = Math.max(0.46, Math.min(1, jh / 360));
     const dangerGap = Math.round(44 * fScale);
     return { x, y, w: jw, h: jh, dangerY: y + dangerGap, fScale, scoreY, scoreH, evoY, evoH };
   }
@@ -1843,6 +1953,7 @@ const ToyChallenge = (() => {
 
   function initMerge() {
     preloadFruitImgs();
+    mgRevived = false;
     mgBalls = []; mgSplashes = []; mgCurTier = 0; mgNextTier = 0; mgAimX = W * 0.5;
     mgDragging = false; mgDropCool = 0; mgScore = 0; mgDangerT = 0; mgState = 'play';
     if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_merge', '1');
@@ -1877,6 +1988,7 @@ const ToyChallenge = (() => {
       host && host.burst && host.burst(b.x, b.y, FRUITS[b.tier].c1, 14);
     });
     mgBalls = mgBalls.filter(b => !toRemove.has(b));
+    if (mgState === 'lose') mgRevived = true;
     mgDangerT = 0; mgState = 'play'; ASMR.iceShatter(0);
     host && host.toast && host.toast('🔨 魔法小锤敲碎 3 颗鲜果，空间大释放！', 2000);
     host && host.refreshUI && host.refreshUI();
@@ -1997,7 +2109,11 @@ const ToyChallenge = (() => {
           b.y = Math.min(jar.y + jar.h - b.r - 4, b.y);
         }
       }
-      if (brPlatforms.length > 0 && brPhase !== 'dropHero' && brPhase !== 'lose') brHero.y = getBridgeGroundY();
+      if (brPlatforms.length > 0) {
+        if (brPhase !== 'dropHero' && brPhase !== 'lose') brHero.y = getBridgeGroundY();
+        ensureBridgePlatforms();
+      }
+      if (scBoards.length > 0) relayoutScrewEntities();
     }
   }
 
@@ -2124,15 +2240,16 @@ const ToyChallenge = (() => {
     const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#FFF8EE'); bg.addColorStop(1, '#EFE0CC');
     ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
+    const L = getScrewLayout();
     const scLbl = `第 ${scLevel}/6 关 · 剩余工具箱 ${scBoxQueue.length + scBoxes.filter(Boolean).length} 个`;
     ctx.font = 'bold 11.5px sans-serif';
     const scLblW = ctx.measureText(scLbl).width + 22;
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
     ctx.strokeStyle = 'rgba(217,119,6,0.28)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(W * 0.5 - scLblW * 0.5, 86, scLblW, 22, 11); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(L.lblX - scLblW * 0.5, L.lblY - 11, scLblW, 22, 11); ctx.fill(); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#92400E';
-    ctx.fillText(scLbl, W * 0.5, 97.5);
+    ctx.fillText(scLbl, L.lblX, L.lblY + 0.5);
 
     // 3D 质感工具箱
     for (let i = 0; i < 2; i++) {
@@ -2149,34 +2266,37 @@ const ToyChallenge = (() => {
       ctx.strokeStyle = c.rim; ctx.lineWidth = 2; ctx.stroke();
       ctx.strokeStyle = c.rim; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(bp.x + bp.w * 0.34, bp.y - 7, bp.w * 0.32, 9, 4); ctx.stroke();
+      const holeStep = (bp.w - 46) / 2;
       for (let s = 0; s < 3; s++) {
-        const hx = bp.x + 25 + s * 32, hy = bp.y + bp.h * 0.56;
-        ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.arc(hx, hy, 11.5, 0, Math.PI * 2); ctx.fill();
-        if (s < bx.filled) drawScrewHead(ctx, hx, hy, 10, c, false, false);
+        const hx = bp.x + 23 + s * holeStep, hy = bp.y + bp.h * 0.56;
+        ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.arc(hx, hy, L.isLand ? 10 : 11.5, 0, Math.PI * 2); ctx.fill();
+        if (s < bx.filled) drawScrewHead(ctx, hx, hy, L.isLand ? 8.8 : 10, c, false, false);
       }
     }
 
-    // 暂存槽
-    ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.beginPath(); ctx.roundRect(22, 182, W - 44, 36, 18); ctx.fill();
+    // 暂存槽（PC 宽屏限宽居中，手机横屏右栏紧凑居中）
+    ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.beginPath(); ctx.roundRect(L.trayX, L.trayY, L.trayW, L.trayH, L.trayH * 0.5); ctx.fill();
     ctx.strokeStyle = scWait.length >= scWaitMax - 1 ? '#EF4444' : '#DECBB6'; ctx.lineWidth = 1.6; ctx.stroke();
     for (let i = 0; i < scWaitMax; i++) {
       const wp = getWaitHolePos(i);
-      ctx.fillStyle = '#E5D5C3'; ctx.beginPath(); ctx.arc(wp.x, wp.y, 13, 0, Math.PI * 2); ctx.fill();
+      const hr = L.isLand ? 11.5 : 13;
+      ctx.fillStyle = '#E5D5C3'; ctx.beginPath(); ctx.arc(wp.x, wp.y, hr, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#C5B099'; ctx.lineWidth = 1.4; ctx.stroke();
-      if (scWait[i]) drawScrewHead(ctx, wp.x, wp.y, 11, SCREW_COLS[scWait[i].colIdx], false, false);
+      if (scWait[i]) drawScrewHead(ctx, wp.x, wp.y, hr - 2, SCREW_COLS[scWait[i].colIdx], false, false);
     }
 
-    // 被困在立体亚克力锁板后的真实 3D 棚拍小鸭！
-    const dcx = W * 0.5, dcy = Math.min(H * 0.57, Math.max(355, H * 0.55));
-    const hop = scState === 'win' ? -Math.abs(Math.sin(scDuckT * 8)) * 28 : Math.sin(scDuckT * 3) * 3;
+    // 被困在立体亚克力锁板后的真实 3D 棚拍小鸭！（横屏右侧独立展示不重叠！）
+    const dcx = L.duckX, dcy = L.duckY, dHalf = L.duckSz * 0.5;
+    const hop = scState === 'win' ? -Math.abs(Math.sin(scDuckT * 8)) * (L.isLand ? 16 : 28) : Math.sin(scDuckT * 3) * 3;
     ctx.save(); ctx.translate(dcx, dcy + hop);
     const dIm = getDuckImg();
-    if (dIm) { ctx.drawImage(dIm, -64, -64, 128, 128); }
-    else { ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(0, 8, 52, 0, Math.PI * 2); ctx.fill(); }
+    if (dIm) { ctx.drawImage(dIm, -dHalf, -dHalf, L.duckSz, L.duckSz); }
+    else { ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(0, 6, dHalf * 0.8, 0, Math.PI * 2); ctx.fill(); }
     const speech = scState === 'win' ? '嘎嘎！得救啦~ 🎉' : (scState === 'lose' ? '救命孔满啦! 😭' : '救救我嘎! 🥺');
-    ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-54, -84, 108, 24, 12); ctx.fill();
+    const spY = -dHalf - (L.isLand ? 16 : Math.round(18 * (L.scScale || 1)));
+    ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-54, spY - 11, 108, 22, 11); ctx.fill();
     ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#B45309'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(speech, 0, -72);
+    ctx.fillStyle = '#B45309'; ctx.font = 'bold 10.5px sans-serif'; ctx.fillText(speech, 0, spY);
     ctx.restore();
 
     // 立体磨砂厚亚克力挡板（3D 厚度底边 + 玻璃光泽高光 + 阴影）
@@ -2208,16 +2328,16 @@ const ToyChallenge = (() => {
     // 1. 写实清洗工坊瓷砖湿地台面（上延刘海下延底栏，0 留白断层！）
     const fl = getCleanFloorTex();
     ctx.drawImage(fl, 0, -CL_PAD_TOP, W, H + CL_PAD_TOP + CL_PAD_BOT);
-    const barW = W - 64, bx = 32, by = 92;
-    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(bx, by, barW, 40, 14); ctx.fill();
+    const barW = Math.min(W - 64, 460), bx = (W - barW) * 0.5, by = H < 460 ? 44 : 92, barH = H < 460 ? 34 : 40;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(bx, by, barW, barH, 14); ctx.fill();
     ctx.strokeStyle = '#BAE6FD'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0369A1'; ctx.font = 'bold 12px sans-serif';
-    ctx.fillText(`✨ ${it.name} · 洁净 ${clPct}%`, bx + 12, by + 13);
+    ctx.fillText(`✨ ${it.name} · 洁净 ${clPct}%`, bx + 12, by + (H < 460 ? 11 : 13));
     ctx.textAlign = 'right'; ctx.fillStyle = clTime < 10 ? '#EF4444' : '#0284C7';
-    ctx.fillText(`⏱ ${Math.ceil(clTime)}s${clTurbo ? ' ⚡涡轮' : ''}`, bx + barW - 12, by + 13);
-    ctx.fillStyle = '#E0F2FE'; ctx.beginPath(); ctx.roundRect(bx + 12, by + 25, barW - 24, 8, 4); ctx.fill();
+    ctx.fillText(`⏱ ${Math.ceil(clTime)}s${clTurbo ? ' ⚡涡轮' : ''}`, bx + barW - 12, by + (H < 460 ? 11 : 13));
+    ctx.fillStyle = '#E0F2FE'; ctx.beginPath(); ctx.roundRect(bx + 12, by + (H < 460 ? 22 : 25), barW - 24, 7, 3.5); ctx.fill();
     ctx.fillStyle = clPct >= 95 ? '#10B981' : '#0EA5E9';
-    ctx.beginPath(); ctx.roundRect(bx + 12, by + 25, Math.max(8, (barW - 24) * (clPct / 100)), 8, 4); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx + 12, by + (H < 460 ? 22 : 25), Math.max(8, (barW - 24) * (clPct / 100)), 7, 3.5); ctx.fill();
 
     const box = getCleanBox(), cx = box.x + box.sz * 0.5, cy = box.y + box.sz * 0.5, R = box.sz * 0.45;
     // 2. 匹配各物件真实底部的柔和接地投影（避免上半身背后出现圆形暗盘！）
@@ -2461,31 +2581,41 @@ const ToyChallenge = (() => {
     const soHudMsg = `🍬 第 ${soLevel}/6 关 · 已走 ${soMoves} 步${soLevel >= 3 ? ' · 含金箔盲盒糖' : ''}`;
     ctx.font = 'bold 12px sans-serif';
     const soHudW = Math.min(W - 20, Math.max(230, ctx.measureText(soHudMsg).width + 30));
+    const soHudY = H < 460 ? 44 : 86;
+    const soHudH = H < 460 ? 28 : 32;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
-    ctx.beginPath(); ctx.roundRect(W * 0.5 - soHudW * 0.5, 86, soHudW, 32, 16); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(W * 0.5 - soHudW * 0.5, soHudY, soHudW, soHudH, soHudH * 0.5); ctx.fill();
     ctx.strokeStyle = '#F9A8D4'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9D174D';
-    ctx.fillText(soHudMsg, W * 0.5, 102, soHudW - 18);
+    ctx.fillText(soHudMsg, W * 0.5, soHudY + soHudH * 0.5, soHudW - 18);
 
     const rects = getSortJarRects();
 
-    // 2. 两层立体蜜蜡原木展示架（每排玻璃罐稳稳摆在有木纹与厚度的实木架上！）
-    const rowYs = [...new Set(rects.map(r => r.y + r.h))];
-    for (const sy of rowYs) {
+    // 2. 立体蜜蜡原木展示架（按本排罐子总宽居中自适应，宽屏不再拉成超长细条！）
+    const rowGroups = new Map();
+    for (const r of rects) {
+      const sy = r.y + r.h;
+      const g = rowGroups.get(sy) || { minX: r.x, maxX: r.x + r.w };
+      g.minX = Math.min(g.minX, r.x); g.maxX = Math.max(g.maxX, r.x + r.w);
+      rowGroups.set(sy, g);
+    }
+    for (const [sy, g] of rowGroups.entries()) {
+      const plankX = Math.max(12, g.minX - 24);
+      const plankW = Math.min(W - 24, (g.maxX - g.minX) + 48);
       // 架子下方投墙柔影
       const sh = ctx.createLinearGradient(0, sy + 12, 0, sy + 30);
       sh.addColorStop(0, 'rgba(120, 53, 15, 0.22)'); sh.addColorStop(1, 'rgba(120, 53, 15, 0)');
-      ctx.fillStyle = sh; ctx.fillRect(16, sy + 12, W - 32, 18);
+      ctx.fillStyle = sh; ctx.fillRect(plankX + 4, sy + 12, plankW - 8, 18);
       // 木架顶面台板
       const topG = ctx.createLinearGradient(0, sy - 6, 0, sy + 4);
       topG.addColorStop(0, '#FDE6C4'); topG.addColorStop(1, '#E5B984');
       ctx.fillStyle = topG;
-      ctx.beginPath(); ctx.roundRect(14, sy - 5, W - 28, 10, 4); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(plankX + 2, sy - 5, plankW - 4, 10, 4); ctx.fill();
       // 木架立体前立面
       const frontG = ctx.createLinearGradient(0, sy + 4, 0, sy + 15);
       frontG.addColorStop(0, '#C88D55'); frontG.addColorStop(1, '#9A6332');
       ctx.fillStyle = frontG;
-      ctx.beginPath(); ctx.roundRect(12, sy + 3, W - 24, 12, [2, 2, 6, 6]); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(plankX, sy + 3, plankW, 12, [2, 2, 6, 6]); ctx.fill();
       ctx.strokeStyle = 'rgba(120, 53, 15, 0.25)'; ctx.lineWidth = 1; ctx.stroke();
     }
 
@@ -2719,28 +2849,31 @@ const ToyChallenge = (() => {
     else drawMerge(ctx);
   }
 
-  // 精简专注底栏：去掉冗长跨游戏切换栏，只留本局核心道具与重开/通关操作（无广告期自动隐藏全部广告图标与文案）！
+  // 精简专注底栏：去掉冗长跨游戏切换栏，只留本局核心道具与重开/通关操作（海外无激励广告环境自动隐藏不可用广告按钮，符合 Playgama 必检第 8 条）
   function renderUI() {
     const id = M().id;
     const ad = isAdOn();
+    const canBoost = showBoosterBtn();
     if (id === 'bridge') {
+      const revUsed = brPhase === 'lose' && brRevived;
       const revLabel = brPhase === 'lose'
-        ? (ad ? '🎬 广告原地复活' : '🪽 免费原地复活')
-        : (brShield ? '✨ 护盾已激活' : (ad ? '🎬 护盾续命' : '🛡️ 护盾续命'));
+        ? (revUsed ? '✅ 已复活(请重开)' : (ad ? '🎬 看广告复活' : '🪽 免费原地复活'))
+        : (brShield ? '✨ 护盾已激活' : (ad ? '🎬 看广告护盾' : '🛡️ 护盾续命'));
       return `
         <div class="sub-actions">
-          <button class="act-btn" data-act="brReset">🔄 重新挑战</button>
-          <button class="act-btn primary-press" data-act="brRevive">${revLabel}</button>
+          <button class="act-btn${canBoost ? '' : ' primary-press'}" data-act="brReset">🔄 重新挑战</button>
+          ${canBoost ? `<button class="act-btn primary-press" data-act="brRevive"${revUsed ? ' disabled style="opacity:0.55"' : ''}>${revLabel}</button>` : ''}
         </div>`;
     }
     if (id === 'screw') {
+      const scRevUsed = scRevived && scState === 'lose';
       return `
         <div class="sub-actions">
-          <button class="act-btn" data-act="scReset">🔄 重开第${scLevel}关</button>
-          <button class="act-btn primary-press" data-act="scMagnet">${ad ? '🎬 磁铁清1组' : '🧲 磁铁清1组'}</button>
+          <button class="act-btn${canBoost || scState === 'win' ? '' : ' primary-press'}" data-act="scReset">🔄 重开第${scLevel}关</button>
+          ${canBoost ? `<button class="act-btn primary-press" data-act="scMagnet">${ad ? '🎬 看广告磁铁' : '🧲 磁铁清1组'}</button>` : ''}
           ${scState === 'win'
             ? `<button class="act-btn primary-press" data-act="scNext">⏩ 第${scLevel < 6 ? scLevel + 1 : 1}关</button>`
-            : `<button class="act-btn" data-act="scRevive">${ad ? '🎬 清孔复活' : '✨ 清孔复活'}</button>`}
+            : (canBoost ? `<button class="act-btn" data-act="scRevive"${scRevUsed ? ' disabled style="opacity:0.55"' : ''}>${scRevUsed ? '✅ 已复活' : (ad ? '🎬 看广告复活' : '✨ 清孔复活')}</button>` : '')}
         </div>`;
     }
     if (id === 'clean') {
@@ -2751,8 +2884,8 @@ const ToyChallenge = (() => {
           <button class="pill ${clTool === 'rinse' ? 'on' : ''}" data-act="clTool" data-v="rinse">💦 高压水枪</button>
         </div>
         <div class="sub-actions">
-          <button class="act-btn" data-act="clNext">🔄 换下一件</button>
-          <button class="act-btn primary-press" data-act="clTurbo">${ad ? '🎬 涡轮大喷头+20s' : '⚡ 涡轮大喷头+20s'}</button>
+          <button class="act-btn${canBoost ? '' : ' primary-press'}" data-act="clNext">🔄 换下一件</button>
+          ${canBoost ? `<button class="act-btn primary-press" data-act="clTurbo"${clRevived ? ' disabled style="opacity:0.55"' : ''}>${clRevived ? '⚡ 涡轮已启用' : (ad ? '🎬 看广告涡轮+20s' : '⚡ 涡轮大喷头+20s')}</button>` : ''}
         </div>`;
     }
     if (id === 'sort') {
@@ -2760,14 +2893,15 @@ const ToyChallenge = (() => {
         <div class="sub-actions">
           <button class="act-btn" data-act="soUndo">↩️ 悔步</button>
           <button class="act-btn" data-act="soReset">🔄 重开</button>
-          <button class="act-btn primary-press" data-act="soExtra">${ad ? '🎬 加空罐' : '➕ 加空罐'}</button>
+          ${canBoost ? `<button class="act-btn primary-press" data-act="soExtra"${soExtraUsed ? ' disabled style="opacity:0.55"' : ''}>${soExtraUsed ? '✅ 已加罐' : (ad ? '🎬 看广告加罐' : '➕ 加空罐')}</button>` : ''}
           <button class="act-btn primary-press" data-act="soNext">⏩ 下一关</button>
         </div>`;
     }
+    const mgRevUsed = mgState === 'lose' && mgRevived;
     return `
       <div class="sub-actions">
-        <button class="act-btn" data-act="mgReset">🔄 重新开始</button>
-        <button class="act-btn primary-press" data-act="mgHammer">${ad ? '🎬 敲碎3球续命' : '🔨 敲碎3球续命'}</button>
+        <button class="act-btn${canBoost ? '' : ' primary-press'}" data-act="mgReset">🔄 重新开始</button>
+        ${canBoost ? `<button class="act-btn primary-press" data-act="mgHammer"${mgRevUsed ? ' disabled style="opacity:0.55"' : ''}>${mgRevUsed ? '✅ 已续命(请重开)' : (ad ? '🎬 看广告敲3球' : '🔨 敲碎3球续命')}</button>` : ''}
       </div>`;
   }
 
@@ -2779,6 +2913,10 @@ const ToyChallenge = (() => {
   function onAction(act, val) {
     if (act === 'brReset') { initBridge(); ASMR.ratchetTick(1, 0); }
     else if (act === 'brRevive') {
+      if (brPhase === 'lose' && brRevived) {
+        host && host.toast && host.toast('本局已使用过 1 次复活，点「重新挑战」再来一局吧 ✨', 2000);
+        return;
+      }
       if (brShield && brPhase !== 'lose' && brPhase !== 'dropHero') {
         host && host.toast && host.toast('✨ 金色护盾已激活，下次坠崖会自动安全弹回！', 1800);
         return;
@@ -2788,12 +2926,22 @@ const ToyChallenge = (() => {
     else if (act === 'scReset') { buildScrewLevel(scLevel); ASMR.ratchetTick(1, 0); }
     else if (act === 'scNext') { buildScrewLevel(scLevel < 6 ? scLevel + 1 : 1); ASMR.chime(0); }
     else if (act === 'scMagnet') { triggerAdBooster('超级磁铁道具', '吸走一整组同色螺丝', screwMagnetBooster); }
-    else if (act === 'scRevive') { triggerAdBooster('清空暂存孔复活', '清空并扩充至 6 孔', screwClearWaitRevive); }
+    else if (act === 'scRevive') {
+      if (scRevived) {
+        host && host.toast && host.toast('本关已使用过 1 次清孔复活，点「重开」再来一局吧 ✨', 2000);
+        return;
+      }
+      triggerAdBooster('清空暂存孔复活', '清空并扩充至 6 孔', screwClearWaitRevive);
+    }
     else if (act === 'clTool') { clTool = val || 'scrape'; ASMR.ratchetTick(1, 0); host && host.refreshUI && host.refreshUI(); }
     else if (act === 'clNext') { initClean(clIdx + 1); ASMR.glazePour(0); }
     else if (act === 'clTurbo') {
+      if (clRevived) {
+        host && host.toast && host.toast('本关已启用过涡轮大喷头 +20s 啦 ⚡', 1800);
+        return;
+      }
       triggerAdBooster('涡轮大喷头道具', '双倍大刷头 + 延长 20 秒', () => {
-        clTurbo = true; clTime = Math.min(60, clTime + 20); clState = 'play';
+        clRevived = true; clTurbo = true; clTime = Math.min(60, clTime + 20); clState = 'play';
         host && host.toast && host.toast('⚡ 涡轮大喷头已激活！+20 秒双层瞬清！', 2000);
         host && host.refreshUI && host.refreshUI();
       });
@@ -2816,7 +2964,13 @@ const ToyChallenge = (() => {
       });
     }
     else if (act === 'mgReset') { initMerge(); ASMR.glazePour(0); }
-    else if (act === 'mgHammer') { triggerAdBooster('魔法小锤续命', '敲碎 3 颗挡路小球', mergeHammerBooster); }
+    else if (act === 'mgHammer') {
+      if (mgState === 'lose' && mgRevived) {
+        host && host.toast && host.toast('本局已使用过 1 次续命，点「重新开始」再来一局吧 🍉', 2000);
+        return;
+      }
+      triggerAdBooster('魔法小锤续命', '敲碎 3 颗挡路小球', mergeHammerBooster);
+    }
   }
 
   return {

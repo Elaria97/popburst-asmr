@@ -6,7 +6,7 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.10';
+  const BUILD_VERSION = '9.0.16';
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
   const FIRST_AD_GRACE_MS = 60 * 1000;   // Gentle grace period for non-Bridge portals
@@ -20,7 +20,11 @@ window.PopOverseasSDK = (() => {
     'popasmr_equip_v1',
     'popasmr_favs_v1',
     'popasmr_daily_limits_v2',
+    'popasmr_profile_v1',
+    'popasmr_play_prefs_v1',
   ];
+  let hadLocalSaveAtBoot = false;
+  try { hadLocalSaveAtBoot = localStorage.getItem('popasmr_coins_v2') !== null; } catch (_) {}
   let lastSavedSnapshot = '';
   let storageSyncTimer = null;
   let pgPlatformLang = 'en';
@@ -43,9 +47,40 @@ window.PopOverseasSDK = (() => {
   let cgPendingStartTimer = null;
   let cgLastSignalTs = 0;
 
-  const safeAudioMute = (m) => { try { if (typeof ASMR !== 'undefined' && ASMR.setMuted) ASMR.setMuted(!!m); } catch (_) {} };
-  const safeAudioPause = () => { try { if (typeof ASMR !== 'undefined' && ASMR.suspendForBg) ASMR.suspendForBg(); } catch (_) {} };
-  const safeAudioResume = () => { try { if (typeof ASMR !== 'undefined' && ASMR.resumeFromBg) ASMR.resumeFromBg(); } catch (_) {} };
+  const safeAudioMute = (m) => {
+    try { if (typeof ASMR !== 'undefined' && ASMR.setMuted) ASMR.setMuted(!!m); } catch (_) {}
+    try { window.dispatchEvent(new CustomEvent('popasmr:audiosync')); } catch (_) {}
+  };
+  const safeGamePause = () => {
+    try { if (typeof window.__POP_SET_PAUSED === 'function') window.__POP_SET_PAUSED(true); } catch (_) {}
+  };
+  const safeGameResume = () => {
+    try { if (typeof window.__POP_SET_PAUSED === 'function') window.__POP_SET_PAUSED(false); } catch (_) {}
+  };
+  const safeAudioPause = () => { safeGamePause(); try { if (typeof ASMR !== 'undefined' && ASMR.suspendForBg) ASMR.suspendForBg(); } catch (_) {} };
+  const safeAudioResume = () => { safeGameResume(); try { if (typeof ASMR !== 'undefined' && ASMR.resumeFromBg) ASMR.resumeFromBg(); } catch (_) {} };
+  const reportLoadProgress = (pct) => {
+    try {
+      if (typeof window.bridge !== 'undefined' && window.bridge && typeof window.bridge.setGameLoadingProgress === 'function') {
+        window.bridge.setGameLoadingProgress(pct);
+      }
+    } catch (_) {}
+  };
+  const isRewardedSupported = () => {
+    if (platform === 'web') return false;
+    if (platform === 'playgama') {
+      if (!pgReady) return true;
+      try {
+        if (window.bridge && window.bridge.advertisement && window.bridge.advertisement.isRewardedSupported === false) return false;
+      } catch (_) {}
+    }
+    if (platform === 'youtube') {
+      try {
+        return Boolean(window.ytgame && window.ytgame.ads && typeof window.ytgame.ads.requestRewardedAd === 'function');
+      } catch (_) { return false; }
+    }
+    return true;
+  };
 
   function sanitizeFlatData(obj) {
     const out = { build_version: BUILD_VERSION };
@@ -291,7 +326,11 @@ window.PopOverseasSDK = (() => {
   function initYouTube() {
     if (typeof window.ytgame === 'undefined' || !window.ytgame) return;
     try {
-      if (window.ytgame.game && window.ytgame.game.firstFrameReady) window.ytgame.game.firstFrameReady();
+      const sendFirstFrame = () => {
+        try { if (window.ytgame.game && window.ytgame.game.firstFrameReady) window.ytgame.game.firstFrameReady(); } catch (_) {}
+      };
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(sendFirstFrame);
+      else sendFirstFrame();
       if (window.ytgame.system) {
         if (window.ytgame.system.isAudioEnabled) safeAudioMute(!window.ytgame.system.isAudioEnabled());
         if (window.ytgame.system.onAudioEnabledChange) window.ytgame.system.onAudioEnabledChange(en => safeAudioMute(!en));
@@ -370,7 +409,7 @@ window.PopOverseasSDK = (() => {
       if (d.popasmr_coins_v2 != null) {
         const cc = Number(d.popasmr_coins_v2);
         const rawLocal = localStorage.getItem('popasmr_coins_v2');
-        if (Number.isFinite(cc) && (rawLocal === null || cc > Number(rawLocal))) {
+        if (Number.isFinite(cc) && (!hadLocalSaveAtBoot || rawLocal === null || cc > Number(rawLocal))) {
           localStorage.setItem('popasmr_coins_v2', String(Math.max(0, cc)));
           changed = true;
         }
@@ -378,12 +417,20 @@ window.PopOverseasSDK = (() => {
       if (d.popasmr_unlocked_v3) { mergeJsonArrayKey('popasmr_unlocked_v3', d.popasmr_unlocked_v3); changed = true; }
       if (d.popasmr_props_v1) { mergeJsonArrayKey('popasmr_props_v1', d.popasmr_props_v1); changed = true; }
       if (d.popasmr_favs_v1) { mergeJsonArrayKey('popasmr_favs_v1', d.popasmr_favs_v1); changed = true; }
-      if (d.popasmr_equip_v1 && !localStorage.getItem('popasmr_equip_v1')) {
+      if (d.popasmr_equip_v1 && (!hadLocalSaveAtBoot || !localStorage.getItem('popasmr_equip_v1'))) {
         localStorage.setItem('popasmr_equip_v1', d.popasmr_equip_v1);
         changed = true;
       }
-      if (d.popasmr_daily_limits_v2 && !localStorage.getItem('popasmr_daily_limits_v2')) {
+      if (d.popasmr_daily_limits_v2 && (!hadLocalSaveAtBoot || !localStorage.getItem('popasmr_daily_limits_v2'))) {
         localStorage.setItem('popasmr_daily_limits_v2', d.popasmr_daily_limits_v2);
+        changed = true;
+      }
+      if (d.popasmr_profile_v1 && (!hadLocalSaveAtBoot || !localStorage.getItem('popasmr_profile_v1'))) {
+        localStorage.setItem('popasmr_profile_v1', d.popasmr_profile_v1);
+        changed = true;
+      }
+      if (d.popasmr_play_prefs_v1 && (!hadLocalSaveAtBoot || !localStorage.getItem('popasmr_play_prefs_v1'))) {
+        localStorage.setItem('popasmr_play_prefs_v1', d.popasmr_play_prefs_v1);
         changed = true;
       }
       if (changed) {
@@ -397,8 +444,8 @@ window.PopOverseasSDK = (() => {
   }
 
   function syncStorage(immediate) {
-    if (typeof window.bridge === 'undefined' || !window.bridge || !window.bridge.storage || !window.bridge.storage.set) return;
     if (!pgReady) return;
+    if (typeof window.bridge === 'undefined' || !window.bridge || !window.bridge.storage || !window.bridge.storage.set) return;
     const flush = () => {
       storageSyncTimer = null;
       const snap = buildCloudSnapshot();
@@ -424,6 +471,7 @@ window.PopOverseasSDK = (() => {
       if (window.bridge.initialize) await window.bridge.initialize();
       try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       pgReady = true;
+      reportLoadProgress(60);
       flushPendingEvents();
       // Read platform language per Playgama Bridge SDK checklist
       try {
@@ -450,8 +498,10 @@ window.PopOverseasSDK = (() => {
         } catch (_) {}
       }
       if (window.bridge.platform && window.bridge.platform.sendMessage) {
+        reportLoadProgress(100);
         window.bridge.platform.sendMessage('game_ready');
       }
+      try { window.dispatchEvent(new CustomEvent('popasmr:sdksync')); } catch (_) {}
       if (window.bridge.game && window.bridge.game.on) {
         window.bridge.game.on('visibility_state_changed', s => {
           if (s === 'hidden') { syncStorage(true); safeAudioPause(); }
@@ -465,6 +515,7 @@ window.PopOverseasSDK = (() => {
     } catch (_) {
       pgReady = true;
       flushPendingEvents();
+      try { window.dispatchEvent(new CustomEvent('popasmr:sdksync')); } catch (_) {}
     }
   }
 
@@ -552,12 +603,13 @@ window.PopOverseasSDK = (() => {
     const now = Date.now();
 
     // 1. Playgama Bridge Interstitial — delegate cooldown timing to Bridge per Playgama Rule 2.1.2, with watchdog to prevent adBusy lockup
-    if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showInterstitial) {
+    if (pgReady && typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showInterstitial) {
       if (window.bridge.advertisement.isInterstitialSupported === false) return false;
-      const isNaturalBreak = reason === 'puzzle_complete' || reason === 'toy_restart' || (lastToyEnterTs && now - lastToyEnterTs >= 12000);
+      const isNaturalBreak = reason === 'puzzle_complete' || reason === 'toy_restart' || reason === 'back_to_lobby';
       if (!isNaturalBreak) return false;
       adBusy = true;
       lastInterstitialTs = now;
+      const wasInGameplay = inGameplay;
       gameplayStop(true);
       let opened = false;
       let done = false;
@@ -567,6 +619,7 @@ window.PopOverseasSDK = (() => {
         clearTimeout(watchdog);
         adBusy = false;
         safeAudioResume();
+        if (wasInGameplay && activeScene !== 'lobby') gameplayStart();
         try { window.bridge.advertisement.off && window.bridge.advertisement.off('interstitial_state_changed', onState); } catch (_) {}
       };
       const watchdog = setTimeout(() => { if (!opened) finish(); }, 3500);
@@ -590,16 +643,18 @@ window.PopOverseasSDK = (() => {
     if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
       adBusy = true;
       lastInterstitialTs = now;
+      const wasInGameplay = inGameplay;
       gameplayStop(true);
       safeAudioPause();
+      const resumeAfter = () => { adBusy = false; safeAudioResume(); if (wasInGameplay && activeScene !== 'lobby') gameplayStart(); };
       try {
         window.CrazyGames.SDK.ad.requestAd('midgame', {
           adStarted: () => safeAudioPause(),
-          adFinished: () => { adBusy = false; safeAudioResume(); },
-          adError: () => { adBusy = false; safeAudioResume(); },
+          adFinished: resumeAfter,
+          adError: resumeAfter,
         });
         return true;
-      } catch (_) { adBusy = false; safeAudioResume(); }
+      } catch (_) { resumeAfter(); }
     }
 
     // 3. YouTube Playables Interstitial
@@ -619,13 +674,11 @@ window.PopOverseasSDK = (() => {
     if (typeof window.PokiSDK !== 'undefined' && window.PokiSDK && window.PokiSDK.commercialBreak) {
       adBusy = true;
       lastInterstitialTs = now;
+      const wasInGameplay = inGameplay;
       gameplayStop(true);
       safeAudioPause();
-      window.PokiSDK.commercialBreak().then(() => {
-        adBusy = false; safeAudioResume();
-      }).catch(() => {
-        adBusy = false; safeAudioResume();
-      });
+      const resumeAfter = () => { adBusy = false; safeAudioResume(); if (wasInGameplay && activeScene !== 'lobby') gameplayStart(); };
+      window.PokiSDK.commercialBreak().then(resumeAfter).catch(resumeAfter);
       return true;
     }
 
@@ -635,13 +688,18 @@ window.PopOverseasSDK = (() => {
   function showRewardedAd({ rewardName, title, onReward, onToast, onFallback }) {
     if (adBusy) return true;
 
-    // 1. YouTube Playables Rewarded Ad
-    if (typeof window.ytgame !== 'undefined' && window.ytgame && window.ytgame.ads && window.ytgame.ads.requestRewardedAd) {
+    // 1. YouTube Playables Rewarded Ad (SDK resolves void/true on completion; requires clean ASCII reward ID)
+    if (typeof window.ytgame !== 'undefined' && window.ytgame && window.ytgame.ads && typeof window.ytgame.ads.requestRewardedAd === 'function') {
       adBusy = true;
       safeAudioPause();
-      window.ytgame.ads.requestRewardedAd(rewardName || 'free_gems').then(earned => {
+      const ytRewardId = (title && /涡轮|喷头|Turbo/i.test(title)) ? 'turbo-booster-20s'
+        : (title && /锤|敲碎|Hammer/i.test(title)) ? 'hammer-revive-3'
+        : (title && /复活|护盾|清孔|磁铁|空罐/i.test(title)) ? 'puzzle-booster'
+        : (title && /解锁|Unlock/i.test(title)) ? 'unlock-exclusive-toy'
+        : 'free-gems-60';
+      window.ytgame.ads.requestRewardedAd(ytRewardId).then(earned => {
         adBusy = false; safeAudioResume();
-        if (earned) { lastInterstitialTs = Date.now(); onReward && onReward(); }
+        if (earned !== false) { lastInterstitialTs = Date.now(); onReward && onReward(); }
         else onToast && onToast('Watch the full ad to claim your reward 🎬');
       }).catch(() => {
         adBusy = false; safeAudioResume();
@@ -651,7 +709,7 @@ window.PopOverseasSDK = (() => {
     }
 
     // 2. Playgama Bridge v2 Rewarded Ad (reward ONLY on 'rewarded' per Rule 2.2.5 + watchdog to prevent adBusy lockup)
-    if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showRewarded) {
+    if (pgReady && typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showRewarded) {
       if (window.bridge.advertisement.isRewardedSupported === false) {
         onToast && onToast('Ad unavailable right now, please try again');
         return true;
@@ -660,6 +718,7 @@ window.PopOverseasSDK = (() => {
       let handled = false;
       let opened = false;
       let done = false;
+      const wasInGameplay = inGameplay;
       gameplayStop(true);
       const finish = (st) => {
         if (done) return;
@@ -667,6 +726,7 @@ window.PopOverseasSDK = (() => {
         clearTimeout(watchdog);
         adBusy = false;
         safeAudioResume();
+        if (wasInGameplay && activeScene !== 'lobby') gameplayStart();
         try { window.bridge.advertisement.off && window.bridge.advertisement.off('rewarded_state_changed', onState); } catch (_) {}
         if (st === 'failed' && !handled) onToast && onToast('Ad unavailable right now, please try again');
         else if (st === 'closed' && !handled) onToast && onToast('Watch the full ad to claim your reward 🎬');
@@ -691,18 +751,20 @@ window.PopOverseasSDK = (() => {
     // 3. CrazyGames SDK v3 Rewarded Ad
     if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
       adBusy = true;
+      const wasInGameplay = inGameplay;
       gameplayStop(true);
       safeAudioPause();
+      const restorePlay = () => { adBusy = false; safeAudioResume(); if (wasInGameplay && activeScene !== 'lobby') gameplayStart(); };
       try {
         window.CrazyGames.SDK.ad.requestAd('rewarded', {
           adStarted: () => safeAudioPause(),
           adFinished: () => {
-            adBusy = false; safeAudioResume();
+            restorePlay();
             lastInterstitialTs = Date.now();
             onReward && onReward();
           },
           adError: (err) => {
-            adBusy = false; safeAudioResume();
+            restorePlay();
             const code = (err && typeof err === 'object') ? (err.code || '') : String(err || '');
             const msg = (err && typeof err === 'object') ? (err.message || '') : '';
             if (code === 'adsDisabled' || /basic launch|adsDisabled/i.test(code + ' ' + msg)) {
@@ -713,25 +775,32 @@ window.PopOverseasSDK = (() => {
           },
         });
         return true;
-      } catch (_) { adBusy = false; safeAudioResume(); }
+      } catch (_) { restorePlay(); }
     }
 
     // 4. Poki SDK Rewarded Break
     if (typeof window.PokiSDK !== 'undefined' && window.PokiSDK && window.PokiSDK.rewardedBreak) {
       adBusy = true;
+      const wasInGameplay = inGameplay;
       gameplayStop(true);
       safeAudioPause();
+      const restorePlay = () => { adBusy = false; safeAudioResume(); if (wasInGameplay && activeScene !== 'lobby') gameplayStart(); };
       window.PokiSDK.rewardedBreak().then(success => {
-        adBusy = false; safeAudioResume();
+        restorePlay();
         if (success) { lastInterstitialTs = Date.now(); onReward && onReward(); }
         else onToast && onToast('Watch the full ad to claim your reward 🎬');
       }).catch(() => {
-        adBusy = false; safeAudioResume();
+        restorePlay();
         onToast && onToast('Ad unavailable right now, please try again');
       });
       return true;
     }
 
+    // Production overseas portals must NEVER fall back to fake mock ads
+    if (platform !== 'web') {
+      onToast && onToast('Ad unavailable right now, please try again');
+      return true;
+    }
     return false;
   }
 
@@ -746,6 +815,7 @@ window.PopOverseasSDK = (() => {
     gameplayStop,
     maybeShowInterstitial,
     showRewardedAd,
+    isRewardedSupported,
     trackEvent,
     setScene,
     lobbyReady,

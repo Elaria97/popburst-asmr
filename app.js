@@ -441,7 +441,8 @@
   function syncScore(playOnly = false) {
     if (elLobbyCoins && typeof PopGrowth !== 'undefined') elLobbyCoins.textContent = PopGrowth.coins;
     if (elPlayScore) {
-      const txt = score >= 10000 ? `${(score / 10000).toFixed(1)}w` : String(score);
+      const isEnSc = typeof PopI18n !== 'undefined' && PopI18n.isEn();
+      const txt = isEnSc ? (score >= 1000000 ? `${(score / 1000000).toFixed(1)}M` : score >= 10000 ? `${(score / 1000).toFixed(1)}k` : String(score)) : (score >= 10000 ? `${(score / 10000).toFixed(1)}w` : String(score));
       if (elPlayScore.textContent !== txt) elPlayScore.textContent = txt;
     }
     if (playOnly) return;
@@ -478,6 +479,23 @@
         rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.25,
         life: 1,
       });
+    }
+    if (typeof PopGrowth !== 'undefined' && PopGrowth.getEquipped && PopGrowth.getEquipped('glitter') === 'on') {
+      const gPal = ['#FFF5BA', '#FF8AD4', '#7DD3FC', '#C4B5FD', '#6EE7B7', '#FDE047'];
+      const gn = Math.min(8, Math.max(3, Math.round(n * 0.5)));
+      for (let i = 0; i < gn; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 2.0 + Math.random() * 4.4;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2.6,
+          r: 3.4 + Math.random() * 3.8,
+          col: gPal[(Math.random() * gPal.length) | 0],
+          wet: false, shard: false, glitter: true,
+          rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.32,
+          life: 1,
+        });
+      }
     }
     if (particles.length > 180) particles.splice(0, particles.length - 180);
   }
@@ -530,6 +548,32 @@
         img.alt = '';
         if (dot) dot.replaceWith(img);
         else btn.prepend(img);
+      });
+      // Visual lock indicator on locked sibling sub-toy pills in bottom dock
+      if (active) {
+        ctrl.querySelectorAll('.pill[data-act]').forEach(btn => {
+          const actName = btn.dataset.act, actVal = btn.dataset.v;
+          let sid = null;
+          if (actName === 'model' && active.id === 'squishy' && typeof ToySquishy !== 'undefined' && ToySquishy.MODELS[+actVal]) sid = ToySquishy.MODELS[+actVal].id;
+          else if (actName === 'flower' && active.id === 'flower' && typeof ToyFlower !== 'undefined' && ToyFlower.FLOWERS[+actVal]) sid = ToyFlower.FLOWERS[+actVal].id;
+          else if (actName === 'mode' && active.MODES) {
+            const m = active.MODES[+actVal] || (Array.isArray(active.MODES) && active.MODES.find(x => x && x.id === actVal));
+            if (m) sid = m.id;
+          }
+          if (sid) {
+            const sc = CATALOG.find(c => c.toy === active.id && c.sub === sid);
+            if (sc && !PopGrowth.isUnlocked(sc) && !btn.textContent.includes('🔒')) {
+              btn.classList.add('is-locked-pill');
+              btn.insertAdjacentText('afterbegin', '🔒 ');
+            }
+          }
+        });
+      }
+      requestAnimationFrame(() => {
+        if (cvRect) {
+          const dr = ctrl.getBoundingClientRect();
+          if (dr.height > 10 && dr.top > 120) window.__PLAY_DOCK_TOP_LOCAL = Math.max(160, dr.top - cvRect.top - 18);
+        }
       });
       const rows = Array.from(ctrl.querySelectorAll('.sub-pills, .pill-row, .color-pills'));
       const syncPillFade = (row) => {
@@ -835,9 +879,7 @@
       if (searchComposing) return;
       setSearchVal(searchInput.value, false);
     });
-    searchInput.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && searchQuery) { setSearchVal('', true); searchInput.blur(); }
-    });
+    // Escape key reserved by host portals (Playgama Rule 1.5.2)
   }
   if (searchClear) {
     searchClear.addEventListener('click', () => {
@@ -998,6 +1040,11 @@
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
     updateCvRect();
+    const dockEl = elControls;
+    if (dockEl && cvRect) {
+      const dr = dockEl.getBoundingClientRect();
+      window.__PLAY_DOCK_TOP_LOCAL = (dr.height > 10 && dr.top > 120) ? Math.max(160, dr.top - cvRect.top - 18) : (H - 86);
+    }
     if (active && active.resize) active.resize(W, H - 64);
   }
   if (typeof ResizeObserver !== 'undefined') {
@@ -1106,7 +1153,38 @@
   controls.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || !active) return;
     ASMR.unlock(); $('#audioTip').classList.add('hide');
-    if (/^(reset|brReset|mgReset|clReset|soReset|scReset|brNext|clNext|soNext|scNext)$/.test(b.dataset.act || '') && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.maybeShowInterstitial) {
+    const _resolveSub = (toyObj, actName, actVal) => {
+      if (!toyObj || !actName) return null;
+      let sid = null;
+      if (actName === 'model' && toyObj.id === 'squishy' && typeof ToySquishy !== 'undefined' && ToySquishy.MODELS[+actVal]) sid = ToySquishy.MODELS[+actVal].id;
+      else if (actName === 'flower' && toyObj.id === 'flower' && typeof ToyFlower !== 'undefined' && ToyFlower.FLOWERS[+actVal]) sid = ToyFlower.FLOWERS[+actVal].id;
+      else if (actName === 'mode' && toyObj.MODES) {
+        const m = toyObj.MODES[+actVal] || (Array.isArray(toyObj.MODES) && toyObj.MODES.find(x => x && x.id === actVal));
+        if (m) sid = m.id;
+      } else if (actName === 'scene' && toyObj.SCENES) {
+        const sc = toyObj.SCENES[+actVal] || (Array.isArray(toyObj.SCENES) && toyObj.SCENES.find(x => x && x.id === actVal));
+        if (sc) sid = sc.id;
+      }
+      return sid ? (CATALOG.find(c => c.toy === toyObj.id && c.sub === sid) || null) : null;
+    };
+    const _subCard = _resolveSub(active, b.dataset.act, b.dataset.v);
+    if (_subCard && !PopGrowth.isUnlocked(_subCard)) {
+      ASMR.ratchetTick(2, 0);
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.lockedToyClicked) window.PopOverseasSDK.lockedToyClicked(_subCard.id, _subCard.unlockCost || 120, PopGrowth.coins);
+      PopGrowth.showUnlockChoice(_subCard, {
+        onUnlocked: () => {
+          syncScore(); markShelfDirty();
+          if (active && active.onAction) active.onAction(b.dataset.act, b.dataset.v);
+          syncActiveCardBySub(_subCard.toy, _subCard.sub);
+          if (activeCard) $('#playName').textContent = (typeof PopI18n !== 'undefined' ? PopI18n.cardText(activeCard).name : activeCard.name);
+          if (active && typeof active.hint === 'string') setHint(active.hint);
+          refreshUI(true);
+        },
+        onToast: toast,
+      });
+      return;
+    }
+    if (/^(brReset|mgReset|clReset|soReset|scReset|brNext|clNext|soNext|scNext)$/.test(b.dataset.act || '') && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.maybeShowInterstitial) {
       window.PopOverseasSDK.maybeShowInterstitial(/Next$/.test(b.dataset.act || '') ? 'puzzle_complete' : 'toy_restart');
     }
     active.onAction && active.onAction(b.dataset.act, b.dataset.v);
@@ -1312,6 +1390,10 @@
   // ---------- 60fps 渲染循环（后台自动挂起省电，恢复无缝续帧） ----------
   let last = performance.now();
   let rafId = 0;
+  let sdkPaused = false;
+  window.__POP_SET_PAUSED = (p) => { sdkPaused = !!p; if (!sdkPaused) last = performance.now(); };
+  window.addEventListener('popasmr:audiosync', () => { try { syncAudioBtns(); } catch (_) {} });
+  window.addEventListener('popasmr:sdksync', () => { try { if (curScreen === 'play') { elControls._lastHtml = ''; refreshUI(false); } } catch (_) {} });
   let pageHidden = typeof document !== 'undefined' && document.hidden;
   function startLoop() {
     if (!rafId && !pageHidden) {
@@ -1333,7 +1415,7 @@
     drawLobbyFx(dt, now / 1000);
 
     if (curScreen === 'play' && active) {
-      try { active.update && active.update(dt); } catch (err) {
+      if (!sdkPaused) try { active.update && active.update(dt); } catch (err) {
         if (!active._errLogged) { active._errLogged = true; console.error('[PopToy update]', active.id, err); }
       }
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -1360,7 +1442,19 @@
       if (particles.length) {
         for (const p of particles) {
           const al = Math.max(0, p.life);
-          if (p.shard) {
+          if (p.glitter) {
+            ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.col;
+            const sr = Math.max(1.2, p.r * al);
+            ctx.beginPath();
+            for (let k = 0; k < 4; k++) {
+              const ang = k * Math.PI * 0.5;
+              ctx.lineTo(Math.cos(ang) * sr, Math.sin(ang) * sr);
+              ctx.lineTo(Math.cos(ang + Math.PI * 0.25) * sr * 0.36, Math.sin(ang + Math.PI * 0.25) * sr * 0.36);
+            }
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+          } else if (p.shard) {
             ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x, p.y); ctx.rotate(p.rot);
             ctx.fillStyle = p.col;
             ctx.beginPath(); ctx.moveTo(-p.r, -p.r * 0.4); ctx.lineTo(p.r, 0); ctx.lineTo(-p.r * 0.3, p.r * 0.9); ctx.closePath(); ctx.fill();
@@ -1402,12 +1496,12 @@
   const PROFILE_KEY = 'popasmr_profile_v1';
   const FRIENDS_KEY = 'popasmr_friends_v1';
   const AVATAR_OPTIONS = [
-    { id: 'logo', label: '玩具屋', src: 'assets/app_logo.webp?v=125' },
-    { id: 'av_cat', label: '软萌猫', src: 'assets/av_cat.webp?v=195' },
-    { id: 'av_bunny', label: '草莓兔', src: 'assets/av_bunny.webp?v=195' },
-    { id: 'av_bear', label: '布丁熊', src: 'assets/av_bear.webp?v=195' },
-    { id: 'av_fox', label: '云朵狐', src: 'assets/av_fox.webp?v=195' },
-    { id: 'av_panda', label: '糯米团', src: 'assets/av_panda.webp?v=195' },
+    { id: 'logo', label: 'PopBurst Egg', src: 'assets/app_logo.webp?v=125' },
+    { id: 'av_cat', label: 'Headphone Cat', src: 'assets/av_cat.webp?v=195' },
+    { id: 'av_bunny', label: 'Blush Bunny', src: 'assets/av_bunny.webp?v=195' },
+    { id: 'av_bear', label: 'Honey Bear', src: 'assets/av_bear.webp?v=195' },
+    { id: 'av_fox', label: 'Cozy Fox', src: 'assets/av_fox.webp?v=195' },
+    { id: 'av_panda', label: 'Chibi Panda', src: 'assets/av_panda.webp?v=195' },
   ];
   const LEGACY_AV_MAP = { '🐱': 'av_cat', '🐰': 'av_bunny', '🧸': 'av_bear', '🦊': 'av_fox', '🐼': 'av_panda' };
   function resolveAvatarSrc(avId) {
@@ -1429,7 +1523,7 @@
       const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
       if (saved && typeof saved === 'object') {
         return {
-          nick: saved.nick || '捏捏达人',
+          nick: saved.nick || 'PopBurst Player',
           avatar: saved.avatar || 'logo',
           uid: saved.uid || uid,
           likedDate: saved.likedDate || '',
@@ -1437,7 +1531,7 @@
         };
       }
     } catch (_) {}
-    const init = { nick: '捏捏达人', avatar: 'logo', uid, likedDate: '', likedIds: [] };
+    const init = { nick: 'PopBurst Player', avatar: 'logo', uid, likedDate: '', likedIds: [] };
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(init)); } catch (_) {}
     return init;
   })();
@@ -1454,6 +1548,7 @@
 
   function saveProfile() {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData)); } catch (_) {}
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
   }
   function saveFriends() {
     try { localStorage.setItem(FRIENDS_KEY, JSON.stringify(friendList)); } catch (_) {}
@@ -1482,7 +1577,7 @@
       }
     });
     const nickEl = $('#profileNickTxt');
-    if (nickEl) nickEl.textContent = profileData.nick || '捏捏达人';
+    if (nickEl) nickEl.textContent = profileData.nick || 'PopBurst Player';
     const idEl = $('#profileIdChip');
     if (idEl) idEl.textContent = `ID: ${profileData.uid} 📋`;
   }
@@ -1520,14 +1615,15 @@
 
     if (profileTab === 'info') {
       const unlockedN = CATALOG.filter(c => PopGrowth.isUnlocked(c)).length;
+      const playedN = Object.keys(playPrefs).filter(id => CATALOG_BY_ID.has(id) && playPrefs[id] && ((playPrefs[id].opens || 0) > 0 || (playPrefs[id].pts || 0) > 0)).length;
       const lv = getLvNum();
       const medals = [
         { em: '🌱', title: isEn ? 'First Pop' : '初次解压', sub: isEn ? '100+ pts' : '解压值 ≥100', ok: score >= 100 },
         { em: '🔥', title: isEn ? '10K Burst' : '破万爽感', sub: isEn ? '10k+ pts' : '解压值 ≥1万', ok: score >= 10000 },
         { em: '❤️', title: isEn ? 'Collector' : '心动收藏', sub: isEn ? '1+ fav' : '收藏 ≥1 款', ok: favIds.length >= 1 },
         { em: '👑', title: isEn ? 'Lv.100 Master' : '百级大师', sub: 'Lv.100+', ok: lv >= 100 },
-        { em: '🧸', title: isEn ? 'Toy Explorer' : '玩具图鉴', sub: isEn ? '50+ toys' : '解锁 ≥50 款', ok: unlockedN >= 50 },
-        { em: '🎯', title: isEn ? 'Toy Fan' : '收藏达人', sub: isEn ? '15+ toys' : '解锁 ≥15 款', ok: unlockedN >= 15 },
+        { em: '🧸', title: isEn ? 'Toy Explorer' : '玩具图鉴', sub: isEn ? '25+ played' : '体验 ≥25 款', ok: playedN >= 25 },
+        { em: '🎯', title: isEn ? 'Toy Fan' : '收藏达人', sub: isEn ? '8+ played' : '体验 ≥8 款', ok: playedN >= 8 },
       ];
       const curAv = LEGACY_AV_MAP[profileData.avatar] || profileData.avatar || 'logo';
       const avHtml = AVATAR_OPTIONS.map(opt => {
@@ -1537,9 +1633,9 @@
 
       body.innerHTML = `
         <div class="prof-kpi-grid">
-          <div class="prof-kpi"><b>${score >= 10000 ? (score / 10000).toFixed(1) + 'w' : score}</b><span>${isEn ? 'Score' : '解压值'}</span></div>
+          <div class="prof-kpi"><b>${isEn ? (score >= 1000000 ? (score / 1000000).toFixed(1) + 'M' : score >= 10000 ? (score / 1000).toFixed(1) + 'k' : score) : (score >= 10000 ? (score / 10000).toFixed(1) + 'w' : score)}</b><span>${isEn ? 'Score' : '解压值'}</span></div>
           <div class="prof-kpi"><b>${PopGrowth.coins}</b><span>${isEn ? 'Gems' : '可用积分'}</span></div>
-          <div class="prof-kpi"><b>${unlockedN}/${CATALOG.length}</b><span>${isEn ? 'Toys' : '已收集'}</span></div>
+          <div class="prof-kpi"><b>${playedN}/${CATALOG.length}</b><span>${isEn ? 'Played' : '已体验'}</span></div>
           <div class="prof-kpi"><b>${favIds.length}</b><span>${isEn ? 'Favs' : '已收藏'}</span></div>
         </div>
         <div class="prof-sec-title"><span>🎨 ${isEn ? 'Choose Avatar' : '切换个性头像'}</span><small>${isEn ? 'Syncs to header' : '同步显示在左上角'}</small></div>
@@ -1650,7 +1746,9 @@
   const nickSaveBtn = $('#profileNickSaveBtn');
   function finishNickEdit() {
     const v = (nickInputEl ? nickInputEl.value : '').trim();
-    if (v) {
+    const BAD_NICK_RE = /\b(fuck|shit|bitch|asshole|cunt|dick|cock|pussy|nigger|faggot|slut|whore|porn|nazi|hitler|rape|kill)\b/i;
+    if (v && BAD_NICK_RE.test(v)) { toast('Please choose a friendly nickname ✨'); }
+    else if (v) {
       profileData.nick = v.slice(0, 12);
       saveProfile();
       syncAvatarVisuals();
@@ -1798,6 +1896,10 @@
       if (Number.isFinite(n) && n > score) { score = n; lastSavedScore = n; syncScore(false); }
       const rf = JSON.parse(localStorage.getItem(FAVS_KEY) || '[]');
       if (Array.isArray(rf)) { favIds = rf.filter(id => CATALOG_BY_ID.has(id)); syncFavUI(); }
+      const rp = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+      if (rp && typeof rp === 'object') { Object.assign(profileData, rp); syncAvatarVisuals(); }
+      const rpp = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+      if (rpp && typeof rpp === 'object') { Object.assign(playPrefs, rpp); }
       markShelfDirty();
       if (curScreen === 'lobby') renderShelf();
     } catch (_) {}

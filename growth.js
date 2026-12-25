@@ -25,10 +25,10 @@ const PopGrowth = (() => {
   };
 
   const SHOP_PROPS = [
-    { id: 'knife_fire', slot: 'knife', val: 'fire', name: '1000°C 灼热红刀', desc: '切切乐专属 · 炽热红光刀锋 + 火星四溅', price: 200, icon: '🔥', tag: '超人气' },
-    { id: 'knife_laser', slot: 'knife', val: 'laser', name: '赛博激光光刃', desc: '切切乐专属 · 霓虹等离子光束劈裂星球', price: 350, icon: '⚡', tag: '炫酷' },
-    { id: 'press_gold', slot: 'press', val: 'gold', name: '24K 黄金百吨压头', desc: '液压机专属 · 尊贵金光压头 + 1.8倍效率', price: 300, icon: '👑', tag: '豪横' },
-    { id: 'jam_glitter', slot: 'glitter', val: 'on', name: '星河闪粉爆浆特效', desc: '捏捏全系专属 · 爆浆果酱自带七彩流光闪粉', price: 150, icon: '✨', tag: '梦幻' },
+    { id: 'knife_fire', slot: 'knife', val: 'fire', name: '1000°C Glowing Blade', desc: 'Slice ASMR · Red-hot glowing blade with flying sparks', price: 200, icon: '🔥', tag: 'Popular' },
+    { id: 'knife_laser', slot: 'knife', val: 'laser', name: 'Cyber Laser Blade', desc: 'Slice ASMR · Neon plasma beam cuts right through planets', price: 350, icon: '⚡', tag: 'Epic' },
+    { id: 'press_gold', slot: 'press', val: 'gold', name: '24K Gold 100T Press', desc: 'Hydraulic Press · Solid gold ram with 1.8x crush speed', price: 300, icon: '👑', tag: 'VIP' },
+    { id: 'jam_glitter', slot: 'glitter', val: 'on', name: 'Galaxy Glitter Jam FX', desc: 'All Squishies · Rainbow cosmic shimmer burst particles', price: 150, icon: '✨', tag: 'Dreamy' },
   ];
 
   let unlocked = new Set();
@@ -139,11 +139,9 @@ const PopGrowth = (() => {
     if (!st.checkedIn) {
       const hadSaved = safeGet(COINS_KEY) !== null;
       if (!hadSaved) {
-        st.checkedIn = true;
-        saveDailyState(st);
         save('all');
-        onToast && onToast(`🎉 欢迎来到爽感爆爆屋！首次体验赠送 ${coins}💎 免费积分！`);
-        return true;
+        onToast && onToast(`🎉 Welcome to PopBurst ASMR! Starter gift +${coins}💎!`);
+        return false;
       }
       if (!manual) return false;
       st.checkedIn = true;
@@ -294,7 +292,7 @@ const PopGrowth = (() => {
           </div>
           <small>${tr(`首次体验送 ${INITIAL_FREE_COINS}💎 · 63 款常规玩法免费畅玩，积分用于解锁 15 款限定玩具与特效`, `Starter gift ${INITIAL_FREE_COINS}💎 · 63 Free toys · Use Gems for 15 Exclusive toys & FX props`)}</small>
         </div>
-        <div class="earn-list">
+        ${(!(typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.platform !== 'web' && window.PopOverseasSDK.isRewardedSupported && !window.PopOverseasSDK.isRewardedSupported())) ? `<div class="earn-list">
           <div class="earn-card hot">
             <div class="earn-ic">🎬</div>
             <div class="earn-info">
@@ -303,8 +301,8 @@ const PopGrowth = (() => {
             </div>
             <button class="shop-btn buy" id="adFreeCoinsBtn">+${AD_COINS_REWARD}💎</button>
           </div>
-        </div>
-        <div class="cost-rule-note">${tr('💡 63 款常规解压与闯关玩法全部免费畅玩！15 款「限定」玩法与工坊特效可用免费积分或看 1 次广告永久解锁。', '💡 63 regular toys are 100% Free to Play! Permanently unlock 15 Exclusive toys & FX props with free Gems or 1 quick ad.')} <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" style="color:#E11D48;text-decoration:underline;margin-left:4px">${tr('隐私政策', 'Privacy Policy')}</a></div>`;
+        </div>` : ''}
+        <div class="cost-rule-note">${tr('💡 63 款常规解压与闯关玩法全部免费畅玩！15 款「限定」玩法可用免费积分或看 1 次广告永久解锁，工坊特效使用免费积分兑换。', '💡 63 regular toys are 100% Free to Play! Unlock 15 Exclusive toys with free Gems or 1 quick ad, and unlock FX props with free Gems.')} <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" style="color:#E11D48;text-decoration:underline;margin-left:4px">${tr('隐私政策', 'Privacy Policy')}</a></div>`;
     } else {
       const noticeHtml = shopNotice
         ? `<div class="shop-lack-tip"><span>💎 ${shopNotice}</span><button type="button" id="goEarnFromPropsBtn">去免费领 ›</button></div>`
@@ -342,8 +340,8 @@ const PopGrowth = (() => {
         if (coins < p.price) {
           safeAsmr('squish', 0.7, 0);
           const lack = p.price - coins;
-          shopNotice = `积分不足，兑换「${p.name}」还差 ${lack}💎`;
-          toastFn && toastFn(`💎 积分不足，兑换「${p.name}」还差 ${lack}💎`);
+          shopNotice = tr(`积分不足，兑换「${p.name}」还差 ${lack}💎`, `Need ${lack}💎 more for "${p.name}"`);
+          toastFn && toastFn(tr(`💎 积分不足，兑换「${p.name}」还差 ${lack}💎`, `💎 Need ${lack}💎 more for "${p.name}"`));
           renderShopModal(toastFn);
           return;
         }
@@ -354,7 +352,7 @@ const PopGrowth = (() => {
         save('props');
         track('prop_buy', { item: p.name, id: p.id, price: p.price });
         safeAsmr('chime', 0);
-        toastFn && toastFn(`🎉 已免费兑换并装备「${p.name}」！立即进玩法体验`);
+        toastFn && toastFn(tr(`🎉 已免费兑换并装备「${p.name}」！立即进玩法体验`, `🎉 Unlocked & equipped "${p.name}"!`));
         renderShopModal(toastFn);
         return;
       }
@@ -372,7 +370,7 @@ const PopGrowth = (() => {
         equipped[p.slot] = p.val;
         save('props');
         safeAsmr('pop', 1.2, 0, false);
-        toastFn && toastFn(`已装备「${p.name}」✨`);
+        toastFn && toastFn(tr(`已装备「${p.name}」✨`, `Equipped "${p.name}" ✨`));
         renderShopModal(toastFn);
         return;
       }
@@ -382,7 +380,7 @@ const PopGrowth = (() => {
         equipped[slot] = slot === 'glitter' ? 'off' : 'steel';
         save('props');
         safeAsmr('ratchetTick', 1, 0);
-        toastFn && toastFn('已切换回标准默认道具');
+        toastFn && toastFn(tr('已切换回标准默认道具', 'Switched back to standard item'));
         renderShopModal(toastFn);
         return;
       }
@@ -445,12 +443,15 @@ const PopGrowth = (() => {
     const unlockCost = card.unlockCost || 120;
     track('unlock_prompt', { toy_id: card.id, toy_name: card.name, cost: unlockCost });
 
-    titleEl.textContent = `解锁「${card.name}」`;
-    subEl.textContent = `免费任选方式永久解锁（当前 ${coins}💎）`;
-    adBtn.textContent = '🎬 看广告 · 永久解锁';
+    const _cName = (typeof PopI18n !== 'undefined' && PopI18n.cardText) ? PopI18n.cardText(card).name : card.name;
+    const _adOk = !(typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.platform !== 'web' && window.PopOverseasSDK.isRewardedSupported && !window.PopOverseasSDK.isRewardedSupported());
+    titleEl.textContent = tr(`解锁「${card.name}」`, `Unlock "${_cName}"`);
+    subEl.textContent = tr(`免费任选方式永久解锁（当前 ${coins}💎）`, _adOk ? `Unlock permanently (Balance: ${coins}💎)` : `Unlock permanently with Gems (Balance: ${coins}💎)`);
+    adBtn.textContent = tr('🎬 看广告 · 永久解锁', '🎬 Watch Ad · Unlock Forever');
+    adBtn.style.display = _adOk ? '' : 'none';
     coinBtn.textContent = coins >= unlockCost
-      ? `💎 ${unlockCost}积分 · 立即解锁`
-      : `💎 需 ${unlockCost}积分 (差${unlockCost - coins})`;
+      ? tr(`💎 ${unlockCost}积分 · 立即解锁`, `💎 ${unlockCost} Gems · Unlock Now`)
+      : tr(`💎 需 ${unlockCost}积分 (差${unlockCost - coins})`, `💎 Need ${unlockCost} Gems (${unlockCost - coins} short)`);
 
     overlay.classList.add('show');
     const close = () => overlay.classList.remove('show');
@@ -465,7 +466,7 @@ const PopGrowth = (() => {
           unlockId(card.id);
           track('unlock_toy', { toy_id: card.id, toy_name: card.name, method: 'ad' });
           if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.trackEvent) window.PopOverseasSDK.trackEvent('unlock_toy', { toy_id: card.id, method: 'ad' });
-          onToast && onToast(`🎉 已永久解锁「${card.name}」，本局免费畅玩！`);
+          onToast && onToast(tr(`🎉 已永久解锁「${card.name}」，本局免费畅玩！`, `🎉 Permanently unlocked "${_cName}"!`));
           onUnlocked && onUnlocked(true); // freeFirstPlay = true
         },
         onToast,
@@ -480,13 +481,13 @@ const PopGrowth = (() => {
         if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.trackEvent) window.PopOverseasSDK.trackEvent('unlock_toy', { toy_id: card.id, method: 'coin', cost: unlockCost });
         safeAsmr('chime', 0);
         close();
-        onToast && onToast(`💎 已用 ${unlockCost} 积分永久解锁「${card.name}」！`);
+        onToast && onToast(tr(`💎 已用 ${unlockCost} 积分永久解锁「${card.name}」！`, `💎 Unlocked "${_cName}" for ${unlockCost} Gems!`));
         onUnlocked && onUnlocked(true);
       } else {
         close();
         showNeedCoinsModal(card, {
           needAmount: unlockCost,
-          reasonText: `永久解锁「${card.name}」需要 ${unlockCost}💎（当前 ${coins}💎）`,
+          reasonText: tr(`永久解锁「${card.name}」需要 ${unlockCost}💎（当前 ${coins}💎）`, `Unlock "${_cName}" for ${unlockCost}💎 (Balance: ${coins}💎)`),
           onReady: () => showUnlockChoice(card, { onUnlocked, onToast }),
           onToast,
         });
@@ -508,9 +509,12 @@ const PopGrowth = (() => {
     const st = getDailyState();
     const shareLeft = Math.max(0, DAILY_SHARE_MAX - st.share);
 
-    titleEl.textContent = `积分不足 💎`;
-    subEl.textContent = reasonText || `开启「${card.name}」需 ${cost}💎（当前剩余 ${coins}💎）`;
-    adBtn.textContent = `🎬 看广告 · 领 +${AD_COINS_REWARD}💎`;
+    const _ncAdOk = !(typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.platform !== 'web' && window.PopOverseasSDK.isRewardedSupported && !window.PopOverseasSDK.isRewardedSupported());
+    titleEl.textContent = tr('积分不足 💎', 'Not Enough Gems 💎');
+    subEl.textContent = reasonText || tr(`开启「${card.name}」需 ${cost}💎（当前剩余 ${coins}💎）`, `Need ${cost}💎 (Balance: ${coins}💎)`);
+    if (!_ncAdOk) subEl.textContent += tr(' · 可通过每日打卡或通关赢取免费积分', ' · Earn free Gems from Daily Check-in & Puzzle wins!');
+    adBtn.textContent = tr(`🎬 看广告 · 领 +${AD_COINS_REWARD}💎`, `🎬 Watch Ad · +${AD_COINS_REWARD}💎`);
+    adBtn.style.display = _ncAdOk ? '' : 'none';
     shareBtn.textContent = shareLeft > 0
       ? `📤 分享好友 · 领 +${SHARE_COINS_REWARD}💎 (剩${shareLeft}/${DAILY_SHARE_MAX})`
       : `📤 今日分享已超额 · 明天再来`;
@@ -1100,7 +1104,7 @@ const PopGrowth = (() => {
     saveBtn.onclick = () => {
       try {
         const a = document.createElement('a');
-        a.download = `爽感爆爆屋_${stats.score}.png`;
+        a.download = `PopBurst_ASMR_${stats.score}.png`;
         a.href = cv.toDataURL('image/png');
         a.click();
         track('poster_save', { score: stats && stats.score });
@@ -1244,7 +1248,21 @@ const PopGrowth = (() => {
     setOnChange(fn) { onStateChange = fn; },
     openShop,
     openWishBox,
-    isAdEnabled: () => (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.platform !== 'web'),
+    isAdEnabled: () => (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.isRewardedSupported ? window.PopOverseasSDK.isRewardedSupported() : false),
+    claimSurpriseCoins: (amt) => {
+      const want = Math.max(0, Math.round(Number(amt) || 0));
+      if (!want) return { granted: 0, left: 0 };
+      const st = getDailyState();
+      const used = Number(st.surpriseCoins) || 0;
+      const cap = 60;
+      const grant = Math.min(want, Math.max(0, cap - used));
+      if (grant > 0) {
+        st.surpriseCoins = used + grant;
+        saveDailyState(st);
+        addCoins(grant);
+      }
+      return { granted: grant, left: Math.max(0, cap - (Number(st.surpriseCoins) || 0)) };
+    },
     showRewardAd,
     showUnlockChoice,
     showNeedCoinsModal,

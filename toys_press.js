@@ -461,7 +461,7 @@ const ToyPress = (() => {
       return;
     }
     if (holding) {
-      const goldMul = (typeof PopGrowth !== 'undefined' && PopGrowth.getEquipped('press') === 'gold') ? 1.65 : 1;
+      const goldMul = (typeof PopGrowth !== 'undefined' && PopGrowth.getEquipped('press') === 'gold') ? 1.8 : 1;
       if (pistonY < 0.30) {
         pistonY = Math.min(0.30, pistonY + dt * 2.6 * goldMul);
       } else {

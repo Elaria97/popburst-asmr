@@ -18,7 +18,7 @@ const PopI18n = (() => {
 
   const UI_EN = {
     pageTitle: 'PopBurst ASMR · Satisfying Fidget Toy Box',
-    brandTitle: 'PopBurst',
+    brandTitle: 'PopBurst ASMR',
     brandSub: '3D ASMR Toy Box',
     foldAllOpen: 'Swipe View ▴',
     foldAllClosed: 'Expand All ▾',

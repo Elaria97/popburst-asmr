@@ -8,12 +8,12 @@
 window.POP_CONFIG = {
   appName: '爽感爆爆屋',
   appNameEn: 'PopBurst ASMR',
-  version: '1.2.1',
+  version: '9.0.16',
 
   // 1. 微信小游戏多形态官方广告配置（已正式接入流量主真实广告位）
   ads: {
-    wxRewardUnitId: 'adunit-33301d74a0bf153e',        // 激励视频广告位（爽感爆爆屋激励视频 · 30秒高eCPM）
-    wxInterstitialUnitId: 'adunit-4956157a88174818',  // 插屏广告位（爽感爆爆屋退局插屏 · 非助眠馆退出大厅按冷却触发）
+    wxRewardUnitId: '',        // 激励视频广告位（爽感爆爆屋激励视频 · 30秒高eCPM）
+    wxInterstitialUnitId: '',  // 插屏广告位（爽感爆爆屋退局插屏 · 非助眠馆退出大厅按冷却触发）
     wxBannerUnitId: '',                                // 保持大厅底部洁净高留存，不放低eCPM遮挡Banner
     allowMockAd: false,        // 正式提审/上线版严格禁用模拟广告！
     adRewardCoins: 60,         // 完整观看 1 次激励视频奖励积分（够玩 6 局或攒换特效/限定）

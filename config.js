@@ -8,7 +8,7 @@
 window.POP_CONFIG = {
   appName: '爽感爆爆屋',
   appNameEn: 'PopBurst ASMR',
-  version: '1.2.0',
+  version: '1.2.1',
 
   // 1. 微信小游戏多形态官方广告配置（已正式接入流量主真实广告位）
   ads: {

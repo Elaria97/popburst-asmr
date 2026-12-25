@@ -770,10 +770,10 @@ const ToyChallenge = (() => {
     if (leftScrews === 0 && scWait.length === 0 && scFlying.length === 0) {
       scState = 'win'; ASMR.giftFanfare(0);
       if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_screw', String(scLevel), { puzzle: true, score: 100, achievement: true });
-      if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(25);
+      const r = (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) ? PopGrowth.claimSurpriseCoins(25) : { granted: 0 };
       host && host.burst && host.burst(W * 0.5, H * 0.48, '#FDE047', 34);
       host && host.addScore && host.addScore(100, W * 0.5, H * 0.36, `🎉 第 ${scLevel} 关小鸭获救!`, '#10B981');
-      host && host.toast && host.toast('🎉 救出 3D 小鸭！通关奖励 +25💎', 2400);
+      host && host.toast && host.toast(r.granted > 0 ? `🎉 救出 3D 小鸭！通关奖励 +${r.granted}💎` : '🎉 救出 3D 小鸭！通关 +100 解压值 ✨', 2400);
       host && host.refreshUI && host.refreshUI();
     } else if (scWait.length >= scWaitMax && scFlying.length === 0) {
       if (!scWait.some(w => scBoxes.some(b => b && b.colIdx === w.colIdx && b.filled < 3))) {
@@ -1533,10 +1533,10 @@ const ToyChallenge = (() => {
       if (clStainCv) clStainCv.getContext('2d').clearRect(0, 0, CL_TEX_SZ, CL_TEX_SZ);
       if (clFoamCv) clFoamCv.getContext('2d').clearRect(0, 0, CL_TEX_SZ, CL_TEX_SZ);
       ASMR.giftFanfare(0);
-      if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(20);
+      const r = (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) ? PopGrowth.claimSurpriseCoins(20) : { granted: 0 };
       host && host.burst && host.burst(W * 0.5, H * 0.45, '#38BDF8', 32);
       host && host.addScore && host.addScore(90, W * 0.5, H * 0.34, '✨ 焕然一新 100% 完美修复!', '#0EA5E9');
-      host && host.toast && host.toast(`✨ 完美修复「${CLEAN_ITEMS[clIdx].name}」！+20💎`, 2400);
+      host && host.toast && host.toast(r.granted > 0 ? `✨ 完美修复「${CLEAN_ITEMS[clIdx].name}」！+${r.granted}💎` : `✨ 完美修复「${CLEAN_ITEMS[clIdx].name}」！+90 解压值`, 2400);
       host && host.refreshUI && host.refreshUI();
     }
   }
@@ -1775,10 +1775,10 @@ const ToyChallenge = (() => {
     if (soJars.every(j => j.items.length === 0 || j.sealed)) {
       soState = 'win'; ASMR.giftFanfare(0);
       if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_sort', String(soLevel), { puzzle: true, score: Math.max(10, 100 - soMoves), achievement: true });
-      if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(20);
+      const r = (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) ? PopGrowth.claimSurpriseCoins(20) : { granted: 0 };
       host && host.burst && host.burst(W * 0.5, H * 0.44, '#FDE047', 30);
       host && host.addScore && host.addScore(80, W * 0.5, H * 0.35, `🎉 第 ${soLevel} 关挑拣完美通关!`, '#10B981');
-      host && host.toast && host.toast(`🎉 分类大师！${soMoves} 步通关 +20💎`, 2400);
+      host && host.toast && host.toast(r.granted > 0 ? `🎉 分类大师！${soMoves} 步通关 +${r.granted}💎` : `🎉 分类大师！${soMoves} 步完美通关 ✨`, 2400);
     }
     host && host.refreshUI && host.refreshUI();
   }
@@ -1928,8 +1928,8 @@ const ToyChallenge = (() => {
           if (nt === FRUITS.length - 1) {
             ASMR.giftFanfare(0);
             if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_merge', 'watermelon', { puzzle: true, score: mgScore, achievement: true });
-            if (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) PopGrowth.claimSurpriseCoins(30);
-            host && host.toast && host.toast('🍉 合出沙瓤大西瓜！奖励 +30💎！', 2600);
+            const r = (typeof PopGrowth !== 'undefined' && PopGrowth.claimSurpriseCoins) ? PopGrowth.claimSurpriseCoins(30) : { granted: 0 };
+            host && host.toast && host.toast(r.granted > 0 ? `🍉 合出沙瓤大西瓜！奖励 +${r.granted}💎！` : '🍉 合出沙瓤大西瓜！解压值暴涨 ✨', 2600);
           }
         }
         host && host.refreshUI && host.refreshUI();

@@ -6,11 +6,24 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.8';
+  const BUILD_VERSION = '9.0.9';
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
-  const FIRST_AD_GRACE_MS = 90 * 1000;   // Never interrupt first 90s of onboarding
-  const INTERSTITIAL_CD_MS = 150 * 1000; // Minimum 2.5 min between interstitials
+  const FIRST_AD_GRACE_MS = 60 * 1000;   // Gentle grace period for non-Bridge portals
+  const INTERSTITIAL_CD_MS = 120 * 1000; // Minimum 2 min between interstitials on non-Bridge portals
+  const CLOUD_KEY = 'popasmr_save_v1';
+  const CLOUD_LS_KEYS = [
+    'popasmr_score',
+    'popasmr_coins_v2',
+    'popasmr_unlocked_v3',
+    'popasmr_props_v1',
+    'popasmr_equip_v1',
+    'popasmr_favs_v1',
+    'popasmr_daily_limits_v2',
+  ];
+  let lastSavedSnapshot = '';
+  let storageSyncTimer = null;
+  let pgPlatformLang = 'en';
   let lastInterstitialTs = 0;
   let lastToyEnterTs = 0;
   let adBusy = false;
@@ -214,6 +227,7 @@ window.PopOverseasSDK = (() => {
         duration_sec: dur,
       });
     }
+    syncStorage(false);
   }
 
   function levelFail(world, level, reason, extra) {
@@ -306,6 +320,89 @@ window.PopOverseasSDK = (() => {
     } catch (_) {}
   }
 
+  function buildCloudSnapshot() {
+    const d = {};
+    CLOUD_LS_KEYS.forEach(k => {
+      try {
+        const v = localStorage.getItem(k);
+        if (v !== null) d[k] = v;
+      } catch (_) {}
+    });
+    return JSON.stringify(d);
+  }
+
+  function mergeJsonArrayKey(key, cloudRaw) {
+    try {
+      const cArr = JSON.parse(cloudRaw);
+      if (!Array.isArray(cArr)) return;
+      const lArr = JSON.parse(localStorage.getItem(key) || '[]');
+      const merged = Array.from(new Set([...(Array.isArray(lArr) ? lArr : []), ...cArr]));
+      localStorage.setItem(key, JSON.stringify(merged));
+    } catch (_) {}
+  }
+
+  function applyCloudSnapshot(raw) {
+    if (!raw) return false;
+    try {
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const d = (parsed && typeof parsed === 'object' && parsed.d && typeof parsed.d === 'object') ? parsed.d : parsed;
+      if (!d || typeof d !== 'object') return false;
+      let changed = false;
+      if (d.popasmr_score != null) {
+        const cs = Number(d.popasmr_score) || 0;
+        const ls = Number(localStorage.getItem('popasmr_score') || 0) || 0;
+        if (cs > ls) { localStorage.setItem('popasmr_score', String(cs)); changed = true; }
+      }
+      if (d.popasmr_coins_v2 != null) {
+        const cc = Number(d.popasmr_coins_v2);
+        const rawLocal = localStorage.getItem('popasmr_coins_v2');
+        if (Number.isFinite(cc) && (rawLocal === null || cc > Number(rawLocal))) {
+          localStorage.setItem('popasmr_coins_v2', String(Math.max(0, cc)));
+          changed = true;
+        }
+      }
+      if (d.popasmr_unlocked_v3) { mergeJsonArrayKey('popasmr_unlocked_v3', d.popasmr_unlocked_v3); changed = true; }
+      if (d.popasmr_props_v1) { mergeJsonArrayKey('popasmr_props_v1', d.popasmr_props_v1); changed = true; }
+      if (d.popasmr_favs_v1) { mergeJsonArrayKey('popasmr_favs_v1', d.popasmr_favs_v1); changed = true; }
+      if (d.popasmr_equip_v1 && !localStorage.getItem('popasmr_equip_v1')) {
+        localStorage.setItem('popasmr_equip_v1', d.popasmr_equip_v1);
+        changed = true;
+      }
+      if (d.popasmr_daily_limits_v2 && !localStorage.getItem('popasmr_daily_limits_v2')) {
+        localStorage.setItem('popasmr_daily_limits_v2', d.popasmr_daily_limits_v2);
+        changed = true;
+      }
+      if (changed) {
+        lastSavedSnapshot = buildCloudSnapshot();
+        window.dispatchEvent(new CustomEvent('popasmr:cloudsync'));
+      }
+      return changed;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncStorage(immediate) {
+    if (typeof window.bridge === 'undefined' || !window.bridge || !window.bridge.storage || !window.bridge.storage.set) return;
+    if (!pgReady) return;
+    const flush = () => {
+      storageSyncTimer = null;
+      const snap = buildCloudSnapshot();
+      if (snap === lastSavedSnapshot) return;
+      lastSavedSnapshot = snap;
+      try {
+        const p = window.bridge.storage.set([CLOUD_KEY], [snap]);
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    };
+    if (immediate) {
+      if (storageSyncTimer) { clearTimeout(storageSyncTimer); storageSyncTimer = null; }
+      flush();
+    } else if (!storageSyncTimer) {
+      storageSyncTimer = setTimeout(flush, 1200);
+    }
+  }
+
   async function initPlaygama() {
     if (pgInited || typeof window.bridge === 'undefined' || !window.bridge) return;
     pgInited = true;
@@ -314,17 +411,38 @@ window.PopOverseasSDK = (() => {
       if (window.bridge.initialize) await window.bridge.initialize();
       pgReady = true;
       flushPendingEvents();
+      // Read platform language per Playgama Bridge SDK checklist
+      try {
+        if (window.bridge.platform && window.bridge.platform.language) {
+          pgPlatformLang = String(window.bridge.platform.language);
+        }
+      } catch (_) {}
       if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean' && !window.bridge.platform.isAudioEnabled) {
         safeAudioMute(true);
+      }
+      if (window.bridge.advertisement && window.bridge.advertisement.interstitialState === 'opened') {
+        safeAudioPause();
+      }
+      // Restore cloud save via Playgama Bridge Storage (SDK Mandatory 3.2) before signaling ready
+      if (window.bridge.storage && window.bridge.storage.get) {
+        try {
+          const data = await window.bridge.storage.get([CLOUD_KEY]);
+          const cloudVal = Array.isArray(data) ? data[0] : data;
+          if (cloudVal) {
+            applyCloudSnapshot(cloudVal);
+          } else {
+            syncStorage(true);
+          }
+        } catch (_) {}
       }
       if (window.bridge.platform && window.bridge.platform.sendMessage) {
         window.bridge.platform.sendMessage('game_ready');
       }
-      if (window.bridge.advertisement && window.bridge.advertisement.setMinimumDelayBetweenInterstitial) {
-        window.bridge.advertisement.setMinimumDelayBetweenInterstitial(120);
-      }
       if (window.bridge.game && window.bridge.game.on) {
-        window.bridge.game.on('visibility_state_changed', s => (s === 'hidden' ? safeAudioPause() : safeAudioResume()));
+        window.bridge.game.on('visibility_state_changed', s => {
+          if (s === 'hidden') { syncStorage(true); safeAudioPause(); }
+          else safeAudioResume();
+        });
       }
       if (window.bridge.platform && window.bridge.platform.on) {
         window.bridge.platform.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
@@ -422,29 +540,41 @@ window.PopOverseasSDK = (() => {
   function maybeShowInterstitial(reason) {
     if (adBusy) return false;
     const now = Date.now();
-    if (now - bootTs < FIRST_AD_GRACE_MS) return false;
-    if (lastInterstitialTs && now - lastInterstitialTs < INTERSTITIAL_CD_MS) return false;
-    if (lastToyEnterTs && now - lastToyEnterTs < 20000) return false; // played at least 20s
 
-    // 1. Playgama Bridge Interstitial
+    // 1. Playgama Bridge Interstitial — delegate cooldown timing to Bridge per Playgama Rule 2.1.2, with watchdog to prevent adBusy lockup
     if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showInterstitial) {
+      if (window.bridge.advertisement.isInterstitialSupported === false) return false;
+      const isNaturalBreak = reason === 'puzzle_complete' || reason === 'toy_restart' || (lastToyEnterTs && now - lastToyEnterTs >= 12000);
+      if (!isNaturalBreak) return false;
       adBusy = true;
       lastInterstitialTs = now;
       gameplayStop(true);
+      let opened = false;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(watchdog);
+        adBusy = false;
+        safeAudioResume();
+        try { window.bridge.advertisement.off && window.bridge.advertisement.off('interstitial_state_changed', onState); } catch (_) {}
+      };
+      const watchdog = setTimeout(() => { if (!opened) finish(); }, 3500);
       const onState = state => {
-        if (state === 'opened') safeAudioPause();
-        if (state === 'closed' || state === 'failed') {
-          adBusy = false;
-          safeAudioResume();
-          try { window.bridge.advertisement.off && window.bridge.advertisement.off('interstitial_state_changed', onState); } catch (_) {}
-        }
+        if (state === 'opened') { opened = true; clearTimeout(watchdog); safeAudioPause(); }
+        if (state === 'closed' || state === 'failed') finish();
       };
       try {
         window.bridge.advertisement.on && window.bridge.advertisement.on('interstitial_state_changed', onState);
-        window.bridge.advertisement.showInterstitial();
+        window.bridge.advertisement.showInterstitial(reason || 'level_completed');
         return true;
-      } catch (_) { adBusy = false; safeAudioResume(); }
+      } catch (_) { finish(); }
     }
+
+    // Non-Bridge portals: enforce gentle onboarding grace + cooldown
+    if (now - bootTs < FIRST_AD_GRACE_MS) return false;
+    if (lastInterstitialTs && now - lastInterstitialTs < INTERSTITIAL_CD_MS) return false;
+    if (lastToyEnterTs && now - lastToyEnterTs < 15000) return false;
 
     // 2. CrazyGames Midgame Interstitial
     if (typeof window.CrazyGames !== 'undefined' && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.ad.requestAd) {
@@ -510,20 +640,32 @@ window.PopOverseasSDK = (() => {
       return true;
     }
 
-    // 2. Playgama Bridge v2 Rewarded Ad
+    // 2. Playgama Bridge v2 Rewarded Ad (reward ONLY on 'rewarded' per Rule 2.2.5 + watchdog to prevent adBusy lockup)
     if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showRewarded) {
+      if (window.bridge.advertisement.isRewardedSupported === false) {
+        onToast && onToast('Ad unavailable right now, please try again');
+        return true;
+      }
       adBusy = true;
       let handled = false;
+      let opened = false;
+      let done = false;
       gameplayStop(true);
+      const finish = (st) => {
+        if (done) return;
+        done = true;
+        clearTimeout(watchdog);
+        adBusy = false;
+        safeAudioResume();
+        try { window.bridge.advertisement.off && window.bridge.advertisement.off('rewarded_state_changed', onState); } catch (_) {}
+        if (st === 'failed' && !handled) onToast && onToast('Ad unavailable right now, please try again');
+        else if (st === 'closed' && !handled) onToast && onToast('Watch the full ad to claim your reward 🎬');
+      };
+      const watchdog = setTimeout(() => { if (!opened) finish('failed'); }, 4500);
       const onState = state => {
-        if (state === 'opened') safeAudioPause();
-        if (state === 'rewarded') { handled = true; lastInterstitialTs = Date.now(); onReward && onReward(); }
-        if (state === 'closed' || state === 'failed') {
-          adBusy = false;
-          safeAudioResume();
-          try { window.bridge.advertisement.off && window.bridge.advertisement.off('rewarded_state_changed', onState); } catch (_) {}
-          if (state === 'failed' && !handled) onToast && onToast('Ad unavailable right now, please try again');
-        }
+        if (state === 'loading' || state === 'opened') { opened = true; clearTimeout(watchdog); if (state === 'opened') safeAudioPause(); }
+        if (state === 'rewarded') { handled = true; lastInterstitialTs = Date.now(); onReward && onReward(); syncStorage(true); }
+        if (state === 'closed' || state === 'failed') finish(state);
       };
       try {
         window.bridge.advertisement.on && window.bridge.advertisement.on('rewarded_state_changed', onState);
@@ -533,7 +675,7 @@ window.PopOverseasSDK = (() => {
           : 'free_gems';
         window.bridge.advertisement.showRewarded(placement);
         return true;
-      } catch (_) { adBusy = false; safeAudioResume(); }
+      } catch (_) { finish('failed'); }
     }
 
     // 3. CrazyGames SDK v3 Rewarded Ad
@@ -604,5 +746,7 @@ window.PopOverseasSDK = (() => {
     levelFail,
     toySessionEnd,
     shopOpened,
+    syncStorage,
+    get platformLang() { return pgPlatformLang; },
   };
 })();

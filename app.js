@@ -165,12 +165,14 @@
     if (immediate) {
       clearTimeout(scoreSaveTimer); scoreSaveTimer = null;
       try { localStorage.setItem('popasmr_score', String(score)); } catch (_) {}
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
       return;
     }
     if (!scoreSaveTimer) {
       scoreSaveTimer = setTimeout(() => {
         scoreSaveTimer = null;
         try { localStorage.setItem('popasmr_score', String(score)); } catch (_) {}
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
       }, 800);
     }
   }
@@ -205,6 +207,7 @@
 
   function saveFavs() {
     try { localStorage.setItem(FAVS_KEY, JSON.stringify(favIds)); } catch (_) {}
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(false);
   }
   function isFav(cardId) { return favIds.includes(cardId); }
   function syncFavUI() {
@@ -570,12 +573,13 @@
     ban.classList.toggle('hidden', PopGrowth.isCheckedInToday());
   }
 
-  function cardHtml(c) {
+  function cardHtml(c, idx = 99) {
     const unlocked = PopGrowth.isUnlocked(c);
     const cost = getPlayCost(c);
     const tx = typeof PopI18n !== 'undefined' ? PopI18n.cardText(c) : c;
+    const loadAttr = (typeof idx === 'number' && idx < 3) ? 'eager' : 'lazy';
     const vis = c.img
-      ? `<img src="${c.img}" alt="${tx.name}" loading="lazy"${c.cover ? ' class="cover-img"' : ''}>`
+      ? `<img src="${c.img}" alt="${tx.name}" loading="${loadAttr}"${c.cover ? ' class="cover-img"' : ''}>`
       : `<span class="big-em">${c.em}</span>`;
     const costBadge = unlocked
       ? (cost > 0 ? `<span class="card-cost">💎${cost}</span>` : '')
@@ -1084,8 +1088,8 @@
   controls.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || !active) return;
     ASMR.unlock(); $('#audioTip').classList.add('hide');
-    if (/^(reset|brReset|mgReset|clReset|soReset|scReset)$/.test(b.dataset.act || '') && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.maybeShowInterstitial) {
-      window.PopOverseasSDK.maybeShowInterstitial('toy_restart');
+    if (/^(reset|brReset|mgReset|clReset|soReset|scReset|brNext|clNext|soNext|scNext)$/.test(b.dataset.act || '') && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.maybeShowInterstitial) {
+      window.PopOverseasSDK.maybeShowInterstitial(/Next$/.test(b.dataset.act || '') ? 'puzzle_complete' : 'toy_restart');
     }
     active.onAction && active.onAction(b.dataset.act, b.dataset.v);
     if (active.id === 'squishy' && b.dataset.act === 'model') {
@@ -1770,8 +1774,19 @@
       }
     }
   });
+  window.addEventListener('popasmr:cloudsync', () => {
+    try {
+      const n = Number(localStorage.getItem('popasmr_score') || 0);
+      if (Number.isFinite(n) && n > score) { score = n; syncScore(false); }
+      const rf = JSON.parse(localStorage.getItem(FAVS_KEY) || '[]');
+      if (Array.isArray(rf)) { favIds = rf.filter(id => CATALOG_BY_ID.has(id)); syncFavUI(); }
+      markShelfDirty();
+      if (curScreen === 'lobby') renderShelf();
+    } catch (_) {}
+  });
   window.addEventListener('pagehide', () => {
     pageHidden = true;
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(true);
     if (curScreen === 'play' && activeCard && !window._sdkToyEnded && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'unload', activeCard.toy === 'challenge'); }
     stopLoop();
     releaseAllInput();

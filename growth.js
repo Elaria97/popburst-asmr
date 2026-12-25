@@ -75,6 +75,7 @@ const PopGrowth = (() => {
         if (shopBal) shopBal.textContent = coins;
       }
     }
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(reason === 'unlock' || reason === 'props');
     onStateChange && onStateChange(reason);
   }
 
@@ -113,6 +114,20 @@ const PopGrowth = (() => {
   }
   function saveDailyState(s) {
     try { localStorage.setItem(DAILY_KEY, JSON.stringify(s)); } catch (_) {}
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.syncStorage) window.PopOverseasSDK.syncStorage(true);
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('popasmr:cloudsync', () => {
+      try {
+        const r = JSON.parse(safeGet(UNLOCK_KEY) || '[]'); if (Array.isArray(r)) unlocked = new Set(r);
+        const rp = JSON.parse(safeGet(PROPS_KEY) || '[]'); if (Array.isArray(rp)) ownedProps = new Set(rp);
+        const eq = JSON.parse(safeGet(EQUIP_KEY) || '{}'); if (eq && typeof eq === 'object') equipped = { knife: eq.knife || 'steel', press: eq.press || 'steel', glitter: eq.glitter || 'off' };
+        const sc = safeGet(COINS_KEY); if (sc !== null) { const n = Number(sc); if (Number.isFinite(n)) coins = Math.max(0, n); }
+        const lobbyBal = document.getElementById('lobbyCoins'); if (lobbyBal) lobbyBal.textContent = coins;
+        const shopBal = document.getElementById('shopCoinsVal'); if (shopBal) shopBal.textContent = coins;
+        onStateChange && onStateChange('cloudsync');
+      } catch (_) {}
+    });
   }
 
   function isCheckedInToday() {
@@ -167,7 +182,7 @@ const PopGrowth = (() => {
     shareBusy = true;
     try {
       const rawUrl = location.href.split('?')[0];
-      const url = /127\.0\.0\.1|localhost/.test(rawUrl) ? 'http://192.168.9.127:8793' : rawUrl;
+      const url = rawUrl;
       const challenge = isEn()
         ? (stats
           ? `[PopBurst ASMR] I reached ${stats.lvText} (✨${stats.score})! Match & Wood Candle, Chalk Snap, Coffee & Yam Grinder & 70 ASMR toys — Play free 👉 ${url}`
@@ -1016,7 +1031,7 @@ const PopGrowth = (() => {
     ctx.strokeStyle = '#F0DFCE'; ctx.lineWidth = 2; ctx.stroke();
 
     const rawUrl = location.href.split('?')[0];
-    const shareUrl = /127\.0\.0\.1|localhost/.test(rawUrl) ? 'http://192.168.9.127:8793' : rawUrl;
+    const shareUrl = rawUrl;
     const qx = 76, qy = 1021, qsz = 168;
     // 先立即绘出底栏文字与兜底二维码，避免弱网/局域网下底栏短暂白框
     drawFallbackQR(ctx, qx, qy, qsz);
@@ -1035,8 +1050,8 @@ const PopGrowth = (() => {
     ctx.font = '700 18px -apple-system, "PingFang SC", sans-serif';
     ctx.fillText(shareUrl.length > 34 ? shareUrl.slice(0, 34) + '…' : shareUrl, 274, 1187);
 
-    const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(shareUrl)}`;
-    const qrImg = await loadImgAsync(qrApi, true, 1200, 0);
+    const qrApi = '';
+    const qrImg = qrApi ? await loadImgAsync(qrApi, true, 1200, 0) : null;
     if (qrImg) {
       ctx.drawImage(qrImg, qx, qy, qsz, qsz);
       ctx.strokeStyle = '#EFE3D6'; ctx.lineWidth = 2; ctx.strokeRect(qx, qy, qsz, qsz);

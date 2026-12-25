@@ -28,7 +28,7 @@ const PopI18n = (() => {
     itemsCount: '{n} toys',
     backToLobby: '‹ Toys',
     audioTip: '🎧 Tap anywhere for 3D stereo ASMR sound',
-    adBannerText: '🎁 Daily Check-in · Free +30💎',
+    adBannerText: '🎁 Daily Check-in · Free +15💎',
     adBannerBtn: 'Claim',
     privacyLink: 'Privacy',
     catAll: '✨ All',
@@ -69,14 +69,14 @@ const PopI18n = (() => {
     posterSave: '💾 Save Poster',
     posterCopy: '📤 Share to Friends',
     wishHead: '📮 Player Wish Box',
-    wishSub: 'Vote +5💎 (2/day) · Post wish +10💎 — top ideas get built next!',
+    wishSub: 'Vote +5💎 (1/day) · Post wish +5💎 — top ideas get built next!',
     wishHot: '🔥 Hot New Toy Poll',
     wishWrite: '✍️ Drop a Note',
     wishMood1: '💡 New Toy',
     wishMood2: '🔧 Suggest',
     wishMood3: '😍 Love It',
     wishPlaceholder: 'Suggest a toy or idea…',
-    wishSend: 'Send +10💎',
+    wishSend: 'Send +5💎',
     wishWall: '📌 Wish Wall',
     ranks: ['Rookie', 'Collector', 'Popper', 'ASMR Pro', 'Dopamine', 'Squish King'],
     // Dynamic copy
@@ -284,8 +284,8 @@ const PopI18n = (() => {
     const wishSub = document.querySelector('.wish-sub');
     if (wishSub) {
       wishSub.innerHTML = isEn()
-        ? 'Vote +5💎 (2/day) · Post wish <b>+20💎</b> — top ideas get built next!'
-        : '投票 +5💎（每日限 2 次）· 写心愿立得 <b>+20💎</b>，呼声最高优先上新';
+        ? 'Vote +5💎 (1/day) · Post wish <b>+5💎</b> — top ideas get built next!'
+        : '投票 +5💎（每日限 1 次）· 写心愿立得 <b>+5💎</b>，呼声最高优先上新';
     }
     const wishTitles = document.querySelectorAll('.wish-sec-title');
     if (wishTitles[0]) wishTitles[0].textContent = t('wishHot', '🔥 热门投票');

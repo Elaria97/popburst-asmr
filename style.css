@@ -2351,7 +2351,23 @@ body.dark .flat-ic.ic-fav.on svg path {
 .toy-tag:empty { display: none !important; }
 .sub-stat-bar { gap: 8px; }
 .sub-stat-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* === Overseas Platform Compliance: hide local social/wish/poster & ZH language switcher buttons === */
+/* === Overseas Platform Compliance: hide local social/wish/poster, external privacy link & ZH language switcher === */
 #lobbyWishBtn, #lobbyPosterBtn, #playPosterBtn, #needCoinsShareBtn, .profile-tabs, #profileIdChip, #langToggleBtn, #playLangBtn {
   display: none !important;
+}
+/* === Playgama 1.4/1.5: prevent accidental long-press text selection + cohesive pink-lavender desktop outer frame === */
+body, #lobby {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+body:not(.dark) {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 196, 218, 0.56), transparent 46%),
+    radial-gradient(circle at 82% 84%, rgba(206, 224, 255, 0.50), transparent 48%),
+    linear-gradient(155deg, #FBF0F5 0%, #F5EBF6 52%, #EFEAF7 100%);
 }

@@ -2320,24 +2320,7 @@ body.dark .flat-ic.ic-fav.on svg path {
 .toy-tag:empty { display: none !important; }
 .sub-stat-bar { gap: 8px; }
 .sub-stat-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* === Overseas Platform Compliance: hide fake local social/wish/poster buttons === */
-#lobbyWishBtn, #lobbyPosterBtn, #playPosterBtn, #needCoinsShareBtn, .profile-tabs, #profileIdChip {
+/* === Overseas Platform Compliance: hide local social/wish/poster & ZH language switcher buttons === */
+#lobbyWishBtn, #lobbyPosterBtn, #playPosterBtn, #needCoinsShareBtn, .profile-tabs, #profileIdChip, #langToggleBtn, #playLangBtn {
   display: none !important;
-}
-/* === Prominent Bilingual Language Switcher Pill === */
-.toolbar-row .fold-all-btn.lang-btn {
-  background: linear-gradient(180deg, #EFF8FF, #DBEAFE) !important;
-  border: 1.5px solid #60A5FA !important;
-  color: #1D4ED8 !important;
-  font-weight: 800 !important;
-  padding: 5px 10px !important;
-  min-width: 70px !important;
-  box-shadow: 0 2px 7px rgba(37, 99, 235, 0.16) !important;
-  flex-shrink: 0 !important;
-}
-.toolbar-row .fold-all-btn.lang-btn[data-lang="zh"] {
-  background: linear-gradient(180deg, #FFF1F2, #FFE4E6) !important;
-  border-color: #FB7185 !important;
-  color: #BE123C !important;
-  box-shadow: 0 2px 7px rgba(225, 29, 72, 0.18) !important;
 }

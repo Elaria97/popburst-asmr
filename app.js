@@ -7,12 +7,12 @@
 
   // 6 大分类 · 52+ 款解压玩具陈列目录（含高拟真脆皮捏捏 + 拟真史莱姆 + 100T 液压机 + 弹弓打瓶 + 激励解锁位）
   const CATALOG = [
-    // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 蛋黄酥/冰糖雪球/糯玉米前三位，限定放第3/7/10位首屏曝光，烤年糕与史莱姆置后）---
-    { id: 'sq_yolk', cat: 'squishy', toy: 'squishy', sub: 'sq_yolk', name: '流心蛋黄酥', desc: '芝麻脆皮 · 金沙流心', tag: '王牌', bg: 'linear-gradient(145deg,#FFF3DA,#FFE0A8)', img: 'assets/sq_yolk.webp' },
-    { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
-    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 满袋嫩玉米粒', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 咸鸭蛋#1、黑糖珍珠#2、糯玉米#3限定、蛋黄酥#4、冰糖雪球#5；烤年糕与史莱姆置后）---
     { id: 'sq_duckegg', cat: 'squishy', toy: 'squishy', sub: 'sq_duckegg', name: '流油咸鸭蛋', desc: '凹凸蜡壳 · 红心咸蛋流油', tag: '爆款', bg: 'linear-gradient(145deg,#FFF0E0,#FFD1A8)', img: 'assets/sq_duckegg.webp' },
     { id: 'sq_boba', cat: 'squishy', toy: 'squishy', sub: 'sq_boba', name: '黑糖珍珠捏', desc: 'Q弹软糯 · 满袋油亮黑珍珠', tag: '珍珠', bg: 'linear-gradient(145deg,#FFF4E6,#EAD2B8)', img: 'assets/sq_boba.webp' },
+    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 满袋嫩玉米粒', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'sq_yolk', cat: 'squishy', toy: 'squishy', sub: 'sq_yolk', name: '流心蛋黄酥', desc: '芝麻脆皮 · 金沙流心', tag: '王牌', bg: 'linear-gradient(145deg,#FFF3DA,#FFE0A8)', img: 'assets/sq_yolk.webp' },
+    { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
     { id: 'sq_orange', cat: 'squishy', toy: 'squishy', sub: 'sq_orange', name: '脆皮砂糖橘', desc: '软瓣多汁 · 酸甜爆汁橘肉', tag: '爆汁', bg: 'linear-gradient(145deg,#FFF1DB,#FFCC8A)', img: 'assets/sq_orange.webp' },
     { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'sq_bagel', cat: 'squishy', toy: 'squishy', sub: 'sq_bagel', name: '脆皮巧贝果', desc: '厚巧脆壳 · 锯齿分层掰块', tag: '掰断', bg: 'linear-gradient(145deg,#F6EAE0,#E5CEBC)', img: 'assets/sq_bagel.webp' },

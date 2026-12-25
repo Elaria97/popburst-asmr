@@ -234,7 +234,15 @@ const PopI18n = (() => {
   function applyStaticDOM() {
     if (typeof document === 'undefined' || !document) return;
     try {
-      if (document.documentElement) document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+      if (document.documentElement) {
+        document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+        document.documentElement.setAttribute('translate', 'no');
+        document.documentElement.classList.add('notranslate');
+      }
+      if (document.body) {
+        document.body.setAttribute('translate', 'no');
+        document.body.classList.add('notranslate');
+      }
       document.title = t('pageTitle', '爽感爆爆屋 · 解压玩具 · 沉浸ASMR');
     } catch (_) {}
     if (typeof document.querySelector !== 'function') return;

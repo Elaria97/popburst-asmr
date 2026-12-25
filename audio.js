@@ -4516,15 +4516,93 @@ const ASMR = (() => {
   function waxSealStamp(pan = 0) {
     const c = ensure(); if (!c || muted) return;
     const t = c.currentTime;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(145, t);
-    o.frequency.exponentialRampToValueAtTime(62, t + 0.14);
-    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
-    o.connect(g); g.connect(outNode(pan));
-    bindAutoDisconnect(o, [o, g]);
-    o.start(t); o.stop(t + 0.19);
-    vibe(15);
+    const dest = outNode(pan);
+
+    // 1. t+0.00s：黄铜印章起手轻落风声与木柄轻叩（立刻给按压反馈，告别无声空等！）
+    if (pinkBuf) {
+      const ws = c.createBufferSource(); ws.buffer = pinkBuf;
+      const wbp = c.createBiquadFilter(); wbp.type = 'bandpass';
+      wbp.frequency.setValueAtTime(1400, t); wbp.frequency.exponentialRampToValueAtTime(520, t + 0.16);
+      wbp.Q.value = 1.6;
+      const wg = c.createGain();
+      wg.gain.setValueAtTime(0.001, t);
+      wg.gain.linearRampToValueAtTime(0.14, t + 0.04);
+      wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      ws.connect(wbp); wbp.connect(wg); wg.connect(dest);
+      bindAutoDisconnect(ws, [ws, wbp, wg]);
+      ws.start(t, Math.random() * 0.3, 0.20);
+    }
+
+    // 2. t+0.20s（精确对齐 wxStampAnim=0.34 触蜡瞬间）：沉稳花梨木+实心黄铜落印重咚 + 金属泛音 + 热蜡挤边噗嗤！
+    const tHit = t + 0.20;
+    const body = c.createOscillator(), bg = c.createGain();
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(290, tHit);
+    body.frequency.exponentialRampToValueAtTime(92, tHit + 0.15);
+    bg.gain.setValueAtTime(0.001, tHit);
+    bg.gain.linearRampToValueAtTime(0.46, tHit + 0.012);
+    bg.gain.exponentialRampToValueAtTime(0.0001, tHit + 0.22);
+    body.connect(bg); bg.connect(dest);
+    bindAutoDisconnect(body, [body, bg]);
+    body.start(tHit); body.stop(tHit + 0.24);
+
+    // 实心黄铜章头短促清脆金属泛音（手机/笔记本扬声器清晰可听！）
+    [1180, 1890].forEach((freq, idx) => {
+      const mo = c.createOscillator(), mg = c.createGain();
+      mo.type = 'sine';
+      mo.frequency.setValueAtTime(freq, tHit);
+      mo.frequency.exponentialRampToValueAtTime(freq * 0.96, tHit + 0.14);
+      mg.gain.setValueAtTime(0.001, tHit);
+      mg.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.08, tHit + 0.006);
+      mg.gain.exponentialRampToValueAtTime(0.0001, tHit + 0.15);
+      mo.connect(mg); mg.connect(dest);
+      bindAutoDisconnect(mo, [mo, mg]);
+      mo.start(tHit); mo.stop(tHit + 0.17);
+    });
+
+    // 熔融火漆蜡被铜章压开挤出圆润厚边的黏稠“噗滋”挤压音
+    if (pinkBuf) {
+      const sq = c.createBufferSource(); sq.buffer = pinkBuf;
+      const sbp = c.createBiquadFilter(); sbp.type = 'bandpass';
+      sbp.frequency.setValueAtTime(980, tHit + 0.01);
+      sbp.frequency.exponentialRampToValueAtTime(380, tHit + 0.22);
+      sbp.Q.value = 2.2;
+      const sg = c.createGain();
+      sg.gain.setValueAtTime(0.001, tHit + 0.01);
+      sg.gain.linearRampToValueAtTime(0.32, tHit + 0.045);
+      sg.gain.exponentialRampToValueAtTime(0.0001, tHit + 0.24);
+      sq.connect(sbp); sbp.connect(sg); sg.connect(dest);
+      bindAutoDisconnect(sq, [sq, sbp, sg]);
+      sq.start(tHit + 0.01, Math.random() * 0.4, 0.26);
+    }
+
+    // 3. t+0.47s（精确对齐 wxStampAnim=0.62 抬章揭印瞬间）：火漆冷却脱模清脆“啵哒”吸力回弹声！
+    const tLift = t + 0.47;
+    if (pinkBuf) {
+      const pl = c.createBufferSource(); pl.buffer = pinkBuf;
+      const pbp = c.createBiquadFilter(); pbp.type = 'bandpass';
+      pbp.frequency.setValueAtTime(2200, tLift); pbp.Q.value = 2.6;
+      const pg = c.createGain();
+      pg.gain.setValueAtTime(0.001, tLift);
+      pg.gain.linearRampToValueAtTime(0.20, tLift + 0.012);
+      pg.gain.exponentialRampToValueAtTime(0.0001, tLift + 0.075);
+      pl.connect(pbp); pbp.connect(pg); pg.connect(dest);
+      bindAutoDisconnect(pl, [pl, pbp, pg]);
+      pl.start(tLift, Math.random() * 0.4, 0.09);
+    }
+    const pop = c.createOscillator(), popG = c.createGain();
+    pop.type = 'sine';
+    pop.frequency.setValueAtTime(340, tLift + 0.01);
+    pop.frequency.exponentialRampToValueAtTime(660, tLift + 0.045);
+    pop.frequency.exponentialRampToValueAtTime(240, tLift + 0.095);
+    popG.gain.setValueAtTime(0.001, tLift + 0.01);
+    popG.gain.linearRampToValueAtTime(0.28, tLift + 0.025);
+    popG.gain.exponentialRampToValueAtTime(0.0001, tLift + 0.11);
+    pop.connect(popG); popG.connect(dest);
+    bindAutoDisconnect(pop, [pop, popG]);
+    pop.start(tLift + 0.01); pop.stop(tLift + 0.13);
+
+    vibe([14, 30, 22]);
   }
 
   function eraserSlice(vel = 0.7, pan = 0) {

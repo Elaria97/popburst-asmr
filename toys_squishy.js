@@ -923,10 +923,11 @@ const ToySquishy = (() => {
     }
 
     crumpled = true;
-    crumpleLevel = Math.min(1, crumpleLevel + 0.55);
-    mochiSplitTarget = 0; mochiSplit *= 0.35;
-    const isSoftSquish = m.phys === 'mochi' || (m.phys === 'burst' && (m.mashStyle === 'stretch' || m.mashStyle === 'juicy'));
-    const twist = (Math.random() < 0.5 ? 1 : -1) * (isSoftSquish ? 0.24 : (0.72 + crumpleLevel * 0.45));
+    crumpleLevel = Math.min(1, crumpleLevel + 0.48);
+    mochiSplitTarget = 0; mochiSplit *= 0.25; mochiPullYTarget = 0; mochiPullY *= 0.25;
+    const isMochiPhys = m.phys === 'mochi';
+    const isSoftBurst = m.phys === 'burst' && (m.mashStyle === 'stretch' || m.mashStyle === 'juicy');
+    const twist = (Math.random() < 0.5 ? 1 : -1) * (isSoftBurst ? 0.24 : isMochiPhys ? (0.64 + crumpleLevel * 0.46) : (0.72 + crumpleLevel * 0.45));
     const lobePhase = Math.random() * Math.PI * 2;
     for (let r = 0; r <= G; r++) {
       for (let c = 0; c <= G; c++) {
@@ -935,17 +936,19 @@ const ToySquishy = (() => {
         const dist = Math.hypot(ox, oy);
         const normD = dist / (Math.max(boxW, boxH) * 0.5 + 1);
         const ang = Math.atan2(oy, ox) + twist * (1.15 - normD * 0.65);
-        // 软弹爆汁/拉丝款自然压扁微扩（不捏成尖角小星星），酥皮款真实掌指拧团！
-        const pinchWave = isSoftSquish
+        // 烤年糕/芭乐揉团：真实掌心拧揉成饱满深褶皱软团并保持定型！软弹爆汁款柔和压扁微扩；酥皮款掌指拧团揉碎！
+        const pinchWave = isSoftBurst
           ? (0.86 + Math.sin(ang * 3 + lobePhase) * 0.08 + Math.cos(normD * 4 + r) * 0.04)
-          : (0.42 + Math.sin(ang * 4 + lobePhase) * 0.13 + Math.cos(normD * 6 + r) * 0.06);
-        const targetDist = dist * Math.max(isSoftSquish ? 0.64 : 0.24, pinchWave);
+          : isMochiPhys
+            ? (0.50 + Math.sin(ang * 3 + lobePhase) * 0.16 + Math.cos(normD * 5 + r * 0.8) * 0.08)
+            : (0.42 + Math.sin(ang * 4 + lobePhase) * 0.13 + Math.cos(normD * 6 + r) * 0.06);
+        const targetDist = dist * Math.max(isSoftBurst ? 0.64 : isMochiPhys ? 0.34 : 0.24, pinchWave);
         const tx = Math.cos(ang) * targetDist;
         const ty = Math.sin(ang) * targetDist;
         p.restDx = tx - ox;
         p.restDy = ty - oy;
-        p.vx += (p.restDx - p.dx) * 0.36;
-        p.vy += (p.restDy - p.dy) * 0.36;
+        p.vx += (p.restDx - p.dx) * (isMochiPhys ? 0.48 : 0.36);
+        p.vy += (p.restDy - p.dy) * (isMochiPhys ? 0.48 : 0.36);
       }
     }
 
@@ -1008,6 +1011,8 @@ const ToySquishy = (() => {
       host.triggerSurprise && host.triggerSurprise('squishy', cx, cy - 26, { chance: 0.22 });
       host.shake(style === 'shatter' ? 4.8 : 3.4);
     } else if (m.phys === 'mochi') {
+      const a0 = Math.random() * Math.PI * 2;
+      updateViscousStrands(cx - Math.cos(a0) * 34, cy - Math.sin(a0) * 28, cx + Math.cos(a0) * 46, cy + Math.sin(a0) * 36, 4);
       ASMR.mochiStretch(6, 0); ASMR.squish(1.15, 0);
       if (bagged) ASMR.bagCrinkle(1.0, 0);
       host.addScore(12, cx, cy - 26, '揉成褶皱年糕团!', '#E07A5F');
@@ -1619,7 +1624,7 @@ const ToySquishy = (() => {
 
   function onAction(act, val) {
     if (act === 'model') {
-      modelIdx = +val; bagged = M().phys !== 'cookie'; buildMesh(); glazeAnim = 1; ASMR.glazePour(0);
+      modelIdx = +val; bagged = M().phys !== 'cookie' && M().id !== 'sq_mochi'; buildMesh(); glazeAnim = 1; ASMR.glazePour(0);
       host.setHint && host.setHint(M().hint); host.refreshUI();
     } else if (act === 'redip') {
       buildMesh(); glazeAnim = 1; ASMR.glazePour(0);
@@ -1827,7 +1832,9 @@ const ToySquishy = (() => {
     const k = m.phys === 'mochi' ? 0.032 : m.phys === 'bread' ? 0.032 : 0.048;
     const nbK = m.phys === 'mochi' ? 0.14 : 0.095;
     const damp = m.phys === 'bread' ? 0.86 : 0.82;
-    const restDecay = m.phys === 'bread' ? Math.pow(0.55, dt) : (m.phys === 'mochi' ? Math.pow(0.955, dt) : (crumpled ? 0.9994 : Math.pow(0.88, dt)));
+    const restDecay = m.phys === 'bread'
+      ? Math.pow(0.55, dt)
+      : (crumpled ? 0.9994 : (m.phys === 'mochi' ? Math.pow(0.955, dt) : Math.pow(0.88, dt)));
 
     for (let r = 0; r <= G; r++) for (let c = 0; c <= G; c++) {
       const p = mesh[r][c];

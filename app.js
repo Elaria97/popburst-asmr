@@ -7,9 +7,8 @@
 
   // 6 大分类 · 52+ 款解压玩具陈列目录（含高拟真脆皮捏捏 + 拟真史莱姆 + 100T 液压机 + 弹弓打瓶 + 激励解锁位）
   const CATALOG = [
-    // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 经典王牌高互动前置）---
+    // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 经典王牌高互动前置，史莱姆置本系列末尾）---
     { id: 'sq_duckegg', cat: 'squishy', toy: 'squishy', sub: 'sq_duckegg', name: '流油咸鸭蛋', desc: '凹凸蜡壳 · 红心咸蛋流油', tag: '王牌', bg: 'linear-gradient(145deg,#FFF0E0,#FFD1A8)', img: 'assets/sq_duckegg.webp' },
-    { id: 'slime', cat: 'squishy', toy: 'slime', name: '拟真史莱姆', desc: '冰淇淋厚膏 · 自由加珠子亮粉', tag: '5材质', bg: 'linear-gradient(145deg,#FFF5E0,#FFE8F0)', img: 'assets/cv_slime.webp', cover: true },
     { id: 'sq_boba', cat: 'squishy', toy: 'squishy', sub: 'sq_boba', name: '黑糖珍珠捏', desc: '薄蜡脆壳 · 满袋 Q 弹珍珠', tag: '珍珠', bg: 'linear-gradient(145deg,#FFF4E6,#EAD2B8)', img: 'assets/sq_boba.webp' },
     { id: 'sq_mochi', cat: 'squishy', toy: 'squishy', sub: 'sq_mochi', name: '芝士烤年糕', desc: '糯叽叽超长拉丝 · 揉团', tag: '拉丝', bg: 'linear-gradient(145deg,#FFF7E8,#F0DCC0)', img: 'assets/sq_mochi.webp' },
     { id: 'sq_orange', cat: 'squishy', toy: 'squishy', sub: 'sq_orange', name: '脆皮砂糖橘', desc: '真橘络糖蜡壳 · 酸甜爆汁', tag: '爆汁', bg: 'linear-gradient(145deg,#FFF1DB,#FFCC8A)', img: 'assets/sq_orange.webp' },
@@ -27,6 +26,7 @@
     { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
     { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 脆蜡壳', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'slime', cat: 'squishy', toy: 'slime', name: '拟真史莱姆', desc: '冰淇淋厚膏 · 自由加珠子亮粉', tag: '5材质', bg: 'linear-gradient(145deg,#FFF5E0,#FFE8F0)', img: 'assets/cv_slime.webp', cover: true },
 
     // --- 🌿 写实美食 & 强迫症馆（16 款 · 爆款口碑优先，新品自然融入）---
     { id: 'food_tanghulu', cat: 'ocd', toy: 'food', sub: 'tanghulu', name: '冰糖葫芦', desc: '铜锅熬糖 · 晶莹脆壳咔嚓咬', tag: '热门', bg: 'linear-gradient(145deg,#FFF1E6,#FFD2B8)', img: 'assets/cv_tanghulu.webp', cover: true, playCost: 15 },
@@ -46,8 +46,7 @@
     { id: 'ocd_tangerine', cat: 'ocd', toy: 'ocd', sub: 'tangerine', name: '剥橘子白丝', desc: '撕净橘络 · 晶莹果肉', tag: '强迫症', bg: 'linear-gradient(145deg,#FFF3DB,#FFD8A8)', img: 'assets/cv_ocd_tangerine.webp', cover: true },
     { id: 'ocd_peas', cat: 'ocd', toy: 'ocd', sub: 'peas', name: '银叉串青豆', desc: '骨瓷滚豆 · 笔直串满', tag: '极舒适', bg: 'linear-gradient(145deg,#EEF6E6,#D5ECC2)', img: 'assets/cv_ocd_peas.webp', cover: true },
 
-    // --- 🔪 星球切面 & 3D鲜果（9 款 · 鲜果/地球/肥皂人气王前置）---
-    { id: 'sl_fruits', cat: 'slice', toy: 'slice', sub: 'watermelon', name: '3D 鲜果自由切', desc: '9 款鲜果二级分类 · 爆汁/拉丝/水晶', tag: '9款鲜果', bg: 'linear-gradient(145deg,#FFE4E9,#C8F5D4)', img: 'assets/fr_watermelon.webp', playCost: 15 },
+    // --- 🔪 星球切面 & 3D鲜果（9 款 · 地球/肥皂人气王前置，3D 鲜果自由切置本系列末尾）---
     { id: 'sl_earth', cat: 'slice', toy: 'slice', sub: 'earth', name: '砍地球地核', desc: '3D 立体横截面 · 熔岩内核', tag: '横截面', bg: 'linear-gradient(145deg,#1D3557,#14213D)', img: 'assets/cv_earth.webp', cover: true, dark: true, playCost: 20 },
     { id: 'sl_soap', cat: 'slice', toy: 'slice', sub: 'soap', name: '彩虹刨肥皂', desc: '千层手工皂 · 3D 螺旋肥皂卷', tag: '肥皂卷', bg: 'linear-gradient(145deg,#FFE4EE,#D9F7EE)', img: 'assets/cv_soap.webp', cover: true },
     { id: 'sl_glass_fruit', cat: 'slice', toy: 'slice', sub: 'glass_fruit', name: '水晶玻璃果', desc: '3D 冰晶棱镜 · 叮咔劈裂', tag: '3D水晶', bg: 'linear-gradient(145deg,#121A32,#272052)', img: 'assets/fr_crystal.webp', dark: true, playCost: 20 },
@@ -56,13 +55,14 @@
     { id: 'sl_coconut', cat: 'slice', toy: 'slice', sub: 'coconut', name: '完美鲜椰子', desc: '硬壳白肉 · 椰汁飞溅', tag: '清脆', bg: 'linear-gradient(145deg,#F4E6D4,#E0C7A8)', img: 'assets/cv_coconut.webp', cover: true },
     { id: 'sl_glass', cat: 'slice', toy: 'slice', sub: 'glass', name: '琉璃玻璃块', desc: '折射棱镜 · 叮咔脆响', tag: '玻璃', bg: 'linear-gradient(145deg,#273142,#1B2230)', img: 'assets/cv_glass_block.webp', cover: true, dark: true },
     { id: 'sl_moon', cat: 'slice', toy: 'slice', sub: 'moon', name: '砍月球月核', desc: '立体地质切面 · 月壳直切月核', tag: '限定', bg: 'linear-gradient(145deg,#1F2937,#0F172A)', img: 'assets/cv_moon.webp', cover: true, dark: true, adLock: true, unlockCost: 150, playCost: 20 },
+    { id: 'sl_fruits', cat: 'slice', toy: 'slice', sub: 'watermelon', name: '3D 鲜果自由切', desc: '9 款鲜果二级分类 · 爆汁/拉丝/水晶', tag: '9款鲜果', bg: 'linear-gradient(145deg,#FFE4E9,#C8F5D4)', img: 'assets/fr_watermelon.webp', playCost: 15 },
 
-    // --- ⚡ 烧脑闯关 & 清洁合成馆（5 款 · 按上头好玩度排序）---
+    // --- ⚡ 烧脑闯关 & 清洁合成馆（5 款 · 鸭子搭桥第1、合成大西瓜第2、拧螺丝救萌鸭第3）---
+    { id: 'ch_bridge', cat: 'challenge', toy: 'challenge', sub: 'bridge', name: '悬崖搭桥挑战', desc: '长按伸杆搭竹桥 · 侧视萌鸭无尽闯关', tag: '热门',   bg: 'linear-gradient(145deg,#E0F2FE,#FEF08A)', img: 'assets/cv_ch_bridge.webp', cover: true, isNew: true, playCost: 15 },
     { id: 'ch_merge',  cat: 'challenge', toy: 'challenge', sub: 'merge',  name: '合成大西瓜',   desc: '写实爆汁鲜果滚落 · 10 阶连合大瓜', tag: '上头',   bg: 'linear-gradient(145deg,#FEF9C3,#FDE68A)', img: 'assets/cv_ch_merge.webp',  cover: true, isNew: true, playCost: 10 },
-    { id: 'ch_clean',  cat: 'challenge', toy: 'challenge', sub: 'clean',  name: '深度清洁修复', desc: '刮泥/刷泡/高压水枪 · 4件写实好物翻新', tag: '强迫症', bg: 'linear-gradient(145deg,#E0F2FE,#BAE6FD)', img: 'assets/cv_ch_clean.webp',  cover: true, isNew: true, playCost: 15 },
-    { id: 'ch_bridge', cat: 'challenge', toy: 'challenge', sub: 'bridge', name: '悬崖搭桥挑战', desc: '长按伸杆搭竹桥 · 侧视萌鸭无尽闯关', tag: '',       bg: 'linear-gradient(145deg,#E0F2FE,#FEF08A)', img: 'assets/cv_ch_bridge.webp', cover: true, isNew: true, playCost: 15 },
-    { id: 'ch_sort',   cat: 'challenge', toy: 'challenge', sub: 'sort',   name: '糖果挑拣分类', desc: '法式玻璃罐手作糖 · 6关盲层挑战',   tag: '益智',   bg: 'linear-gradient(145deg,#FCE7F3,#E9D5FF)', img: 'assets/cv_ch_sort.webp',   cover: true, isNew: true, playCost: 10 },
     { id: 'ch_screw',  cat: 'challenge', toy: 'challenge', sub: 'screw',  name: '拧螺丝救萌鸭', desc: '3D 亚克力多层锁板 · 6 关烧脑救援', tag: '烧脑',   bg: 'linear-gradient(145deg,#FFF3DC,#FDE0A6)', img: 'assets/cv_ch_screw.webp',  cover: true, isNew: true, playCost: 15 },
+    { id: 'ch_clean',  cat: 'challenge', toy: 'challenge', sub: 'clean',  name: '深度清洁修复', desc: '刮泥/刷泡/高压水枪 · 4件写实好物翻新', tag: '强迫症', bg: 'linear-gradient(145deg,#E0F2FE,#BAE6FD)', img: 'assets/cv_ch_clean.webp',  cover: true, isNew: true, playCost: 15 },
+    { id: 'ch_sort',   cat: 'challenge', toy: 'challenge', sub: 'sort',   name: '糖果挑拣分类', desc: '法式玻璃罐手作糖 · 6关盲层挑战',   tag: '益智',   bg: 'linear-gradient(145deg,#FCE7F3,#E9D5FF)', img: 'assets/cv_ch_sort.webp',   cover: true, isNew: true, playCost: 10 },
 
     // --- 💥 液压 · 泡泡 · 弹弓（10 款 · 免费解压神作前置，限定置后）---
     { id: 'bubble', cat: 'press', toy: 'bubble', name: '无限泡泡纸', desc: '透明泡泡膜 & 彩虹按按乐', tag: '啪啪', bg: 'linear-gradient(145deg,#E6F4FF,#FCE7F3)', img: 'assets/cv_bubble.webp', cover: true, playCost: 10 },
@@ -76,14 +76,14 @@
     { id: 'press', cat: 'press', toy: 'press', name: '100T 液压机', desc: '汽水罐/水晶球/口红/粉笔/花泥', tag: '限定', bg: 'linear-gradient(145deg,#E4F3E7,#D9C2A7)', img: 'assets/cv_press.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
     { id: 'slingshot', cat: 'press', toy: 'slingshot', sub: 'mix', name: '弹弓打瓶子', desc: '弹珠/钢珠打彩沙罐·空瓶·锡罐·陶罐', tag: '限定', bg: 'linear-gradient(145deg,#FAF3EA,#EFE6D8)', img: 'assets/cv_slingshot.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
 
-    // --- 🎨 调色 · 敲冰 · 彩妆（7 款 · 热门彩妆/调色前置）---
-    { id: 'mk_palette', cat: 'ice', toy: 'makeup', sub: 'palette', name: '刮珠光眼影', desc: '金属刮刀刮穿露铁皮 · 珠光粉', tag: '刮彩妆', bg: 'linear-gradient(145deg,#FCE7F3,#F5D0C5)', img: 'assets/cv_mk_palette.webp', cover: true, playCost: 15 },
+    // --- 🎨 调色 · 敲冰 · 彩妆（7 款 · 口红/调色前置，刮眼影置本系列末尾）---
     { id: 'mk_lipstick', cat: 'ice', toy: 'makeup', sub: 'lipstick', name: '丝滑切口红', desc: '奢华金管口红 · 丝绒膏体切片', tag: '切口红', bg: 'linear-gradient(145deg,#FFE4E6,#FECDD3)', img: 'assets/cv_lipstick.webp', cover: true, playCost: 15 },
     { id: 'paint_palette', cat: 'ice', toy: 'paint_palette', name: '治愈调色盘', desc: '水彩晕染 · 奶油膏刮刀 · 矿石研粉', tag: '调色', bg: 'linear-gradient(145deg,#F7F1E8,#EAE0D2)', img: 'assets/cv_palette.webp', cover: true, playCost: 15 },
     { id: 'ex_snow_draw', cat: 'ice', toy: 'extra', sub: 'snow_draw', name: '雪地写字画画', desc: '法线真雪原 · 枯枝刻字与6瓣雪花', tag: '踩雪', bg: 'linear-gradient(145deg,#F0F9FF,#DBEAFE)', img: 'assets/cv_ex_snow.webp', cover: true, isNew: true, playCost: 10 },
     { id: 'ice_cup', cat: 'ice', toy: 'ice', sub: 'cup', name: '摇晃脆冰杯', desc: '26 颗冰块叮叮当当碰杯清凉', tag: '冰杯', bg: 'linear-gradient(145deg,#E0F2FE,#C7D2FE)', img: 'assets/cv_ice_cup.webp', cover: true, playCost: 10 },
     { id: 'ice_sheet', cat: 'ice', toy: 'ice', sub: 'sheet', name: '踩碎薄冰面', desc: '咔嚓踩裂冰湖薄冰 · 落水涟漪', tag: '薄冰', bg: 'linear-gradient(145deg,#DBEAFE,#BFDBFE)', img: 'assets/cv_ice_sheet.webp', cover: true, playCost: 10 },
     { id: 'ice_block', cat: 'ice', toy: 'ice', sub: 'block', name: '敲蓝冰取宝', desc: '砸裂晶莹大冰 · 解冻蓝钻玫瑰', tag: '限定', bg: 'linear-gradient(145deg,#E0F7FF,#BAE6FD)', img: 'assets/cv_ice_block.webp', cover: true, adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'mk_palette', cat: 'ice', toy: 'makeup', sub: 'palette', name: '刮珠光眼影', desc: '金属刮刀刮穿露铁皮 · 珠光粉', tag: '刮彩妆', bg: 'linear-gradient(145deg,#FCE7F3,#F5D0C5)', img: 'assets/cv_mk_palette.webp', cover: true, playCost: 15 },
 
     // --- 🔥 篝火 · 烛火 · 自然（8 款 · 听火/听雨助眠前置，沙漏与熔金保持末两位）---
     { id: 'campfire', cat: 'cyber', toy: 'fire', name: '炉火噼啪听火', desc: '5种纯柴火噼啪 · 可开粉噪音', tag: '助眠', bg: 'linear-gradient(145deg,#221510,#120B08)', img: 'assets/cv_campfire.webp', cover: true, dark: true, playCost: 10 },
@@ -526,11 +526,8 @@
   const COST_20_IDS = new Set([
     'ocd_chives', 'slingshot', 'balloon_giant', 'press', 'sl_earth', 'sl_moon', 'sl_glass_fruit', 'cyber',
   ]);
-  function getPlayCost(card) {
-    if (card.playCost) return card.playCost;
-    if (COST_20_IDS.has(card.id)) return 20;
-    if (COST_10_IDS.has(card.id)) return 10;
-    return 15;
+  function getPlayCost(_card) {
+    return 0; // Overseas Free-to-Play: only Exclusive (adLock) toys require unlock; regular entry is free!
   }
 
   // ---------- 大厅渲染与免费积分标识 ----------
@@ -549,7 +546,7 @@
       ? `<img src="${c.img}" alt="${tx.name}" loading="lazy"${c.cover ? ' class="cover-img"' : ''}>`
       : `<span class="big-em">${c.em}</span>`;
     const costBadge = unlocked
-      ? `<span class="card-cost">💎${cost}</span>`
+      ? (cost > 0 ? `<span class="card-cost">💎${cost}</span>` : '')
       : `<span class="card-cost is-lock">🔒${c.unlockCost || 120}</span>`;
     const fav = isFav(c.id);
     const favSvg = `<svg viewBox="0 0 24 24" fill="none"><path d="M12 20.4s-7.2-4.6-9.2-8.7C1.3 8.6 3.2 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.6 0 5.5 3.6 4 6.7-2 4.1-9.2 8.7-9.2 8.7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
@@ -735,7 +732,7 @@
 
   function enterCardWithCost(card, freeFirstPlay = false) {
     const cost = getPlayCost(card);
-    if (!freeFirstPlay) {
+    if (!freeFirstPlay && cost > 0) {
       if (PopGrowth.coins < cost) {
         ASMR.ratchetTick(2, 0);
         PopGrowth.showNeedCoinsModal(card, {
@@ -748,10 +745,12 @@
       PopGrowth.spendCoins(cost);
       PopGrowth.recordPlay();
       syncScore();
+    } else {
+      PopGrowth.recordPlay();
     }
     ASMR.pop(1.05, 0, false);
     openCard(card.id);
-    if (!freeFirstPlay) toast(`开启「${card.name}」-${cost}💎 · 余 ${PopGrowth.coins}💎`);
+    if (!freeFirstPlay && cost > 0) toast(`开启「${card.name}」-${cost}💎 · 余 ${PopGrowth.coins}💎`);
   }
 
   // ---------- 搜索框实时检索交互 ----------

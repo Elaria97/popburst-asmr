@@ -867,23 +867,23 @@ const ToyNature = (() => {
 
     // 6. 室内厚实胡桃木外窗套 + 温暖桌灯反照的橡木窗台 + 热茶陶瓷杯 & 小绿植盆栽！
     ctx.save();
-    // 左右外框厚木套（真全屏上下贯通至 -24..H+80，0 断层！）
+    // 左右外框厚木套（真全屏上下贯通至 -120..H+220，灵动岛与底部安全区 0 断层！）
     const sideG = ctx.createLinearGradient(0, 0, frameW, 0);
     sideG.addColorStop(0, '#1D110A'); sideG.addColorStop(0.75, '#382215'); sideG.addColorStop(1, '#523421');
     ctx.fillStyle = sideG;
-    ctx.fillRect(0, -24, frameW, H + 104);
+    ctx.fillRect(0, -120, frameW, H + 340);
     const sideGR = ctx.createLinearGradient(W - frameW, 0, W, 0);
     sideGR.addColorStop(0, '#523421'); sideGR.addColorStop(0.25, '#382215'); sideGR.addColorStop(1, '#1D110A');
     ctx.fillStyle = sideGR;
-    ctx.fillRect(W - frameW, -24, frameW, H + 104);
+    ctx.fillRect(W - frameW, -120, frameW, H + 340);
 
-    // 温暖橡木窗台面（带室内暖黄台灯柔光泼洒，贯通至底部 H+80！）
+    // 温暖橡木窗台面（带室内暖黄台灯柔光泼洒，贯通至底部 H+220！）
     const sillG = ctx.createLinearGradient(0, sillY, 0, sillY + 34);
     sillG.addColorStop(0.00, '#6B4429');
     sillG.addColorStop(0.24, '#4C2E1B');
     sillG.addColorStop(1.00, '#1E120B');
     ctx.fillStyle = sillG;
-    ctx.fillRect(0, sillY, W, H + 80 - sillY);
+    ctx.fillRect(0, sillY, W, H + 220 - sillY);
     // 窗台受室内暖灯照亮的边缘柔光带
     const lampGlow = ctx.createRadialGradient(W * 0.24, sillY + 6, 8, W * 0.24, sillY + 6, 145);
     lampGlow.addColorStop(0, 'rgba(255, 204, 128, 0.34)');
@@ -1664,23 +1664,23 @@ const ToyNature = (() => {
       const sideG = ctx.createLinearGradient(0, 0, frameW, 0);
       sideG.addColorStop(0, '#1B1009'); sideG.addColorStop(0.72, '#352014'); sideG.addColorStop(1, '#4E311E');
       ctx.fillStyle = sideG;
-      ctx.fillRect(0, -24, frameW, H + 104);
+      ctx.fillRect(0, -120, frameW, H + 340);
       const sideGR = ctx.createLinearGradient(W - frameW, 0, W, 0);
       sideGR.addColorStop(0, '#4E311E'); sideGR.addColorStop(0.28, '#352014'); sideGR.addColorStop(1, '#1B1009');
       ctx.fillStyle = sideGR;
-      ctx.fillRect(W - frameW, -24, frameW, H + 104);
+      ctx.fillRect(W - frameW, -120, frameW, H + 340);
       // 左右垂直滑轨暗缝与暖木内缘高光
       ctx.fillStyle = 'rgba(8, 12, 22, 0.55)';
-      ctx.fillRect(frameW - 2.5, -24, 2.5, sillY + 24);
-      ctx.fillRect(W - frameW, -24, 2.5, sillY + 24);
+      ctx.fillRect(frameW - 2.5, -120, 2.5, sillY + 120);
+      ctx.fillRect(W - frameW, -120, 2.5, sillY + 120);
 
-      // 温暖橡木窗台面（贯通至屏幕最底端 H+80）
+      // 温暖橡木窗台面（贯通至屏幕最底端 H+220）
       const sillG = ctx.createLinearGradient(0, sillY, 0, sillY + 34);
       sillG.addColorStop(0.00, '#6B4429');
       sillG.addColorStop(0.24, '#4A2C19');
       sillG.addColorStop(1.00, '#1A0F09');
       ctx.fillStyle = sillG;
-      ctx.fillRect(0, sillY, W, H + 80 - sillY);
+      ctx.fillRect(0, sillY, W, H + 220 - sillY);
       ctx.strokeStyle = 'rgba(255, 218, 168, 0.28)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(frameW, sillY + 1); ctx.lineTo(W - frameW, sillY + 1); ctx.stroke();
 

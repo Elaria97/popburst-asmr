@@ -2138,14 +2138,14 @@ const ToyExtra = (() => {
 
     // 2. 写实深胡桃木观星书桌（带横向木纹 + 沙漏底座压影 + 玻璃折射色光）
     const deskY = cy + bh + 18;
-    const deskG = ctx.createLinearGradient(0, deskY - 6, 0, H + 80);
+    const deskG = ctx.createLinearGradient(0, deskY - 6, 0, H + 220);
     deskG.addColorStop(0, '#3B2316'); deskG.addColorStop(0.16, '#2A180F'); deskG.addColorStop(1, '#140B07');
-    ctx.fillStyle = deskG; ctx.fillRect(0, deskY, W, H + 80 - deskY);
+    ctx.fillStyle = deskG; ctx.fillRect(0, deskY, W, H + 220 - deskY);
     // 桌沿高光折角
     ctx.fillStyle = 'rgba(253, 230, 138, 0.14)'; ctx.fillRect(0, deskY, W, 2.2);
     // 细腻胡桃木纹
     ctx.strokeStyle = 'rgba(255, 220, 180, 0.05)'; ctx.lineWidth = 1.4;
-    for (let y = deskY + 14; y < H + 80; y += 18) {
+    for (let y = deskY + 14; y < H + 220; y += 18) {
       ctx.beginPath(); ctx.moveTo(0, y);
       ctx.bezierCurveTo(W * 0.33, y + Math.sin(y) * 3, W * 0.66, y - Math.sin(y) * 3, W, y);
       ctx.stroke();

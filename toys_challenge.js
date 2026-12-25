@@ -668,7 +668,12 @@ const ToyChallenge = (() => {
     scBoxes = [{ colIdx: boxQueue.shift(), filled: 0 }, { colIdx: boxQueue.shift(), filled: 0 }];
     scBoxQueue = boxQueue;
 
-    const cx = W * 0.5, cy = Math.min(H * 0.57, Math.max(355, H * 0.55));
+    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
+      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 16)
+      : (H - 68);
+    const maxBotY = Math.min(H - 68, wxDockTop);
+    const scScale = Math.max(0.76, Math.min(1, (maxBotY - 226) / 220));
+    const cx = W * 0.5, cy = Math.max(226 + Math.round(102 * scScale), Math.min(maxBotY - Math.round(102 * scScale), H * 0.55));
     const boardPalette = [
       ['rgba(251, 146, 60, 0.72)', '#EA580C', '#FFEDD5'],
       ['rgba(96, 165, 250, 0.72)', '#2563EB', '#DBEAFE'],
@@ -693,7 +698,7 @@ const ToyChallenge = (() => {
     let poolIdx = 0;
     for (let b = 0; b < numBoards; b++) {
       const tpl = templates[b % templates.length], pal = boardPalette[b % boardPalette.length];
-      const board = { id: b, x: cx + tpl.ox, y: cy + tpl.oy, w: tpl.w, h: tpl.h, rot: tpl.rot, fill: pal[0], stroke: pal[1], rimHi: pal[2], falling: false, gone: false, vx: 0, vy: 0, vr: 0 };
+      const board = { id: b, x: cx + tpl.ox * scScale, y: cy + tpl.oy * scScale, w: Math.round(tpl.w * scScale), h: Math.round(tpl.h * scScale), rot: tpl.rot, fill: pal[0], stroke: pal[1], rimHi: pal[2], falling: false, gone: false, vx: 0, vy: 0, vr: 0 };
       scBoards.push(board);
       const remainBoards = numBoards - b, remainScrews = totalScrews - poolIdx;
       const countHere = b === numBoards - 1 ? remainScrews : Math.max(2, Math.min(4, Math.round(remainScrews / remainBoards)));
@@ -1501,9 +1506,15 @@ const ToyChallenge = (() => {
   }
 
   function getCleanBox() {
-    // 显著放大清洁物件尺寸（铺满视觉主舞台，更有沉浸感与耐玩度！）
-    const sz = Math.min(W - 14, H - 246, 368);
-    return { x: (W - sz) * 0.5, y: Math.max(138, H * 0.468 - sz * 0.475), sz };
+    // 显著放大清洁物件尺寸，并贴合微信双排底栏与矮屏净空，绝不被底栏遮挡！
+    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
+      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 16)
+      : (H - 96);
+    const topY = 136;
+    const maxBotY = Math.min(H - 96, wxDockTop);
+    const sz = Math.max(176, Math.min(W - 14, maxBotY - topY, 368));
+    const y = Math.max(topY, Math.min(maxBotY - sz, topY + (maxBotY - topY - sz) * 0.45));
+    return { x: (W - sz) * 0.5, y, sz };
   }
 
   function recalcCleanPct() {
@@ -1699,13 +1710,22 @@ const ToyChallenge = (() => {
 
   function getSortJarRects() {
     const n = soJars.length, row1 = Math.ceil(n / 2), row2 = n - row1, maxCols = Math.max(row1, row2);
-    const gapX = 14, jw = Math.min(68, Math.floor((W - 34 - gapX * (maxCols - 1)) / maxCols)), jh = 146;
+    const gapX = 14, jw = Math.min(68, Math.floor((W - 34 - gapX * (maxCols - 1)) / maxCols));
+    const topY = 128;
+    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
+      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 22)
+      : (H - 64);
+    const maxBotY = Math.min(H - 64, wxDockTop);
+    const availH = Math.max(210, maxBotY - topY);
+    const rowGap = availH < 320 ? 30 : 46;
+    const jh = Math.max(90, Math.min(146, Math.floor((availH - rowGap) / 2)));
+    const totalH = jh * 2 + rowGap;
     const rects = [], rows = [row1, row2];
     let idx = 0;
-    const startY = Math.max(138, H * 0.455 - jh - 14);
+    const startY = Math.max(topY, Math.min(maxBotY - totalH, topY + (availH - totalH) * 0.42));
     rows.forEach((cnt, r) => {
       if (cnt <= 0) return;
-      const rw = cnt * jw + (cnt - 1) * gapX, x0 = (W - rw) * 0.5, y = startY + r * (jh + 46);
+      const rw = cnt * jw + (cnt - 1) * gapX, x0 = (W - rw) * 0.5, y = startY + r * (jh + rowGap);
       for (let c = 0; c < cnt; c++) { rects.push({ idx, row: r, x: x0 + c * (jw + gapX), y, w: jw, h: jh }); idx++; }
     });
     return rects;
@@ -1802,11 +1822,15 @@ const ToyChallenge = (() => {
     const evoH = compact ? 22 : 28;
     const topY = evoY + evoH + 8;
     const botPad = compact ? 46 : 78;
-    const availH = Math.max(210, H - topY - botPad);
+    const wxDockTop = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 260)
+      ? (GameGlobal.__PLAY_DOCK_TOP_LOCAL - 14)
+      : (H - botPad);
+    const maxBotY = Math.min(H - botPad, wxDockTop);
+    const availH = Math.max(210, maxBotY - topY);
     const jh = Math.min(availH, 420);
     const jw = Math.min(W - 30, 344);
     const x = (W - jw) * 0.5;
-    const y = Math.max(topY, H - botPad - jh);
+    const y = Math.max(topY, maxBotY - jh);
     const fScale = Math.max(0.62, Math.min(1, jh / 360));
     const dangerGap = Math.round(44 * fScale);
     return { x, y, w: jw, h: jh, dangerY: y + dangerGap, fScale, scoreY, scoreH, evoY, evoH };
@@ -1950,6 +1974,8 @@ const ToyChallenge = (() => {
     if (idx >= 0) modeIdx = idx;
     const id = M().id;
     chInited.add(id);
+    // 先刷新本玩法底栏高度（更新微信 GameGlobal.__PLAY_DOCK_TOP_LOCAL），确保后续关卡布局精准避让底栏！
+    host && host.refreshUI && host.refreshUI();
     if (id === 'bridge') initBridge();
     else if (id === 'screw') buildScrewLevel(scLevel);
     else if (id === 'clean') initClean(clIdx);
@@ -2423,7 +2449,7 @@ const ToyChallenge = (() => {
     bg.addColorStop(0, '#FFF6F9'); bg.addColorStop(0.52, '#FCEBF2'); bg.addColorStop(1, '#F7DCE8');
     ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
-    for (let sx = 0; sx < W; sx += 34) ctx.fillRect(sx, -24, 17, H + 104);
+    for (let sx = 0; sx < W; sx += 34) ctx.fillRect(sx, -120, 17, H + 300);
     // 柔光氛围光斑
     [[W * 0.18, 160, 72], [W * 0.84, 210, 86], [W * 0.5, 420, 110]].forEach(([bx, by, br]) => {
       const bok = ctx.createRadialGradient(bx, by, 4, bx, by, br);
@@ -2464,7 +2490,7 @@ const ToyChallenge = (() => {
     }
 
     // 3. 写实 3D 高硼硅圆肩玻璃糖果罐 + 立体手作糖果 + 软木塞丝带蝴蝶结！
-    const candyR = Math.min(rects[0] ? rects[0].w * 0.30 : 15, 15.5);
+    const candyR = Math.min(rects[0] ? rects[0].w * 0.30 : 15, rects[0] ? (rects[0].h - 30) / 8.2 : 15.5, 15.5);
     for (const r of rects) {
       const jar = soJars[r.idx], isSel = soSelected === r.idx;
       const liftY = isSel ? -12 : 0;
@@ -2599,7 +2625,7 @@ const ToyChallenge = (() => {
     bg.addColorStop(0, '#FFFDF5'); bg.addColorStop(0.55, '#FEF1D6'); bg.addColorStop(1, '#F7D7A8');
     ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-    for (let sx = 0; sx < W; sx += 38) ctx.fillRect(sx, -24, 19, H + 104);
+    for (let sx = 0; sx < W; sx += 38) ctx.fillRect(sx, -120, 19, H + 300);
 
     const jar = getMergeJar();
     const scoreMidY = jar.scoreY + jar.scoreH * 0.5;

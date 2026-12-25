@@ -25,8 +25,8 @@
     { id: 'sq_yolk', cat: 'squishy', toy: 'squishy', sub: 'sq_yolk', name: '流心蛋黄酥', desc: '芝麻脆皮 · 金沙流心', tag: '流心', bg: 'linear-gradient(145deg,#FFF3DA,#FFE0A8)', img: 'assets/sq_yolk.webp' },
     { id: 'sq_taro', cat: 'squishy', toy: 'squishy', sub: 'sq_taro', name: '芋泥奶酪球', desc: '薄蜡起皮 · 绵密哑光芋泥', tag: '芋泥', bg: 'linear-gradient(145deg,#F5EEFA,#E6D6F2)', img: 'assets/sq_taro.webp' },
     { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
-    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 脆蜡壳', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 260, playCost: 15 },
-    { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 260, playCost: 15 },
+    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 脆蜡壳', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 120, playCost: 15 },
 
     // --- 🌿 写实美食 & 强迫症馆（16 款 · 爆款口碑优先，新品自然融入）---
     { id: 'food_tanghulu', cat: 'ocd', toy: 'food', sub: 'tanghulu', name: '冰糖葫芦', desc: '铜锅熬糖 · 晶莹脆壳咔嚓咬', tag: '热门', bg: 'linear-gradient(145deg,#FFF1E6,#FFD2B8)', img: 'assets/cv_tanghulu.webp', cover: true, playCost: 15 },
@@ -37,7 +37,7 @@
     { id: 'ex_popcorn', cat: 'ocd', toy: 'extra', sub: 'popcorn', name: '噼啪爆米花', desc: '黄油铜锅加热 · 4 口味满锅连爆', tag: '热爆', bg: 'linear-gradient(145deg,#FFF7ED,#FED7AA)', img: 'assets/cv_ex_popcorn.webp', cover: true, isNew: true, playCost: 10 },
     { id: 'ocd_chives', cat: 'ocd', toy: 'ocd', sub: 'chives', name: '镰刀割韭菜', desc: '湿土晨露 · 一茬接一茬', tag: '热门', bg: 'linear-gradient(145deg,#DCFCE7,#86EFAC)', img: 'assets/cv_chives.webp', cover: true },
     { id: 'craft_mochi_pound', cat: 'ocd', toy: 'craft', sub: 'mochi_pound', name: '木槌打麻糍', desc: '花岗岩臼咚噗叽 · 黄豆粉软糯', tag: '好评', bg: 'linear-gradient(145deg,#FFF4E0,#EED4AE)', img: 'assets/cv_mochi_pound.webp', cover: true, playCost: 15 },
-    { id: 'ex_wax_seal', cat: 'ocd', toy: 'extra', sub: 'wax_seal', name: '复古火漆印章', desc: '混色大理石蜡 · 精雕浮雕+24K描金', tag: '手作', bg: 'linear-gradient(145deg,#FDF2F8,#FDE6D8)', img: 'assets/cv_ex_wax.webp', cover: true, isNew: true, adLock: true, unlockCost: 260, playCost: 15 },
+    { id: 'ex_wax_seal', cat: 'ocd', toy: 'extra', sub: 'wax_seal', name: '复古火漆印章', desc: '混色大理石蜡 · 精雕浮雕+24K描金', tag: '手作', bg: 'linear-gradient(145deg,#FDF2F8,#FDE6D8)', img: 'assets/cv_ex_wax.webp', cover: true, isNew: true, adLock: true, unlockCost: 120 },
     { id: 'kit_peel', cat: 'ocd', toy: 'kitchen', sub: 'peel', name: '削果皮/蔬菜', desc: '3D不锈钢刨刀 · 削出超长卷皮', tag: '刨皮', bg: 'linear-gradient(145deg,#FFF3E4,#F6DEC4)', img: 'assets/cv_peel.webp', cover: true, playCost: 15 },
     { id: 'veggie_prep', cat: 'ocd', toy: 'veggie_prep', name: '田园切择菜', desc: '4档切薄黄瓜/莲藕 · 撕豆筋掐银芽', tag: '切菜', bg: 'linear-gradient(145deg,#F3EDE6,#E2D5C5)', img: 'assets/cv_veggie.webp', cover: true, playCost: 15 },
     { id: 'craft_pencil', cat: 'ocd', toy: 'craft', sub: 'pencil', name: '削铅笔工坊', desc: '3D卷笔刀 · 小刀手削雪松屑', tag: '双模式', bg: 'linear-gradient(145deg,#E6F6F0,#B8E6D6)', img: 'assets/cv_pencil.webp', cover: true, playCost: 15 },
@@ -48,14 +48,14 @@
 
     // --- 🔪 星球切面 & 3D鲜果（9 款 · 鲜果/地球/肥皂人气王前置）---
     { id: 'sl_fruits', cat: 'slice', toy: 'slice', sub: 'watermelon', name: '3D 鲜果自由切', desc: '9 款鲜果二级分类 · 爆汁/拉丝/水晶', tag: '9款鲜果', bg: 'linear-gradient(145deg,#FFE4E9,#C8F5D4)', img: 'assets/fr_watermelon.webp', playCost: 15 },
-    { id: 'sl_earth', cat: 'slice', toy: 'slice', sub: 'earth', name: '砍地球地核', desc: '3D 立体横截面 · 熔岩内核', tag: '横截面', bg: 'linear-gradient(145deg,#1D3557,#14213D)', img: 'assets/cv_earth.webp', cover: true, dark: true, adLock: true, unlockCost: 300, playCost: 20 },
+    { id: 'sl_earth', cat: 'slice', toy: 'slice', sub: 'earth', name: '砍地球地核', desc: '3D 立体横截面 · 熔岩内核', tag: '横截面', bg: 'linear-gradient(145deg,#1D3557,#14213D)', img: 'assets/cv_earth.webp', cover: true, dark: true, playCost: 20 },
     { id: 'sl_soap', cat: 'slice', toy: 'slice', sub: 'soap', name: '彩虹刨肥皂', desc: '千层手工皂 · 3D 螺旋肥皂卷', tag: '肥皂卷', bg: 'linear-gradient(145deg,#FFE4EE,#D9F7EE)', img: 'assets/cv_soap.webp', cover: true },
-    { id: 'sl_glass_fruit', cat: 'slice', toy: 'slice', sub: 'glass_fruit', name: '水晶玻璃果', desc: '3D 冰晶棱镜 · 叮咔劈裂', tag: '3D水晶', bg: 'linear-gradient(145deg,#121A32,#272052)', img: 'assets/fr_crystal.webp', dark: true, adLock: true, unlockCost: 300, playCost: 20 },
+    { id: 'sl_glass_fruit', cat: 'slice', toy: 'slice', sub: 'glass_fruit', name: '水晶玻璃果', desc: '3D 冰晶棱镜 · 叮咔劈裂', tag: '3D水晶', bg: 'linear-gradient(145deg,#121A32,#272052)', img: 'assets/fr_crystal.webp', dark: true, playCost: 20 },
     { id: 'ex_eraser', cat: 'slice', toy: 'extra', sub: 'eraser', name: '丝滑切橡皮', desc: '真实橡胶阻尼慢切 · 彩虹夹心卷片', tag: '阻尼切', bg: 'linear-gradient(145deg,#F1F5F9,#FCE7F3)', img: 'assets/cv_ex_eraser.webp', cover: true, isNew: true, playCost: 10 },
     { id: 'sl_animal', cat: 'slice', toy: 'slice', sub: 'animal', name: '软陶猜动物', desc: '越切越清晰 · 6 款图鉴', tag: '猜谜', bg: 'linear-gradient(145deg,#FFE8F0,#FFF3D6)', img: 'assets/cv_clay_animal.webp', cover: true },
     { id: 'sl_coconut', cat: 'slice', toy: 'slice', sub: 'coconut', name: '完美鲜椰子', desc: '硬壳白肉 · 椰汁飞溅', tag: '清脆', bg: 'linear-gradient(145deg,#F4E6D4,#E0C7A8)', img: 'assets/cv_coconut.webp', cover: true },
     { id: 'sl_glass', cat: 'slice', toy: 'slice', sub: 'glass', name: '琉璃玻璃块', desc: '折射棱镜 · 叮咔脆响', tag: '玻璃', bg: 'linear-gradient(145deg,#273142,#1B2230)', img: 'assets/cv_glass_block.webp', cover: true, dark: true },
-    { id: 'sl_moon', cat: 'slice', toy: 'slice', sub: 'moon', name: '砍月球月核', desc: '立体地质切面 · 月壳直切月核', tag: '限定', bg: 'linear-gradient(145deg,#1F2937,#0F172A)', img: 'assets/cv_moon.webp', cover: true, dark: true, adLock: true, unlockCost: 300, playCost: 20 },
+    { id: 'sl_moon', cat: 'slice', toy: 'slice', sub: 'moon', name: '砍月球月核', desc: '立体地质切面 · 月壳直切月核', tag: '限定', bg: 'linear-gradient(145deg,#1F2937,#0F172A)', img: 'assets/cv_moon.webp', cover: true, dark: true, adLock: true, unlockCost: 150, playCost: 20 },
 
     // --- ⚡ 烧脑闯关 & 清洁合成馆（5 款 · 按上头好玩度排序）---
     { id: 'ch_merge',  cat: 'challenge', toy: 'challenge', sub: 'merge',  name: '合成大西瓜',   desc: '写实爆汁鲜果滚落 · 10 阶连合大瓜', tag: '上头',   bg: 'linear-gradient(145deg,#FEF9C3,#FDE68A)', img: 'assets/cv_ch_merge.webp',  cover: true, isNew: true, playCost: 10 },
@@ -66,15 +66,15 @@
 
     // --- 💥 液压 · 泡泡 · 弹弓（10 款 · 免费解压神作前置，限定置后）---
     { id: 'bubble', cat: 'press', toy: 'bubble', name: '无限泡泡纸', desc: '透明泡泡膜 & 彩虹按按乐', tag: '啪啪', bg: 'linear-gradient(145deg,#E6F4FF,#FCE7F3)', img: 'assets/cv_bubble.webp', cover: true, playCost: 10 },
-    { id: 'balloon_giant', cat: 'press', toy: 'balloon', sub: 'giant', name: '巨型黄气球', desc: '超大气球 · 吹到饱满一针炸彩带', tag: '巨球爆', bg: 'linear-gradient(145deg,#FFF8B8,#FFE066)', img: 'assets/cv_balloon_giant.webp', cover: true, adLock: true, unlockCost: 260, playCost: 20 },
+    { id: 'balloon_giant', cat: 'press', toy: 'balloon', sub: 'giant', name: '巨型黄气球', desc: '超大气球 · 吹到饱满一针炸彩带', tag: '巨球爆', bg: 'linear-gradient(145deg,#FFF8B8,#FFE066)', img: 'assets/cv_balloon_giant.webp', cover: true, playCost: 20 },
     { id: 'balloon_water', cat: 'press', toy: 'balloon', sub: 'waterball', name: '扎爆大水球', desc: '水波荡漾 · 扎破炸满屏清凉水花', tag: '炸水球', bg: 'linear-gradient(145deg,#D8F3FF,#9BE4FF)', img: 'assets/cv_balloon_water.webp', cover: true, playCost: 15 },
     { id: 'ex_bubble_blow', cat: 'press', toy: 'extra', sub: 'bubble_blow', name: '梦幻吹泡泡', desc: '晶透虹彩肥皂泡 · 3款珠光棒连戳', tag: '彩虹泡', bg: 'linear-gradient(145deg,#E0F2FE,#FCE7F3)', img: 'assets/cv_ex_bubble.webp', cover: true, isNew: true, playCost: 10 },
     { id: 'balloon', cat: 'press', toy: 'balloon', sub: 'beads', name: '气球水宝宝', desc: '68 颗水宝宝 · 打气扎针满屏爆', tag: '水宝宝', bg: 'linear-gradient(145deg,#FFE8F0,#D8F3FF)', img: 'assets/cv_orbeez.webp', cover: true, playCost: 10 },
     { id: 'grapes', cat: 'press', toy: 'grapes', name: '翡翠海葡萄', desc: '压板一压一放 · 脆爆连响', tag: '脆响', bg: 'linear-gradient(145deg,#E2F8E9,#BCECD0)', img: 'assets/cv_grapes.webp', cover: true, playCost: 10 },
     { id: 'snap_sticks', cat: 'press', toy: 'snap_sticks', name: '掰粉笔 & 树枝', desc: '脆白/彩粉笔 · 枯枝竹节咔嚓断', tag: '咔嚓', bg: 'linear-gradient(145deg,#F7F1E8,#E6D8C5)', img: 'assets/cv_snap.webp', cover: true, playCost: 10 },
     { id: 'sen_nuts', cat: 'press', toy: 'sensory', sub: 'nuts', name: '捏碎干果壳', desc: '核桃/开心果/板栗 · 嘎嘣爆壳出仁', tag: '爆壳', bg: 'linear-gradient(145deg,#F6ECE0,#E8D6C0)', img: 'assets/cv_nuts.webp', cover: true, playCost: 15 },
-    { id: 'press', cat: 'press', toy: 'press', name: '100T 液压机', desc: '汽水罐/水晶球/口红/粉笔/花泥', tag: '限定', bg: 'linear-gradient(145deg,#E4F3E7,#D9C2A7)', img: 'assets/cv_press.webp', cover: true, adLock: true, unlockCost: 300, playCost: 20 },
-    { id: 'slingshot', cat: 'press', toy: 'slingshot', sub: 'mix', name: '弹弓打瓶子', desc: '弹珠/钢珠打彩沙罐·空瓶·锡罐·陶罐', tag: '限定', bg: 'linear-gradient(145deg,#FAF3EA,#EFE6D8)', img: 'assets/cv_slingshot.webp', cover: true, adLock: true, unlockCost: 300, playCost: 20 },
+    { id: 'press', cat: 'press', toy: 'press', name: '100T 液压机', desc: '汽水罐/水晶球/口红/粉笔/花泥', tag: '限定', bg: 'linear-gradient(145deg,#E4F3E7,#D9C2A7)', img: 'assets/cv_press.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
+    { id: 'slingshot', cat: 'press', toy: 'slingshot', sub: 'mix', name: '弹弓打瓶子', desc: '弹珠/钢珠打彩沙罐·空瓶·锡罐·陶罐', tag: '限定', bg: 'linear-gradient(145deg,#FAF3EA,#EFE6D8)', img: 'assets/cv_slingshot.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
 
     // --- 🎨 调色 · 敲冰 · 彩妆（7 款 · 热门彩妆/调色前置）---
     { id: 'mk_palette', cat: 'ice', toy: 'makeup', sub: 'palette', name: '刮珠光眼影', desc: '金属刮刀刮穿露铁皮 · 珠光粉', tag: '刮彩妆', bg: 'linear-gradient(145deg,#FCE7F3,#F5D0C5)', img: 'assets/cv_mk_palette.webp', cover: true, playCost: 15 },
@@ -83,17 +83,17 @@
     { id: 'ex_snow_draw', cat: 'ice', toy: 'extra', sub: 'snow_draw', name: '雪地写字画画', desc: '法线真雪原 · 枯枝刻字与6瓣雪花', tag: '踩雪', bg: 'linear-gradient(145deg,#F0F9FF,#DBEAFE)', img: 'assets/cv_ex_snow.webp', cover: true, isNew: true, playCost: 10 },
     { id: 'ice_cup', cat: 'ice', toy: 'ice', sub: 'cup', name: '摇晃脆冰杯', desc: '26 颗冰块叮叮当当碰杯清凉', tag: '冰杯', bg: 'linear-gradient(145deg,#E0F2FE,#C7D2FE)', img: 'assets/cv_ice_cup.webp', cover: true, playCost: 10 },
     { id: 'ice_sheet', cat: 'ice', toy: 'ice', sub: 'sheet', name: '踩碎薄冰面', desc: '咔嚓踩裂冰湖薄冰 · 落水涟漪', tag: '薄冰', bg: 'linear-gradient(145deg,#DBEAFE,#BFDBFE)', img: 'assets/cv_ice_sheet.webp', cover: true, playCost: 10 },
-    { id: 'ice_block', cat: 'ice', toy: 'ice', sub: 'block', name: '敲蓝冰取宝', desc: '砸裂晶莹大冰 · 解冻蓝钻玫瑰', tag: '限定', bg: 'linear-gradient(145deg,#E0F7FF,#BAE6FD)', img: 'assets/cv_ice_block.webp', cover: true, adLock: true, unlockCost: 260, playCost: 15 },
+    { id: 'ice_block', cat: 'ice', toy: 'ice', sub: 'block', name: '敲蓝冰取宝', desc: '砸裂晶莹大冰 · 解冻蓝钻玫瑰', tag: '限定', bg: 'linear-gradient(145deg,#E0F7FF,#BAE6FD)', img: 'assets/cv_ice_block.webp', cover: true, adLock: true, unlockCost: 120, playCost: 15 },
 
     // --- 🔥 篝火 · 烛火 · 自然（8 款 · 听火/听雨助眠前置，沙漏与熔金保持末两位）---
     { id: 'campfire', cat: 'cyber', toy: 'fire', name: '炉火噼啪听火', desc: '5种纯柴火噼啪 · 可开粉噪音', tag: '助眠', bg: 'linear-gradient(145deg,#221510,#120B08)', img: 'assets/cv_campfire.webp', cover: true, dark: true, playCost: 10 },
     { id: 'nature_env', cat: 'cyber', toy: 'nature_env', name: '自然白噪音', desc: '雨窗开关 · 花田/雪夜/小溪/海浪', tag: '6景助眠', bg: 'linear-gradient(145deg,#18283B,#0E1826)', img: 'assets/cv_nature.webp', cover: true, dark: true, playCost: 10 },
     { id: 'candle_asmr', cat: 'cyber', toy: 'candle_asmr', name: '划火柴点烛', desc: '划燃木火柴 · 竹片芯噼啪火星', tag: '助眠', bg: 'linear-gradient(145deg,#241710,#120B08)', img: 'assets/cv_candle.webp', cover: true, dark: true, playCost: 10 },
-    { id: 'cyber', cat: 'cyber', toy: 'cyber', name: '多巴胺键盘', desc: '麻将音轴 · 磁吸推牌旋钮', tag: '多巴胺', bg: 'linear-gradient(145deg,#181D2C,#0E121E)', img: 'assets/cv_cyber.webp', cover: true, dark: true, adLock: true, unlockCost: 300, playCost: 20 },
+    { id: 'cyber', cat: 'cyber', toy: 'cyber', name: '多巴胺键盘', desc: '麻将音轴 · 磁吸推牌旋钮', tag: '多巴胺', bg: 'linear-gradient(145deg,#181D2C,#0E121E)', img: 'assets/cv_cyber.webp', cover: true, dark: true, playCost: 20 },
     { id: 'muyu', cat: 'cyber', toy: 'muyu', name: '禅意手作木鱼', desc: '6 材质拟音 · 功德 +1 静心', tag: '静心', bg: 'linear-gradient(145deg,#F5EFE6,#E6DAC8)', img: 'assets/cv_muyu.webp', cover: true, playCost: 10 },
     { id: 'sen_bell', cat: 'cyber', toy: 'sensory', sub: 'bell', name: '清脆立体摇铃', desc: '果壳摇铃/贝壳风铃/樱花风铃/铜铃', tag: '7款铃', bg: 'linear-gradient(145deg,#F7EFE4,#E8DBC8)', img: 'assets/cv_bell.webp', cover: true, playCost: 10 },
     { id: 'ex_hourglass', cat: 'cyber', toy: 'extra', sub: 'hourglass', name: '星辰流沙漏', desc: '4 材质慢流音效 · 倾斜/磁铁控沙', tag: '助眠', bg: 'linear-gradient(145deg,#1E1B4B,#312E81)', img: 'assets/cv_ex_hourglass.webp', cover: true, dark: true, isNew: true, playCost: 10 },
-    { id: 'ex_forge', cat: 'cyber', toy: 'extra', sub: 'forge', name: '熔金锻银烧璃', desc: '蓝焰熔金倒模 · 精雕招财猫/金条', tag: '淬火', bg: 'linear-gradient(145deg,#1C1917,#451A03)', img: 'assets/cv_ex_forge.webp', cover: true, dark: true, isNew: true, adLock: true, unlockCost: 260, playCost: 15 },
+    { id: 'ex_forge', cat: 'cyber', toy: 'extra', sub: 'forge', name: '熔金锻银烧璃', desc: '蓝焰熔金倒模 · 精雕招财猫/金条', tag: '淬火', bg: 'linear-gradient(145deg,#1C1917,#451A03)', img: 'assets/cv_ex_forge.webp', cover: true, dark: true, isNew: true, adLock: true, unlockCost: 150 },
 
     // --- 🌹 仿真鲜花碾碎馆（4 款）---
     { id: 'fl_rose', cat: 'flower', toy: 'flower', sub: 'rose', name: '红丝绒玫瑰', desc: '实拍鲜玫瑰 · 榨出红汁', tag: '实拍花', bg: 'linear-gradient(145deg,#FFE4E9,#F8C2CE)', img: 'assets/fl_rose.webp' },
@@ -307,7 +307,6 @@
     const found = CATALOG_BY_TOY_SUB.get(`${toyId}:${subId}`);
     if (found && (!activeCard || activeCard.id !== found.id)) {
       if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('switch');
-    if (activeCard && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge');
       activeCard = found;
       syncFavUI();
       recordPlayOpen(found.id);
@@ -350,7 +349,7 @@
       });
     }
     // 未玩满 4 款时，用精选高人气爆款补齐剩余橱窗位
-    const fallbacks = ['sq_duckegg', 'food_tanghulu', 'campfire', 'sl_soap', 'sq_orange', 'slime'];
+    const fallbacks = ['sq_duckegg', 'food_tanghulu', 'campfire', 'sl_earth', 'sq_orange', 'slime'];
     for (const fid of fallbacks) {
       if (picked.length >= limit) break;
       if (seen.has(fid)) continue;
@@ -468,7 +467,20 @@
     }
   }
 
-  function shake(m = 3) { shakeMag = Math.max(shakeMag, m); }
+  let lastVibAt = 0;
+  function hapticTap(m = 2) {
+    const now = performance.now();
+    if (now - lastVibAt < 55) return;
+    lastVibAt = now;
+    try {
+      if (typeof wx !== 'undefined' && wx.vibrateShort) {
+        wx.vibrateShort({ type: m >= 4 ? 'heavy' : m >= 2.2 ? 'medium' : 'light' });
+      } else if (typeof navigator !== 'undefined' && navigator.vibrate) {
+        navigator.vibrate(m >= 4 ? 22 : m >= 2.2 ? 12 : 7);
+      }
+    } catch (_) {}
+  }
+  function shake(m = 3) { shakeMag = Math.max(shakeMag, m); hapticTap(m); }
   function refreshUI(centerActive) {
     if (active && active.renderUI) {
       const ctrl = elControls;
@@ -515,7 +527,10 @@
     'ocd_chives', 'slingshot', 'balloon_giant', 'press', 'sl_earth', 'sl_moon', 'sl_glass_fruit', 'cyber',
   ]);
   function getPlayCost(card) {
-    return 0; // Overseas portal release: all unlocked toys are 100% free-to-play
+    if (card.playCost) return card.playCost;
+    if (COST_20_IDS.has(card.id)) return 20;
+    if (COST_10_IDS.has(card.id)) return 10;
+    return 15;
   }
 
   // ---------- 大厅渲染与免费积分标识 ----------
@@ -534,8 +549,8 @@
       ? `<img src="${c.img}" alt="${tx.name}" loading="lazy"${c.cover ? ' class="cover-img"' : ''}>`
       : `<span class="big-em">${c.em}</span>`;
     const costBadge = unlocked
-      ? (cost > 0 ? `<span class="card-cost">💎${cost}</span>` : '')
-      : `<span class="card-cost is-lock">${typeof PopGrowth !== 'undefined' && PopGrowth.isAdEnabled && PopGrowth.isAdEnabled() ? '🎬 Unlock' : '🔒' + (c.unlockCost || 260)}</span>`;
+      ? `<span class="card-cost">💎${cost}</span>`
+      : `<span class="card-cost is-lock">🔒${c.unlockCost || 120}</span>`;
     const fav = isFav(c.id);
     const favSvg = `<svg viewBox="0 0 24 24" fill="none"><path d="M12 20.4s-7.2-4.6-9.2-8.7C1.3 8.6 3.2 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.6 0 5.5 3.6 4 6.7-2 4.1-9.2 8.7-9.2 8.7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
     return `<div role="button" tabindex="0" class="toy-card ${c.dark && !c.lightCard ? 'dark-card' : ''} ${unlocked ? '' : 'locked'}" data-open="${c.id}">
@@ -720,7 +735,7 @@
 
   function enterCardWithCost(card, freeFirstPlay = false) {
     const cost = getPlayCost(card);
-    if (!freeFirstPlay && cost > 0) {
+    if (!freeFirstPlay) {
       if (PopGrowth.coins < cost) {
         ASMR.ratchetTick(2, 0);
         PopGrowth.showNeedCoinsModal(card, {
@@ -731,12 +746,12 @@
         return;
       }
       PopGrowth.spendCoins(cost);
+      PopGrowth.recordPlay();
       syncScore();
     }
-    PopGrowth.recordPlay();
     ASMR.pop(1.05, 0, false);
     openCard(card.id);
-    if (!freeFirstPlay && cost > 0) toast(`开启「${card.name}」-${cost}💎 · 余 ${PopGrowth.coins}💎`);
+    if (!freeFirstPlay) toast(`开启「${card.name}」-${cost}💎 · 余 ${PopGrowth.coins}💎`);
   }
 
   // ---------- 搜索框实时检索交互 ----------
@@ -847,7 +862,6 @@
   // 底部福利条领积分 & 顶部积分中心 & 许愿箱 & 分享海报
   const openShopUI = (tab = 'earn') => {
     ASMR.unlock(); ASMR.ratchetTick(2, 0);
-    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.shopOpened) window.PopOverseasSDK.shopOpened(curScreen === 'play' ? 'play_menu' : 'lobby');
     PopGrowth.openShop(tab, toast);
   };
   const openEarnBtn = $('#openEarnBtn');
@@ -970,18 +984,13 @@
     setHint(toy.hint || '');
     syncScore(true);
     syncFavUI();
-    window._sdkToyOpenTs = Date.now();
-    if (typeof window.PopOverseasSDK !== 'undefined') {
-      window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
-      if (card.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(card.cat || 'toy', card.id);
-    }
+    if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.gameplayStart) window.PopOverseasSDK.gameplayStart();
     requestAnimationFrame(() => { fit(); refreshUI(true); });
   }
 
   function backToLobby() {
     ASMR.ratchetTick(0, 0);
     if (typeof window.PopOverseasSDK !== 'undefined') {
-      if (activeCard && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'back', activeCard.toy === 'challenge');
       window.PopOverseasSDK.gameplayStop && window.PopOverseasSDK.gameplayStop();
       window.PopOverseasSDK.maybeShowInterstitial && window.PopOverseasSDK.maybeShowInterstitial('back_to_lobby');
     }
@@ -1418,7 +1427,8 @@
     syncScore();
     syncAvatarVisuals();
     const titleEl = $('#profileModalTitle');
-    if (titleEl) titleEl.textContent = isEn ? '✨ My Profile & Friends' : '✨ 我的解压主页';
+    if (titleEl) titleEl.textContent = isEn ? '✨ My Profile' : '✨ 我的解压主页';
+    profileTab = 'info';
     const scoreLbl = $('#profileScoreLabel');
     if (scoreLbl) scoreLbl.textContent = isEn ? 'Score' : '解压值';
     const tabInfo = $('#ptabInfo');
@@ -1452,7 +1462,7 @@
         { em: '❤️', title: isEn ? 'Collector' : '心动收藏', sub: isEn ? '1+ fav' : '收藏 ≥1 款', ok: favIds.length >= 1 },
         { em: '👑', title: isEn ? 'Lv.100 Master' : '百级大师', sub: 'Lv.100+', ok: lv >= 100 },
         { em: '🧸', title: isEn ? 'Toy Explorer' : '玩具图鉴', sub: isEn ? '50+ toys' : '解锁 ≥50 款', ok: unlockedN >= 50 },
-        { em: '🤝', title: isEn ? 'Social Star' : '热心好友', sub: isEn ? 'Like friend' : '给好友点赞', ok: profileData.likedIds.length > 0 },
+        { em: '🎯', title: isEn ? 'Toy Fan' : '收藏达人', sub: isEn ? '15+ toys' : '解锁 ≥15 款', ok: unlockedN >= 15 },
       ];
       const curAv = LEGACY_AV_MAP[profileData.avatar] || profileData.avatar || 'logo';
       const avHtml = AVATAR_OPTIONS.map(opt => {
@@ -1475,7 +1485,7 @@
         </div>
       `;
       if (footer) {
-        footer.innerHTML = `<button type="button" class="act-btn primary-press full-btn" data-prof-poster="1">${isEn ? '📸 Share My Score Poster' : '📸 生成我的战绩海报'}</button>`;
+        footer.innerHTML = `<button type="button" class="act-btn primary-press full-btn" data-prof-close="1">${isEn ? '✨ Keep Playing' : '✨ 继续解压'}</button>`;
       }
     } else {
       const meRow = {
@@ -1688,9 +1698,8 @@
   const profileFooterEl = $('#profileFooter');
   if (profileFooterEl) {
     profileFooterEl.addEventListener('click', e => {
-      if (e.target.closest('[data-prof-poster]')) {
+      if (e.target.closest('[data-prof-close]')) {
         profileModalEl && profileModalEl.classList.remove('show');
-        openSharePoster();
       }
     });
   }

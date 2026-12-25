@@ -2300,3 +2300,7 @@ body.dark .flat-ic.ic-fav.on svg path {
 }
 .sub-stat-bar { gap: 8px; }
 .sub-stat-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* === Overseas Platform Compliance: hide fake local social/wish/poster buttons === */
+#lobbyWishBtn, #lobbyPosterBtn, #playPosterBtn, #needCoinsShareBtn, .profile-tabs, #profileIdChip {
+  display: none !important;
+}

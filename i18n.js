@@ -33,7 +33,7 @@ const PopI18n = (() => {
     itemsCount: '{n} toys',
     backToLobby: '‹ Toys',
     audioTip: '🎧 Tap anywhere for 3D stereo ASMR sound',
-    adBannerText: '🎁 Daily Check-in · Free +80💎',
+    adBannerText: '🎁 Daily Check-in · Free +30💎',
     adBannerBtn: 'Claim',
     privacyLink: 'Privacy',
     catAll: '✨ All',
@@ -74,14 +74,14 @@ const PopI18n = (() => {
     posterSave: '💾 Save Poster',
     posterCopy: '📤 Share to Friends',
     wishHead: '📮 Player Wish Box',
-    wishSub: 'Vote +5💎 (2/day) · Post wish +20💎 — top ideas get built next!',
+    wishSub: 'Vote +5💎 (2/day) · Post wish +10💎 — top ideas get built next!',
     wishHot: '🔥 Hot New Toy Poll',
     wishWrite: '✍️ Drop a Note',
     wishMood1: '💡 New Toy',
     wishMood2: '🔧 Suggest',
     wishMood3: '😍 Love It',
     wishPlaceholder: 'Suggest a toy or idea…',
-    wishSend: 'Send +20💎',
+    wishSend: 'Send +10💎',
     wishWall: '📌 Wish Wall',
     ranks: ['Rookie', 'Collector', 'Popper', 'ASMR Pro', 'Dopamine', 'Squish King'],
     // Dynamic copy
@@ -248,7 +248,7 @@ const PopI18n = (() => {
     setTxt('#pmPosterLabel', isEn() ? 'Share Poster' : '分享战绩海报');
     setTxt('#pmStereoLabel', isEn() ? '3D Stereo' : '耳机立体声');
     setTxt('#audioTip', t('audioTip', '🎧 点击画面开启立体声 ASMR 音效'));
-    setTxt('.ad-banner-l b', isEn() ? '🎁 Daily Check-in · Claim +80💎' : '🎁 今日每日打卡 · 免费领 +80💎');
+    setTxt('.ad-banner-l b', isEn() ? '🎁 Daily Check-in · Claim +30💎' : '🎁 今日每日打卡 · 免费领 +30💎');
     setTxt('#openEarnBtn', isEn() ? 'Check In' : '立即打卡');
     setTxt('#langToggleBtn', isEn() ? '🌐 EN' : '🌐 中文');
     const lbtn = document.getElementById('langToggleBtn');

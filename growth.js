@@ -5,7 +5,7 @@ const PopGrowth = (() => {
   const PROPS_KEY = 'popasmr_props_v1';
   const EQUIP_KEY = 'popasmr_equip_v1';
 
-  const INITIAL_FREE_COINS = 60; // 新玩家首次进入免费体验积分 180💎（约先体验 10~12 局）
+  const INITIAL_FREE_COINS = 180; // 新玩家首次进入免费体验积分 180💎（约先体验 10~12 局）
   const DAILY_FREE_COINS = 80;    // 每日打卡免费送 80💎（约畅玩 4~6 局）
   const AD_COINS_REWARD = 60;     // 看 1 次免费激励广告领 +60💎
   const SHARE_COINS_REWARD = 30;  // 分享给好友玩领 +30💎
@@ -278,26 +278,6 @@ const PopGrowth = (() => {
             </div>
             <button class="shop-btn buy" id="adFreeCoinsBtn">+${AD_COINS_REWARD}💎</button>
           </div>
-          <div class="earn-card">
-            <div class="earn-ic">📤</div>
-            <div class="earn-info">
-              <b>${shareLeft > 0
-                ? tr(`分享给好友一起玩 <i>剩 ${shareLeft}/${DAILY_SHARE_MAX} 次</i>`, `Share with Friends <i>${shareLeft}/${DAILY_SHARE_MAX} left</i>`)
-                : tr('分享给好友一起玩 <i>今日已超额</i>', 'Share with Friends <i>Limit Reached</i>')}</b>
-              <small>${shareLeft > 0
-                ? tr(`复制邀请口令给好友，立得 <b>+${SHARE_COINS_REWARD} 💎</b>`, `Copy invite link & earn <b>+${SHARE_COINS_REWARD} 💎</b>`)
-                : tr(`今日 ${DAILY_SHARE_MAX} 次分享奖励已领完，明天再来 ✨`, `All ${DAILY_SHARE_MAX} daily rewards claimed. See you tomorrow ✨`)}</small>
-            </div>
-            <button class="shop-btn ${shareLeft > 0 ? 'use' : 'eq'}" id="shareFreeCoinsBtn">${shareLeft > 0 ? `+${SHARE_COINS_REWARD}💎` : tr('明天再来', 'Tomorrow')}</button>
-          </div>
-          <div class="earn-card">
-            <div class="earn-ic">📮</div>
-            <div class="earn-info">
-              <b>${tr('去许愿箱点菜 / 投票', 'Vote & Wish New Toys')}</b>
-              <small>${tr(`投票 +${VOTE_COINS_REWARD}💎（每日限${DAILY_VOTE_MAX}次）· 写心愿 <b>+${WISH_COINS_REWARD}💎</b>`, `Vote +${VOTE_COINS_REWARD}💎 (${DAILY_VOTE_MAX}/day) · Wish <b>+${WISH_COINS_REWARD}💎</b>`)}</small>
-            </div>
-            <button class="shop-btn use" id="goWishFromShopBtn">${tr('去许愿', 'Go')}</button>
-          </div>
         </div>
         <div class="cost-rule-note">${tr('💡 玩法消耗参考：经典泡泡/木鱼 <b>10💎</b> · 写实捏捏/水果/强迫症 <b>15💎</b> · 割韭菜/弹弓/液压/切星球 <b>20💎</b>；限定玩具可看 1 次广告或直接用积分永久解锁。', '💡 Entry cost: Classic toys <b>10💎</b> · Squishies/Food <b>15💎</b> · Press/Slingshot/Planets <b>20💎</b>. Exclusive toys unlock forever via 1 ad or gems.')} <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" style="color:#E11D48;text-decoration:underline;margin-left:4px">${tr('隐私政策', 'Privacy Policy')}</a></div>`;
     } else {
@@ -459,7 +439,6 @@ const PopGrowth = (() => {
         onReward: () => {
           unlockId(card.id);
           track('unlock_toy', { toy_id: card.id, toy_name: card.name, method: 'ad' });
-          if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.trackEvent) window.PopOverseasSDK.trackEvent('unlock_toy', { toy_id: card.id, method: 'ad' });
           onToast && onToast(`🎉 已永久解锁「${card.name}」，本局免费畅玩！`);
           onUnlocked && onUnlocked(true); // freeFirstPlay = true
         },
@@ -472,7 +451,6 @@ const PopGrowth = (() => {
         spendCoins(unlockCost);
         unlockId(card.id);
         track('unlock_toy', { toy_id: card.id, toy_name: card.name, method: 'coin', cost: unlockCost });
-        if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.trackEvent) window.PopOverseasSDK.trackEvent('unlock_toy', { toy_id: card.id, method: 'coin', cost: unlockCost });
         safeAsmr('chime', 0);
         close();
         onToast && onToast(`💎 已用 ${unlockCost} 积分永久解锁「${card.name}」！`);

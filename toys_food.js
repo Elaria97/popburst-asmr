@@ -1,6 +1,6 @@
-/* 玩法 15 · 美食解压工坊（🍡 灵动可爱冰糖葫芦裹脆壳 / 🌽 超写实手剥玉米粒）
- * - 🍡 糖葫芦：5 种鲜果串（混搭彩虹串 / 鲜草莓 / 脆青提 / 红山楂 / 糖心橘）× 暖萌小彩旗糖摊 × 锤纹铜锅咕嘟熬糖 × 竹签红丝带蝴蝶结 × 灵动会眨眼变表情的可爱水果 × 提签拉金糖丝 × 晶莹玻璃脆壳星芒 × 咔嚓裂壳咬出多汁果肉！
- * - 🌽 剥玉米：3 种玉米（金黄甜玉米 / 奶香白糯 / 紫黑花糯）× 9×13 (117 颗) 饱满自然微不规则牙形 3D 玉米粒 × 多层带叶脉青翠苞叶与金丝玉米须 × 真实鳞片蜂窝玉米芯凹槽 × 粗陶手作斑点接豆碗！
+/* 玩法 15 · 超写实美食解压工坊 V2（🍡 实拍锤纹铜锅冰糖葫芦 / 🌽 实拍手作粗陶碗手剥玉米粒）
+ * - 🍡 糖葫芦：5 种高清实拍鲜果串 × 实拍手工锤纹红铜锅咕嘟熬糖 × 提签金色拔丝糖丝 × 晶莹玻璃脆糖衣星芒 × 咔嚓咬碎多汁果肉 + 手机微震动！
+ * - 🌽 剥玉米：3 种写实玉米 × 117 颗饱满微距 3D 玉米粒 × 带晨露青翠叶脉苞叶 × 立体鳞片蜂窝玉米芯 × 3D 手作窑变斑点粗陶碗（玉米粒真实弹入碗内越堆越高！）
  */
 const ToyFood = (() => {
   const MODES = [
@@ -8,13 +8,16 @@ const ToyFood = (() => {
     { id: 'corn_peel', name: '🌽 手剥玉米粒', hint: '顺着玉米排滑动或点按，一颗颗啵嗒剥下饱满玉米粒！' },
   ];
 
-  // ========= 1. 冰糖葫芦实拍水果素材（4 款高清透明微距真水果，零卡通小表情！） =========
+  // ========= 1. 实拍水果 + 实拍锤纹铜锅 + 手作粗陶碗素材 =========
   const FRUIT_IMGS = {};
   const FRUIT_IMG_SRCS = {
     strawberry: 'assets/fr_strawberry.webp?v=114',
     grape:      'assets/th_grape.webp?v=114',
     orange:     'assets/th_orange.webp?v=114',
     hawthorn:   'assets/th_hawthorn.webp?v=114',
+    copper_pan: 'assets/food_copper_pan.webp?v=4',
+    bowl_back:  'assets/food_ceramic_bowl_back.webp?v=2',
+    bowl_front: 'assets/food_ceramic_bowl_front.webp?v=2',
   };
   function ensureFruitImgs() {
     for (const [k, src] of Object.entries(FRUIT_IMG_SRCS)) {
@@ -27,26 +30,33 @@ const ToyFood = (() => {
   }
   ensureFruitImgs();
 
+  function vibrateTap(level = 'light') {
+    try {
+      if (typeof wx !== 'undefined' && wx.vibrateShort) wx.vibrateShort({ type: level });
+      else if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(level === 'heavy' ? 24 : level === 'medium' ? 14 : 8);
+    } catch (_) {}
+  }
+
   const FRUIT_DEFS = {
     strawberry: {
       id: 'strawberry', name: '鲜草莓', swatch: '#E11D48', ring: '#E11D48', bg: '#FFF1F2',
       bodyA: '#FF6B86', bodyB: '#E11D48', bodyC: '#9F1239',
-      fleshA: '#FFD9E0', fleshB: '#F43F5E', juice: '#F43F5E', r: 26, imgScale: 2.30, imgRot: -0.58,
+      fleshA: '#FFA3B5', fleshB: '#E11D48', juice: '#F43F5E', r: 29, imgScale: 2.34, imgRot: -0.58,
     },
     grape: {
       id: 'grape', name: '脆青提', swatch: '#65A30D', ring: '#65A30D', bg: '#F7FEE7',
       bodyA: '#E3FCAA', bodyB: '#84CC16', bodyC: '#4D7C0F',
-      fleshA: '#F0FDD6', fleshB: '#A3E635', juice: '#A3E635', r: 25, imgScale: 2.18, imgRot: 0.08,
+      fleshA: '#F0FDD6', fleshB: '#A3E635', juice: '#A3E635', r: 28, imgScale: 2.22, imgRot: 0.08,
     },
     hawthorn: {
       id: 'hawthorn', name: '红山楂', swatch: '#DC2626', ring: '#DC2626', bg: '#FEF2F2',
       bodyA: '#FB7185', bodyB: '#DC2626', bodyC: '#881337',
-      fleshA: '#FEF0B8', fleshB: '#F59E0B', juice: '#EF4444', r: 25, imgScale: 2.16, imgRot: -0.06,
+      fleshA: '#FEF0B8', fleshB: '#F59E0B', juice: '#EF4444', r: 28, imgScale: 2.18, imgRot: -0.06,
     },
     orange: {
       id: 'orange', name: '糖心橘', swatch: '#F97316', ring: '#F97316', bg: '#FFF7ED',
       bodyA: '#FECA8C', bodyB: '#F97316', bodyC: '#C2410C',
-      fleshA: '#FFEDD5', fleshB: '#FB923C', juice: '#FB923C', r: 25, imgScale: 2.16, imgRot: 0.0,
+      fleshA: '#FFEDD5', fleshB: '#FB923C', juice: '#FB923C', r: 28, imgScale: 2.18, imgRot: 0.0,
     },
   };
 
@@ -100,10 +110,11 @@ const ToyFood = (() => {
   let autoDipAnim = null;
   let thFruits = [];
   let panBubbles = [];
+  let panRipples = []; // 蘸入糖锅时在滚烫琥珀糖浆表面荡开的真实波纹！
   let syrupDrips = [];
   let candyShards = [];
   let juiceDrops = [];
-  let cutePops = []; // 可爱小爱心与星光气泡！
+  let cutePops = [];
   let steamWisps = [];
 
   // 剥玉米状态（升级为 9列 × 13行 = 117 颗高密仿真玉米粒！）
@@ -131,8 +142,9 @@ const ToyFood = (() => {
   // 糖葫芦初始化与逻辑
   // =========================================================================
   function panGeo() {
-    const py = Math.min(H - 216, Math.max(418, H * 0.65));
-    return { x: cx, y: py, rx: Math.min(156, W * 0.41), ry: 55 };
+    // 实拍原比例零变形手工锤纹红铜锅：黄金比例居中偏上，消除顶部大片空白，口径优雅适中！
+    const py = Math.min(H - 274, Math.max(372, H * 0.54));
+    return { x: cx - 14, y: py, rx: Math.min(144, W * 0.37), ry: 54 };
   }
 
   function initTanghulu() {
@@ -144,14 +156,14 @@ const ToyFood = (() => {
     skewerVelX = 0; skewerVelY = 0;
     const pg = panGeo();
     skewerRestX = cx;
-    skewerRestY = pg.y - 146;
+    skewerRestY = Math.max(228, pg.y - 178);
     skewerX = skewerRestX;
     skewerY = skewerRestY;
-    skewerAng = -0.15;
+    skewerAng = -0.14;
 
     const seq = FR().seq;
     thFruits = [];
-    const spacing = 46;
+    const spacing = 50;
     for (let i = 0; i < 5; i++) {
       thFruits.push({
         idx: i,
@@ -171,10 +183,11 @@ const ToyFood = (() => {
     candyShards = [];
     juiceDrops = [];
     cutePops = [];
-    panBubbles = Array.from({ length: 16 }, (_, i) => ({
-      a: (i / 16) * Math.PI * 2,
-      dist: 0.16 + ((i * 37) % 74) / 100,
-      r: 3 + (i % 5) * 2.1,
+    panRipples = [];
+    panBubbles = Array.from({ length: 14 }, (_, i) => ({
+      a: (i / 14) * Math.PI * 2,
+      dist: 0.14 + ((i * 37) % 72) / 100,
+      r: 1.8 + (i % 4) * 1.05,
       ph: i * 0.9,
       sp: 1.2 + (i % 4) * 0.35,
     }));
@@ -214,12 +227,13 @@ const ToyFood = (() => {
     thDragging = false;
     autoDipAnim = null;
     ASMR.sugarSolidify(0);
+    vibrateTap('medium');
     for (const f of thFruits) {
       f.jiggle = 1;
       const p = fruitWorldPos(f);
-      spawnCutePop(p.x, p.y - 16, 'sparkle', '#FBBF24');
+      spawnCutePop(p.x, p.y - 16, 'sparkle', '#FFF8DC');
     }
-    host && host.toast('✨ 晶莹糖衣叮咚凝壳啦！点击水果咔嚓咬碎！');
+    host && host.toast('✨ 晶莹玻璃糖衣叮咚凝壳啦！点击水果咔嚓咬碎！');
     host && host.refreshUI();
   }
 
@@ -230,7 +244,9 @@ const ToyFood = (() => {
     f.jiggle = Math.max(f.jiggle, 0.45);
     if (Math.floor(f.coat * 5) > Math.floor(prev * 5)) {
       ASMR.syrupDip(Math.max(-0.6, Math.min(0.6, (wx - cx) / 160)));
-      spawnCutePop(wx, wy - 18, Math.random() < 0.5 ? 'heart' : 'sparkle', '#FB923C');
+      vibrateTap('light');
+      panRipples.push({ x: wx, y: wy + 6, r: 8, maxR: 54, life: 1 });
+      if (panRipples.length > 14) panRipples.shift();
     }
     if (Math.random() < 0.42) {
       syrupDrips.push({
@@ -238,7 +254,7 @@ const ToyFood = (() => {
         y: wy + 18,
         vy: 0.6 + Math.random() * 1.2,
         len: 10 + Math.random() * 16,
-        r: 3.2 + Math.random() * 2.2,
+        r: 2.8 + Math.random() * 1.8,
         life: 1,
       });
       if (syrupDrips.length > 60) syrupDrips.splice(0, syrupDrips.length - 60);
@@ -256,32 +272,34 @@ const ToyFood = (() => {
       f.crackAnim = 1;
       f.jiggle = 1;
       ASMR.tanghuluCrack(pan);
-      for (let i = 0; i < 14; i++) {
+      vibrateTap('medium');
+      for (let i = 0; i < 16; i++) {
         const a = Math.random() * Math.PI * 2, sp = 2.0 + Math.random() * 5.2;
         candyShards.push({
           x: pos.x + (Math.random() - 0.5) * 26, y: pos.y + (Math.random() - 0.5) * 26,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.6,
-          sz: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35,
-          col: i % 3 === 0 ? '#FEF3C7' : '#F59E0B', life: 1.2,
+          sz: 3.5 + Math.random() * 5.5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.35,
+          col: i % 3 === 0 ? 'rgba(255, 250, 224, 0.92)' : 'rgba(245, 168, 28, 0.85)', life: 1.2,
         });
       }
       if (candyShards.length > 90) candyShards.splice(0, candyShards.length - 90);
-      spawnCutePop(pos.x, pos.y - 20, 'sparkle', '#F59E0B');
-      host && host.shake(2.4);
-      host && host.addScore(6, pos.x, pos.y - 32, '咔嚓裂脆壳! ✨', '#D97706');
+      spawnCutePop(pos.x, pos.y - 20, 'sparkle', '#FFF8DC');
+      host && host.shake(2.2);
+      host && host.addScore(6, pos.x, pos.y - 42, '咔嚓裂脆壳!', '#C26A0E');
       host && host.refreshUI();
     } else if (f.state === 'cracked') {
       f.state = 'bitten';
       f.biteAnim = 1;
       f.jiggle = 1;
       ASMR.tanghuluBite(pan);
+      vibrateTap('heavy');
       for (let i = 0; i < 18; i++) {
         const a = Math.random() * Math.PI * 2, sp = 2.4 + Math.random() * 6.2;
         candyShards.push({
           x: pos.x + (Math.random() - 0.5) * 22, y: pos.y + (Math.random() - 0.5) * 22,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3.0,
-          sz: 3.5 + Math.random() * 5.5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
-          col: i % 2 === 0 ? '#FDE68A' : '#F59E0B', life: 1.1,
+          sz: 3.2 + Math.random() * 5.0, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+          col: i % 2 === 0 ? 'rgba(255, 244, 204, 0.92)' : 'rgba(235, 152, 18, 0.85)', life: 1.1,
         });
       }
       if (candyShards.length > 90) candyShards.splice(0, candyShards.length - 90);
@@ -289,29 +307,27 @@ const ToyFood = (() => {
         const a = Math.random() * Math.PI * 2, sp = 1.8 + Math.random() * 4.8;
         juiceDrops.push({
           x: pos.x, y: pos.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.2,
-          r: 2.5 + Math.random() * 3.5, col: fr.juice, life: 1.0,
+          r: 2.2 + Math.random() * 3.0, col: fr.juice, life: 1.0,
         });
       }
       if (juiceDrops.length > 90) juiceDrops.splice(0, juiceDrops.length - 90);
-      spawnCutePop(pos.x, pos.y - 22, 'heart', fr.bodyB);
-      host && host.shake(3.6);
-      host && host.addScore(10, pos.x, pos.y - 34, '咔嚓爆甜汁! 🍓', fr.bodyB);
+      host && host.shake(3.0);
+      host && host.addScore(10, pos.x, pos.y - 44, '咔嚓爆汁!', fr.bodyB);
       host && host.refreshUI();
     } else if (f.state === 'bitten') {
       f.state = 'eaten';
       ASMR.tanghuluBite(pan);
+      vibrateTap('medium');
       for (let i = 0; i < 12; i++) {
         const a = Math.random() * Math.PI * 2, sp = 2.0 + Math.random() * 4.6;
         juiceDrops.push({
           x: pos.x, y: pos.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.0,
-          r: 2.4 + Math.random() * 3.2, col: i % 2 ? fr.juice : '#FBBF24', life: 0.95,
+          r: 2.2 + Math.random() * 2.8, col: i % 2 ? fr.juice : '#FBBF24', life: 0.95,
         });
       }
       if (juiceDrops.length > 90) juiceDrops.splice(0, juiceDrops.length - 90);
-      spawnCutePop(pos.x, pos.y - 16, 'heart', '#FF4D7B');
-      spawnCutePop(pos.x + 12, pos.y - 24, 'sparkle', '#FBBF24');
-      host && host.shake(2.2);
-      host && host.addScore(8, pos.x, pos.y - 30, '啊呜吃光! 🍡', fr.bodyB);
+      host && host.shake(2.0);
+      host && host.addScore(8, pos.x, pos.y - 40, '啊呜吃光!', fr.bodyB);
       if (thFruits.every(x => x.state === 'eaten')) {
         thPhase = 'done';
         ASMR.chime(0);
@@ -419,25 +435,33 @@ const ToyFood = (() => {
     peelCombo++;
     comboTimer = 0.55;
 
-    const side = pos.x < cg.x ? -1 : 1;
+    // 纯真实物理剥落初速度（按玉米圆柱表面法线轻轻向外崩脱 + 轻微继承手指滑动速度，绝无中心吸力磁铁，自然抛物线落进下方粗陶宽口碗！）
+    const outAngle = (pos.normC || 0) * 0.55;
+    const popSpeed = 0.75 + Math.random() * 0.95;
     flyingKernels.push({
       x: pos.x, y: pos.y,
-      vx: side * (2.0 + Math.random() * 2.8) + vx * 0.14 + (Math.random() - 0.5) * 1.4,
-      vy: -3.2 - Math.random() * 2.4 + vy * 0.08,
+      vx: Math.sin(outAngle) * popSpeed + Math.max(-1.8, Math.min(1.8, vx * 0.10)) + (Math.random() - 0.5) * 1.15,
+      vy: -1.5 - Math.random() * 1.7 + Math.max(-1.2, Math.min(1.6, vy * 0.08)),
       rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.36,
-      w: Math.max(10.5, pos.kw * 0.90),
-      h: Math.max(12.5, pos.kh * 0.82),
+      vr: (Math.random() - 0.5) * 0.30,
+      w: Math.max(10.5, pos.kw * 0.92),
+      h: Math.max(12.5, pos.kh * 0.84),
+      rCol: 5.8,
       alt: k.alt,
-      targetY: cg.bowlY - 5 + (Math.random() - 0.5) * 18,
+      inBowl: false,
+      onDesk: false,
+      bounces: 0,
     });
 
     ASMR.cornKernelPop(peelCombo, pan);
-    host && host.addScore(2, pos.x, pos.y - 12, peelCombo % 6 === 0 ? `拉链连剥 ×${peelCombo}! 🌽` : '啵嗒!', CR().ring);
-    if (peelCombo % 4 === 1) host && host.shake(0.8);
+    vibrateTap('light');
+    // 静默计分，彻底告别挡住玉米粒的满屏叠堆白字！连击展示移到玉米顶上方清爽呈现
+    host && host.addScore(2);
+    if (peelCombo % 4 === 1) host && host.shake(0.65);
     const left = kernels.filter(it => !it.peeled).length;
     if (left === 0) {
       ASMR.chime(0);
+      vibrateTap('medium');
       host && host.toast('🌽 117 颗玉米粒一颗不剩全部剥光！强迫症极度舒适 ✨');
     }
     host && host.refreshUI();
@@ -617,28 +641,28 @@ const ToyFood = (() => {
         const p = autoDipAnim.t;
         if (p < 0.35) {
           const k = p / 0.35;
-          skewerX = cx;
-          skewerY = skewerRestY + (pg.y - 10 - skewerRestY) * k;
-          skewerAng = -0.15 * (1 - k);
+          skewerX = skewerRestX + (pg.x - skewerRestX) * k;
+          skewerY = skewerRestY + (pg.y - 6 - skewerRestY) * k;
+          skewerAng = -0.14 * (1 - k);
         } else if (p < 1.35) {
           const sw = (p - 0.35) * Math.PI * 3.0;
-          skewerX = cx + Math.sin(sw) * 28;
-          skewerY = pg.y - 8 + Math.cos(sw * 1.5) * 8;
-          skewerAng = Math.sin(sw) * 0.12;
+          skewerX = pg.x + Math.sin(sw) * 26;
+          skewerY = pg.y - 5 + Math.cos(sw * 1.5) * 7;
+          skewerAng = Math.sin(sw) * 0.11;
         } else {
           autoDipAnim = null;
         }
       } else if (thPhase === 'raw' && !thDragging) {
         // 待机时轻盈可爱的呼吸浮动
         skewerY = skewerRestY + Math.sin(tSec * 2.4) * 3.5;
-        skewerAng = -0.15 + Math.sin(tSec * 1.8) * 0.025;
+        skewerAng = -0.14 + Math.sin(tSec * 1.8) * 0.024;
       }
 
       if (thPhase === 'raw') {
         for (const f of thFruits) {
           const pos = fruitWorldPos(f);
-          const inPanX = Math.abs(pos.x - pg.x) < pg.rx - 10;
-          const inPanY = pos.y > pg.y - pg.ry * 0.72 && pos.y < pg.y + pg.ry * 0.75;
+          const inPanX = Math.abs(pos.x - pg.x) < pg.rx * 0.98;
+          const inPanY = pos.y > pg.y - pg.ry * 0.98 && pos.y < pg.y + pg.ry * 0.98;
           if (inPanX && inPanY) {
             coatFruitAt(f, dt * 1.65, pos.x, pos.y);
           }
@@ -649,20 +673,20 @@ const ToyFood = (() => {
         }
       } else if (thPhase === 'cooling') {
         coolTimer += dt;
-        const targetY = Math.max(255, H * 0.41);
+        const targetY = Math.max(242, H * 0.345);
         skewerX += (cx - skewerX) * Math.min(1, dt * 7);
         skewerY += (targetY - skewerY) * Math.min(1, dt * 7);
-        skewerAng += (-0.16 - skewerAng) * Math.min(1, dt * 7);
+        skewerAng += (-0.15 - skewerAng) * Math.min(1, dt * 7);
         if (coolTimer >= 0.75) {
           thPhase = 'glazed';
           thFruits.forEach(f => { f.state = 'glazed'; });
           host && host.refreshUI();
         }
       } else {
-        const targetY = Math.max(255, H * 0.41) + Math.sin(tSec * 2.2) * 3;
+        const targetY = Math.max(242, H * 0.345) + Math.sin(tSec * 2.2) * 3;
         skewerX += (cx - skewerX) * Math.min(1, dt * 6);
         skewerY += (targetY - skewerY) * Math.min(1, dt * 6);
-        skewerAng += (-0.16 - skewerAng) * Math.min(1, dt * 6);
+        skewerAng += (-0.15 - skewerAng) * Math.min(1, dt * 6);
       }
 
       for (const f of thFruits) {
@@ -685,6 +709,12 @@ const ToyFood = (() => {
         j.x += j.vx; j.y += j.vy; j.vy += 0.30; j.life -= dt * 1.25;
         if (j.life <= 0) juiceDrops.splice(i, 1);
       }
+      for (let i = panRipples.length - 1; i >= 0; i--) {
+        const rp = panRipples[i];
+        rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 6);
+        rp.life -= dt * 1.35;
+        if (rp.life <= 0) panRipples.splice(i, 1);
+      }
       for (let i = cutePops.length - 1; i >= 0; i--) {
         const cp = cutePops[i];
         cp.x += cp.vx; cp.y += cp.vy; cp.life -= dt * 1.15;
@@ -696,126 +726,260 @@ const ToyFood = (() => {
         if (comboTimer <= 0) peelCombo = 0;
       }
       const cg = cobGeo();
+      // 真实重力抛物线 + 粗陶碗内曲面边界反弹 + 玉米粒之间真实刚体碰撞滚散堆叠（彻底删除中心磁铁吸力！）
+      const bowlHalfW = 94;
+      const bowlRimY = cg.bowlY - 8;
+      const bowlBottomY = cg.bowlY + 28;
+      const deskY = cg.bowlY + 34;
+
+      // 1. 空中飞落与碗内滚动的玉米粒统一走纯重力运动
       for (let i = flyingKernels.length - 1; i >= 0; i--) {
         const fk = flyingKernels[i];
-        fk.x += fk.vx; fk.y += fk.vy; fk.vy += 0.42; fk.rot += fk.vr;
-        fk.vx += (cg.bowlX - fk.x) * 0.0045;
-        if (fk.y >= fk.targetY) {
-          if (bowlKernels.length < 120) {
+        fk.vy += 0.46; // 纯向下重力，零横向磁铁吸力！
+        fk.x += fk.vx;
+        fk.y += fk.vy;
+        fk.rot += fk.vr;
+        fk.vx *= 0.996;
+        fk.vr *= 0.992;
+
+        // 判断是否落入粗陶碗口范围内
+        const dxB = fk.x - cg.bowlX;
+        if (Math.abs(dxB) < bowlHalfW - 4 && fk.y >= bowlRimY) {
+          // 落入碗内，立即加入碗内刚体物理堆叠列表（接管真实碰撞与碗壁滚动！）
+          if (bowlKernels.length < 130) {
             bowlKernels.push({
-              x: Math.max(cg.bowlX - 74, Math.min(cg.bowlX + 74, fk.x)),
-              y: cg.bowlY - 5 + (Math.random() - 0.5) * 18 - Math.min(20, bowlKernels.length * 0.18),
-              rot: fk.rot, w: fk.w, h: fk.h, alt: fk.alt,
+              x: fk.x, y: fk.y,
+              vx: fk.vx * 0.72, vy: fk.vy * 0.65,
+              rot: fk.rot, vr: fk.vr * 0.7,
+              w: fk.w, h: fk.h, rCol: fk.rCol || 5.8,
+              alt: fk.alt,
             });
           }
           flyingKernels.splice(i, 1);
+          continue;
+        }
+        // 若甩到碗外两侧，则自然掉落到木案板上反弹滚停（真实桌面物理！）
+        if (fk.y >= deskY) {
+          fk.y = deskY;
+          if (Math.abs(fk.vy) > 1.3 && fk.bounces < 2) {
+            fk.vy = -fk.vy * (0.34 + Math.random() * 0.08);
+            fk.vx *= 0.68;
+            fk.vr = fk.vx * 0.14;
+            fk.bounces++;
+          } else {
+            fk.vy = 0;
+            fk.vx *= 0.82;
+            fk.vr *= 0.78;
+            if (Math.abs(fk.vx) < 0.08) {
+              if (deskKernels.length < 28) {
+                deskKernels.push({ x: Math.max(18, Math.min(W - 18, fk.x)), y: deskY - 2 + (Math.random() - 0.5) * 6, rot: fk.rot, alt: fk.alt });
+              }
+              flyingKernels.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      // 2. 碗内全部玉米粒实时刚体碰撞 + 曲面碗壁滚动物理（新掉下来的玉米粒会真实撞开底下的玉米粒、自然滚铺满整只碗！）
+      for (const bk of bowlKernels) {
+        bk.vy += 0.36;
+        bk.x += bk.vx;
+        bk.y += bk.vy;
+        bk.rot += bk.vr;
+        bk.vx *= 0.94;
+        bk.vy *= 0.96;
+        bk.vr *= 0.90;
+      }
+      // 2 轮刚体圆球碰撞分离与动量传递（杜绝重叠成一团！）
+      for (let iter = 0; iter < 2; iter++) {
+        for (let i = 0; i < bowlKernels.length; i++) {
+          const a = bowlKernels[i];
+          for (let j = i + 1; j < bowlKernels.length; j++) {
+            const b = bowlKernels[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const minD = (a.rCol || 5.8) + (b.rCol || 5.8) - 0.8;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < minD * minD && d2 > 0.0001) {
+              const d = Math.sqrt(d2);
+              const nx = dx / d, ny = dy / d;
+              const overlap = (minD - d) * 0.52;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              b.x += nx * overlap; b.y += ny * overlap;
+              // 真实碰撞反弹冲量交换
+              const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+              const vn = rvx * nx + rvy * ny;
+              if (vn < 0) {
+                const imp = -vn * 0.58;
+                a.vx -= nx * imp; a.vy -= ny * imp;
+                b.vx += nx * imp; b.vy += ny * imp;
+                a.vr += (nx * 0.04); b.vr -= (nx * 0.04);
+              }
+            }
+          }
+        }
+        // 曲面粗陶碗内壁边界约束（碗底微弧抛物线，碰到弧形内壁会顺着碗弧自然滑落！）
+        for (const bk of bowlKernels) {
+          let dx = bk.x - cg.bowlX;
+          if (Math.abs(dx) > bowlHalfW - 7) {
+            dx = Math.sign(dx) * (bowlHalfW - 7);
+            bk.x = cg.bowlX + dx;
+            bk.vx *= -0.35;
+          }
+          const u = dx / bowlHalfW;
+          const wallY = bowlBottomY - u * u * 30;
+          if (bk.y > wallY) {
+            bk.y = wallY;
+            // 沿碗弧斜率自然向低处滑滚 + 真实微弹跳
+            const slope = -2 * u * (30 / bowlHalfW);
+            if (bk.vy > 1.2) {
+              bk.vy = -bk.vy * 0.28;
+            } else {
+              bk.vy = 0;
+            }
+            bk.vx = bk.vx * 0.86 + slope * 0.16;
+            bk.vr = bk.vx * 0.12;
+          }
+          if (Math.abs(bk.vx) < 0.04 && Math.abs(bk.vy) < 0.06) {
+            bk.vx = 0; bk.vy = 0; bk.vr *= 0.6;
+          }
         }
       }
     }
   }
 
   // =========================================================================
-  // 灵动可爱糖葫芦渲染（小彩旗糖摊 + 红丝带竹签 + 会眨眼变表情的萌水果 + 拉丝糖浆 + 星芒脆壳！）
+  // V2 超写实实拍锤纹铜锅冰糖葫芦渲染（去掉卡通彩旗与蝴蝶结 -> 实拍手工红铜锅 + 滚烫波纹糖浆 + 原木竹签 + 玻璃脆壳咬痕！）
   // =========================================================================
-  function drawFestiveBunting(ctx) {
-    // 顶部柔和可爱日系糖摊小彩旗（不挡 HUD 提示栏，轻轻摇曳增添烟火气！）
-    const y0 = 98;
+  function drawCopperPan(ctx, pg, dim) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(180, 128, 92, 0.36)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-4, y0);
-    ctx.quadraticCurveTo(cx, y0 + 24, W + 4, y0);
-    ctx.stroke();
+    ctx.globalAlpha = dim;
+    const panIm = FRUIT_IMGS.copper_pan;
+    if (panIm && panIm.complete && panIm.naturalWidth > 0) {
+      // 100% 原始无畸变实拍手工锤纹红铜锅 + 实时柔润多层暖棕棚拍接触阴影（零生硬灰影！）
+      const drawW = Math.min(W * 1.02, pg.rx * 2.74);
+      const drawH = drawW * (panIm.naturalHeight / panIm.naturalWidth);
+      const imgX = pg.x - drawW * 0.346;
+      const imgY = pg.y - drawH * 0.531;
 
-    const flagCols = ['#FF85A1', '#FFD166', '#95D5B2', '#FFB3C1', '#FDE68A', '#FFA8B8', '#BDE0FE'];
-    const count = 7;
-    for (let i = 0; i < count; i++) {
-      const u = (i + 0.5) / count;
-      const fx = u * W;
-      const fy = y0 + Math.sin(u * Math.PI) * 12;
-      const sway = Math.sin(tSec * 2.2 + i * 0.8) * 0.07;
+      // (a) 柔润棚拍双层桌面投影（紧贴锅底的深暖接触影 + 向右下柔散的环境漫反射影）
+      const baseCx = imgX + drawW * 0.348;
+      const baseCy = imgY + drawH * 0.895;
+      const baseRx = drawW * 0.315;
+      const baseRy = drawH * 0.145;
       ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(sway);
-      ctx.fillStyle = flagCols[i % flagCols.length];
-      ctx.globalAlpha = 0.72;
+      const ambG = ctx.createRadialGradient(baseCx + 12, baseCy + 10, baseRx * 0.18, baseCx + 12, baseCy + 10, baseRx * 1.18);
+      ambG.addColorStop(0, 'rgba(98, 56, 30, 0.24)');
+      ambG.addColorStop(0.55, 'rgba(112, 68, 38, 0.11)');
+      ambG.addColorStop(1, 'rgba(112, 68, 38, 0)');
+      ctx.fillStyle = ambG;
       ctx.beginPath();
-      ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.lineTo(0, 18); ctx.closePath();
+      ctx.ellipse(baseCx + 12, baseCy + 10, baseRx * 1.18, baseRy * 1.28, -0.05, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.beginPath(); ctx.arc(0, 6, 2.2, 0, Math.PI * 2); ctx.fill();
+
+      const aoG = ctx.createRadialGradient(baseCx, baseCy + 2, baseRx * 0.10, baseCx, baseCy + 2, baseRx * 0.84);
+      aoG.addColorStop(0, 'rgba(68, 34, 16, 0.34)');
+      aoG.addColorStop(0.62, 'rgba(86, 46, 22, 0.14)');
+      aoG.addColorStop(1, 'rgba(86, 46, 22, 0)');
+      ctx.fillStyle = aoG;
+      ctx.beginPath();
+      ctx.ellipse(baseCx, baseCy + 2, baseRx * 0.84, baseRy * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
+
+      ctx.drawImage(panIm, imgX, imgY, drawW, drawH);
+
+      // 在红铜锅琥珀糖浆液面内叠加细腻的实时焦糖微气泡与蘸糖琥珀波纹！
+      const sRx = drawW * 0.295, sRy = drawH * 0.295;
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(pg.x, pg.y, sRx, sRy, 0, 0, Math.PI * 2); ctx.clip();
+      for (const b of panBubbles) {
+        const cycle = (tSec * b.sp + b.ph) % 2.4;
+        const grow = cycle < 1.8 ? cycle / 1.8 : 1 - (cycle - 1.8) / 0.6;
+        const bx = pg.x + Math.cos(b.a + tSec * 0.14) * (sRx * 0.72) * b.dist;
+        const by = pg.y + Math.sin(b.a + tSec * 0.14) * (sRy * 0.70) * b.dist;
+        const rr = Math.max(1.0, b.r * (0.35 + grow * 0.65));
+        ctx.fillStyle = `rgba(255, 224, 148, ${0.26 * grow})`;
+        ctx.beginPath(); ctx.arc(bx, by, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(255, 246, 206, ${0.52 * grow})`; ctx.lineWidth = 0.75; ctx.stroke();
+      }
+      for (const rp of panRipples) {
+        ctx.strokeStyle = `rgba(255, 244, 196, ${Math.max(0, rp.life * 0.58)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      // 首帧贴图尚未加载完时的轻量回退
+      ctx.fillStyle = '#C25E2C';
+      ctx.beginPath(); ctx.ellipse(pg.x, pg.y, pg.rx, pg.ry, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 袅袅上升的极轻柔温热糖香白汽
+    if (thPhase === 'raw') {
+      for (const sw of steamWisps) {
+        const sy = pg.y - 18 - ((tSec * sw.sp + sw.ph * 25) % 80);
+        const sx = sw.x + Math.sin(tSec * 2 + sw.ph) * 9;
+        const a = Math.sin(((pg.y - 18 - sy) / 80) * Math.PI) * 0.16;
+        ctx.fillStyle = `rgba(255, 252, 245, ${a})`;
+        ctx.beginPath(); ctx.arc(sx, sy, 11 + (pg.y - 18 - sy) * 0.11, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.restore();
   }
 
-  function drawCopperPan(ctx, pg, dim) {
-    ctx.save();
-    ctx.globalAlpha = dim;
-    // 铜锅木手柄（带可爱圆润挂孔）
-    ctx.save();
-    ctx.translate(pg.x + pg.rx - 10, pg.y - 6);
-    ctx.rotate(-0.18);
-    const hG = ctx.createLinearGradient(0, -10, 0, 10);
-    hG.addColorStop(0, '#C58B58'); hG.addColorStop(0.5, '#8A4E24'); hG.addColorStop(1, '#4A240E');
-    ctx.fillStyle = hG;
-    ctx.beginPath(); ctx.roundRect(0, -8.5, 76, 17, 8.5); ctx.fill();
-    ctx.fillStyle = '#F3E3CE';
-    ctx.beginPath(); ctx.arc(62, 0, 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  // 实拍草莓在原图 [-0.5, 0.5] 坐标系下的像素级精准果身轮廓点（完整包覆尖端、两侧丰润果肩至绿叶根部，绝不露边！）
+  const STRAWBERRY_RING = [
+    [ 0.402,  0.091],
+    [ 0.408,  0.278],
+    [ 0.308,  0.486],
+    [ 0.092,  0.442],
+    [-0.068,  0.360],
+    [-0.214,  0.264],
+    [-0.326,  0.092],
+    [-0.274, -0.120],
+    [-0.088, -0.205],
+    [ 0.092, -0.266],
+    [ 0.296, -0.266],
+    [ 0.396, -0.086],
+  ];
 
-    // 锅底柔影
-    ctx.fillStyle = 'rgba(72, 42, 18, 0.20)';
-    ctx.beginPath(); ctx.ellipse(pg.x + 2, pg.y + 24, pg.rx + 12, pg.ry + 6, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 锤纹红铜锅外沿厚度
-    const potG = ctx.createLinearGradient(pg.x - pg.rx, pg.y, pg.x + pg.rx, pg.y);
-    potG.addColorStop(0, '#8A3818'); potG.addColorStop(0.28, '#E6945E'); potG.addColorStop(0.55, '#F8C79B');
-    potG.addColorStop(0.82, '#C25E2C'); potG.addColorStop(1, '#66280E');
-    ctx.fillStyle = potG;
-    ctx.beginPath(); ctx.ellipse(pg.x, pg.y + 10, pg.rx + 8, pg.ry + 6, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 铜锅卷边亮环
-    ctx.fillStyle = '#FAD2AA';
-    ctx.beginPath(); ctx.ellipse(pg.x, pg.y, pg.rx + 6, pg.ry + 3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(130, 56, 20, 0.42)'; ctx.lineWidth = 1.4; ctx.stroke();
-
-    // 锅内滚烫琥珀糖浆液面
-    const syrG = ctx.createRadialGradient(pg.x - 24, pg.y - 10, 10, pg.x, pg.y + 4, pg.rx);
-    syrG.addColorStop(0, '#FEF0A8');
-    syrG.addColorStop(0.35, '#F59E0B');
-    syrG.addColorStop(0.78, '#C25A0A');
-    syrG.addColorStop(1, '#853B0C');
-    ctx.fillStyle = syrG;
-    ctx.beginPath(); ctx.ellipse(pg.x, pg.y + 1, pg.rx - 4, pg.ry - 5, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 咕嘟冒泡熬糖动画
-    for (const b of panBubbles) {
-      const cycle = (tSec * b.sp + b.ph) % 2.4;
-      const grow = cycle < 1.8 ? cycle / 1.8 : 1 - (cycle - 1.8) / 0.6;
-      const bx = pg.x + Math.cos(b.a + tSec * 0.14) * (pg.rx - 22) * b.dist;
-      const by = pg.y + Math.sin(b.a + tSec * 0.14) * (pg.ry - 14) * b.dist;
-      const rr = Math.max(1.2, b.r * (0.4 + grow * 0.8));
-      ctx.fillStyle = `rgba(255, 246, 205, ${0.46 * grow})`;
-      ctx.beginPath(); ctx.arc(bx, by, rr, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.68 * grow})`; ctx.lineWidth = 0.9; ctx.stroke();
-    }
-
-    ctx.fillStyle = 'rgba(255, 252, 232, 0.36)';
-    ctx.beginPath(); ctx.ellipse(pg.x - 38, pg.y - 14, 52, 11, -0.14, 0, Math.PI * 2); ctx.fill();
-
-    // 袅袅上升的温热糖香白汽
-    if (thPhase === 'raw') {
-      for (const sw of steamWisps) {
-        const sy = pg.y - 16 - ((tSec * sw.sp + sw.ph * 25) % 86);
-        const sx = sw.x + Math.sin(tSec * 2 + sw.ph) * 10;
-        const a = Math.sin(((pg.y - 16 - sy) / 86) * Math.PI) * 0.24;
-        ctx.fillStyle = `rgba(255, 252, 245, ${a})`;
-        ctx.beginPath(); ctx.arc(sx, sy, 12 + (pg.y - 16 - sy) * 0.12, 0, Math.PI * 2); ctx.fill();
+  // 按每款实拍水果像素级轮廓贴合绘制厚实晶莹吹糖玻璃外壳（在 fr.imgRot 坐标系内精准对齐每颗实拍图！）
+  function traceFruitGlassShell(ctx, fr, r, pad = 3.6) {
+    const sz = r * (fr.imgScale || 2.18);
+    ctx.beginPath();
+    if (fr.id === 'strawberry') {
+      const cxN = 0.090, cyN = 0.091;
+      const pts = STRAWBERRY_RING.map(([nx, ny]) => {
+        const vx = (nx - cxN) * sz, vy = (ny - cyN) * sz;
+        const d = Math.hypot(vx, vy) || 1;
+        return [cxN * sz + vx * (1 + pad / d), cyN * sz + vy * (1 + pad / d)];
+      });
+      const n = pts.length;
+      const mid0x = (pts[n - 1][0] + pts[0][0]) * 0.5;
+      const mid0y = (pts[n - 1][1] + pts[0][1]) * 0.5;
+      ctx.moveTo(mid0x, mid0y);
+      for (let i = 0; i < n; i++) {
+        const p = pts[i], q = pts[(i + 1) % n];
+        ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) * 0.5, (p[1] + q[1]) * 0.5);
       }
+    } else if (fr.id === 'grape') {
+      ctx.ellipse(0, sz * 0.032, sz * 0.376 + pad, sz * 0.436 + pad, 0, 0, Math.PI * 2);
+    } else if (fr.id === 'orange') {
+      ctx.ellipse(0, 0, sz * 0.468 + pad, sz * 0.468 + pad, 0, 0, Math.PI * 2);
+    } else {
+      ctx.ellipse(0, 0, sz * 0.470 + pad, sz * 0.448 + pad, 0, 0, Math.PI * 2);
     }
-    ctx.restore();
+    ctx.closePath();
+  }
+
+  // 返回水果果体中心在竹签局部坐标系中的微调偏移（确保草莓的高光、裂纹与垂坠凝糖珠稳落果心！）
+  function fruitBodyCenter(fr, r) {
+    if (fr.id !== 'strawberry') return { x: 0, y: fr.id === 'grape' ? r * 0.06 : 0 };
+    const sz = r * (fr.imgScale || 2.34);
+    const a = fr.imgRot || 0;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const lx = 0.090 * sz, ly = 0.091 * sz;
+    return { x: lx * ca - ly * sa, y: lx * sa + ly * ca };
   }
 
   function drawOneFruit(ctx, f) {
@@ -826,6 +990,7 @@ const ToyFood = (() => {
     const jig = Math.sin(f.jiggle * Math.PI * 3) * f.jiggle * 0.09;
     const bounceX = 1 + (f.crackAnim + f.biteAnim) * 0.09 + jig;
     const bounceY = 1 + (f.crackAnim + f.biteAnim) * 0.09 - jig;
+    const bc = fruitBodyCenter(fr, r);
 
     ctx.save();
     ctx.translate(pos.x, pos.y);
@@ -833,21 +998,36 @@ const ToyFood = (() => {
     ctx.scale(bounceX, bounceY);
 
     // 柔和悬浮投影
-    ctx.fillStyle = 'rgba(98, 52, 24, 0.16)';
-    ctx.beginPath(); ctx.ellipse(2, r * 0.94, r * 0.76, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(98, 52, 24, 0.14)';
+    ctx.beginPath(); ctx.ellipse(bc.x + 2, r * 1.02, r * 0.78, 5.2, 0, 0, Math.PI * 2); ctx.fill();
 
     const isBitten = f.state === 'bitten';
     if (isBitten) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(0, 0, r + 18, 0, Math.PI * 2);
-      ctx.arc(-8, -r * 0.72, 13, 0, Math.PI * 2, true);
-      ctx.arc(5, -r * 0.80, 14, 0, Math.PI * 2, true);
-      ctx.arc(16, -r * 0.56, 11, 0, Math.PI * 2, true);
+      ctx.arc(0, 0, r + 32, 0, Math.PI * 2);
+      ctx.arc(bc.x - 10, bc.y - r * 0.72, 14.5, 0, Math.PI * 2, true);
+      ctx.arc(bc.x + 5, bc.y - r * 0.80, 15.5, 0, Math.PI * 2, true);
+      ctx.arc(bc.x + 18, bc.y - r * 0.56, 12.5, 0, Math.PI * 2, true);
       ctx.clip('evenodd');
     }
 
-    // 1. 真实微距实拍水果本体（零卡通表情！完整呈现鲜草莓籽窝 / 阳光玫瑰青提果粉 / 鲜嫩橘络 / 大红山楂斑点！）
+    // 0. 底层厚重晶莹玻璃外缘折射垫底（顶部清透冷白、底部自然重力微聚淡琥珀，既有厚重玻璃壁感又不发死！）
+    if (f.coat > 0.04) {
+      const c = f.coat;
+      ctx.save();
+      ctx.rotate(fr.imgRot || 0);
+      traceFruitGlassShell(ctx, fr, r, 3.6 * c);
+      const baseGlassG = ctx.createLinearGradient(-r, -r, r, r);
+      baseGlassG.addColorStop(0, `rgba(255, 253, 244, ${0.34 * c})`);
+      baseGlassG.addColorStop(0.55, `rgba(252, 212, 118, ${0.24 * c})`);
+      baseGlassG.addColorStop(1, `rgba(232, 146, 26, ${0.36 * c})`);
+      ctx.fillStyle = baseGlassG;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 1. 真实微距实拍水果本体
     const im = FRUIT_IMGS[fr.id];
     if (im && im.complete && im.naturalWidth > 0) {
       ctx.save();
@@ -856,99 +1036,181 @@ const ToyFood = (() => {
       ctx.drawImage(im, -sz * 0.5, -sz * 0.5, sz, sz);
       ctx.restore();
     } else {
-      // 极短加载首帧回退渐变果体
       const gg = ctx.createRadialGradient(-8, -9, 3, 0, 2, r * 1.15);
       gg.addColorStop(0, fr.bodyA); gg.addColorStop(0.55, fr.bodyB); gg.addColorStop(1, fr.bodyC);
       ctx.fillStyle = gg;
       ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 2. 超写实晶莹琥珀玻璃脆糖壳（微厚外缘琥珀折射环 + 底部挂糖凝珠 + 冻结细糖泡 + 烘烤白芝麻 + 镜面反光窗！）
+    // 2. V2.2 超写实「厚重晶莹吹糖玻璃脆壳」：中心 94% 高透亮 + 3.8px 立体双层厚玻璃折射壳壁 + 底部琥珀重力糖珠 + 锐利窗光镜面弧！
     if (f.coat > 0.04) {
       const c = f.coat;
       const isHard = thPhase === 'glazed' || thPhase === 'done' || thPhase === 'cooling';
 
-      // 底部厚实晶莹琥珀挂糖滴珠
       ctx.save();
-      const dropG = ctx.createRadialGradient(-2, r * 0.90, 1, 0, r * 0.98, 9.5 * c);
-      dropG.addColorStop(0, `rgba(255, 245, 200, ${0.78 * c})`);
-      dropG.addColorStop(0.5, `rgba(245, 158, 11, ${0.58 * c})`);
-      dropG.addColorStop(1, `rgba(180, 83, 9, ${0.28 * c})`);
+      // (a) 底部重力垂坠的厚实清透琥珀凝糖泪珠（一眼看出真熬冰糖浇壳的厚重玻璃感！）
+      const dropX = bc.x;
+      const dropY = bc.y + (fr.id === 'grape' ? r * 1.02 : r * 0.96);
+      const dropG = ctx.createRadialGradient(dropX - 2.0, dropY - 1.5, 0.9, dropX, dropY + 2, 9.2 * c);
+      dropG.addColorStop(0, `rgba(255, 252, 232, ${0.92 * c})`);
+      dropG.addColorStop(0.42, `rgba(246, 174, 38, ${0.68 * c})`);
+      dropG.addColorStop(0.82, `rgba(196, 98, 12, ${0.46 * c})`);
+      dropG.addColorStop(1, 'rgba(196, 98, 12, 0)');
       ctx.fillStyle = dropG;
-      ctx.beginPath(); ctx.ellipse(1, r * 0.96, 8.8 * c, 6.2 * c, 0.1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.86 * c})`;
-      ctx.beginPath(); ctx.arc(-2.4, r * 0.92, 1.9 * c, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(dropX - 6.8 * c, dropY - 3.5 * c);
+      ctx.quadraticCurveTo(dropX, dropY + 12.0 * c, dropX + 6.8 * c, dropY - 3.5 * c);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(190, 96, 14, ${0.36 * c})`;
+      ctx.lineWidth = 0.85 * c;
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.94 * c})`;
+      ctx.beginPath(); ctx.ellipse(dropX - 1.8 * c, dropY + 2.0 * c, 1.9 * c, 1.15 * c, -0.3, 0, Math.PI * 2); ctx.fill();
 
-      // 透明琥珀玻璃脆壳（中心极清透露出真实水果纹理，边缘显露厚糖衣的焦糖琥珀折射环！）
-      const glazeG = ctx.createRadialGradient(-9, -10, 4, 0, 0, r + 3.5);
-      glazeG.addColorStop(0, `rgba(255, 254, 244, ${0.32 * c})`);
-      glazeG.addColorStop(0.48, `rgba(251, 191, 36, ${0.06 * c})`);
-      glazeG.addColorStop(0.82, `rgba(217, 119, 6, ${0.28 * c})`);
-      glazeG.addColorStop(0.95, `rgba(254, 243, 199, ${0.68 * c})`);
-      glazeG.addColorStop(1, `rgba(255, 251, 235, ${0.25 * c})`);
-      ctx.fillStyle = glazeG;
-      ctx.beginPath(); ctx.arc(0, 0, r + 2.8 * c, 0, Math.PI * 2); ctx.fill();
+      // (b) 100% 精准贴合果形（含完整草莓尖与果肩）的晶莹厚玻璃壳内层光影
+      ctx.save();
+      ctx.rotate(fr.imgRot || 0);
+      traceFruitGlassShell(ctx, fr, r, 3.8 * c);
+      ctx.clip();
+      // 旋回统一自然窗光坐标系，确保 5 颗水果的窗光反射与重力底光方向完全一致！
+      ctx.rotate(-(fr.imgRot || 0));
 
-      // 糖壳内封存的几颗微细熬糖小气泡（超真实冰糖葫芦微距细节！）
-      ctx.fillStyle = `rgba(255, 252, 238, ${0.62 * c})`;
-      [[-10, 8, 1.4], [12, 4, 1.1], [6, -12, 1.2], [-15, -4, 0.9]].forEach(([bx, by, br]) => {
-        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+      // 中心 94% 高透亮 + 顶部冷白折射亮沿 + 底部自然流聚增厚的温润琥珀玻璃弯月折射层
+      const menG = ctx.createLinearGradient(bc.x, bc.y - r - 4, bc.x, bc.y + r + 8);
+      menG.addColorStop(0, `rgba(255, 255, 252, ${0.24 * c})`);
+      menG.addColorStop(0.22, `rgba(255, 254, 245, ${0.05 * c})`);
+      menG.addColorStop(0.58, 'rgba(255, 255, 255, 0)');
+      menG.addColorStop(0.80, `rgba(228, 134, 16, ${0.22 * c})`);
+      menG.addColorStop(1, `rgba(248, 178, 40, ${0.50 * c})`);
+      ctx.fillStyle = menG;
+      ctx.fillRect(bc.x - r - 18, bc.y - r - 18, (r + 18) * 2, (r + 18) * 2);
+
+      // 清晰明显的「厚玻璃曲面柔光窗反射」（左上主弯月镜面光 + 紧邻针尖亮斑 + 右下清晰暖反光弧！）
+      const gloss = isHard ? 0.98 : 0.72;
+      ctx.fillStyle = `rgba(255, 255, 255, ${gloss * 0.92 * c})`;
+      ctx.beginPath();
+      ctx.moveTo(bc.x - r * 0.70, bc.y - r * 0.12);
+      ctx.quadraticCurveTo(bc.x - r * 0.72, bc.y - r * 0.74, bc.x - r * 0.12, bc.y - r * 0.82);
+      ctx.quadraticCurveTo(bc.x - r * 0.42, bc.y - r * 0.56, bc.x - r * 0.45, bc.y - r * 0.10);
+      ctx.closePath();
+      ctx.fill();
+      // 二次高光晶点
+      ctx.fillStyle = `rgba(255, 255, 255, ${gloss * 0.98 * c})`;
+      ctx.beginPath(); ctx.ellipse(bc.x + r * 0.02, bc.y - r * 0.82, 3.4 * c, 1.8 * c, -0.18, 0, Math.PI * 2); ctx.fill();
+      // 右下方厚玻璃环境暖反光亮弧
+      ctx.strokeStyle = `rgba(255, 248, 220, ${0.66 * c})`;
+      ctx.lineWidth = 2.3 * c;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(bc.x, bc.y, r * 0.88, 0.22, 1.24);
+      ctx.stroke();
+
+      // 冻结在厚玻璃糖层里的 3 颗细微熬糖小气泡
+      ctx.strokeStyle = `rgba(255, 254, 245, ${0.62 * c})`;
+      ctx.lineWidth = 0.8;
+      [[-8, 9, 1.7], [11, 5, 1.35], [5, -11, 1.15]].forEach(([bx, by, br]) => {
+        ctx.beginPath(); ctx.arc(bc.x + bx, bc.y + by, br, 0, Math.PI * 2); ctx.stroke();
       });
 
-      // 凝在脆糖表层的香烤白芝麻粒（带极淡暖影，真实诱人！）
-      [[-12, -9, 0.55], [13, -6, -0.45], [-10, 12, -0.6], [11, 10, 0.35], [1, 15, 0.1]].forEach(([sx, sy, sr]) => {
-        ctx.fillStyle = `rgba(146, 64, 14, ${0.28 * c})`;
-        ctx.beginPath(); ctx.ellipse(sx + 0.6, sy + 0.8, 2.3, 1.2, sr, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = `rgba(255, 249, 230, ${0.92 * c})`;
-        ctx.beginPath(); ctx.ellipse(sx, sy, 2.1, 1.05, sr, 0, Math.PI * 2); ctx.fill();
+      // 嵌在厚脆糖表层的 4 颗香烤白芝麻
+      [[-10, -8, 0.55], [11, -5, -0.45], [-8, 12, -0.6], [10, 10, 0.35]].forEach(([sx, sy, sr]) => {
+        ctx.fillStyle = `rgba(128, 56, 12, ${0.24 * c})`;
+        ctx.beginPath(); ctx.ellipse(bc.x + sx + 0.6, bc.y + sy + 0.8, 2.0, 1.0, sr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(255, 248, 228, ${0.92 * c})`;
+        ctx.beginPath(); ctx.ellipse(bc.x + sx, bc.y + sy, 1.85, 0.92, sr, 0, Math.PI * 2); ctx.fill();
       });
 
-      // 玻璃糖衣锐利曲窗高光（凝壳后像吹糖玻璃般闪亮！）
-      const gloss = isHard ? 0.92 : 0.62;
-      ctx.fillStyle = `rgba(255, 255, 255, ${gloss * c})`;
-      ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.38, r * 0.34, r * 0.14, -0.62, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(-r * 0.10, -r * 0.58, r * 0.08, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = `rgba(255, 252, 238, ${0.72 * c})`;
-      ctx.lineWidth = isHard ? 1.6 : 1.1;
-      ctx.beginPath(); ctx.arc(0, 0, r + 2.2 * c, -Math.PI * 0.85, -Math.PI * 0.18); ctx.stroke();
-
-      // 敲裂糖壳时的锐利玻璃裂纹
+      // 敲裂厚脆壳时的真实玻璃蛛网碎裂折射纹
       if (f.state === 'cracked') {
-        ctx.strokeStyle = 'rgba(180, 83, 9, 0.36)';
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-3, -2); ctx.lineTo(-15, -13); ctx.moveTo(-3, -2); ctx.lineTo(14, -11);
-        ctx.moveTo(-3, -2); ctx.lineTo(12, 13); ctx.moveTo(-3, -2); ctx.lineTo(-13, 11);
-        ctx.moveTo(4, -7); ctx.lineTo(11, -1);
+        ctx.moveTo(bc.x - 2, bc.y - 3); ctx.lineTo(bc.x - 12, bc.y - 10); ctx.lineTo(bc.x - 20, bc.y - 6);
+        ctx.moveTo(bc.x - 2, bc.y - 3); ctx.lineTo(bc.x + 10, bc.y - 12); ctx.lineTo(bc.x + 18, bc.y - 15);
+        ctx.moveTo(bc.x - 2, bc.y - 3); ctx.lineTo(bc.x + 11, bc.y + 8); ctx.lineTo(bc.x + 16, bc.y + 18);
+        ctx.moveTo(bc.x - 2, bc.y - 3); ctx.lineTo(bc.x - 10, bc.y + 9); ctx.lineTo(bc.x - 16, bc.y + 14);
+        ctx.moveTo(bc.x - 12, bc.y - 10); ctx.lineTo(bc.x - 5, bc.y - 17);
+        ctx.moveTo(bc.x + 10, bc.y - 12); ctx.lineTo(bc.x + 13, bc.y - 2);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 254, 245, 0.95)';
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(166, 78, 12, 0.36)';
+        ctx.lineWidth = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(bc.x - 1.2, bc.y - 2.1); ctx.lineTo(bc.x - 11.2, bc.y - 9.1);
+        ctx.moveTo(bc.x - 1.2, bc.y - 2.1); ctx.lineTo(bc.x + 10.8, bc.y - 11.1);
+        ctx.moveTo(bc.x - 1.2, bc.y - 2.1); ctx.lineTo(bc.x + 11.8, bc.y + 8.9);
+        ctx.moveTo(bc.x - 1.2, bc.y - 2.1); ctx.lineTo(bc.x - 9.2, bc.y + 9.9);
         ctx.stroke();
       }
+      ctx.restore();
+
+      // (c) 厚重冰糖玻璃外壳「方向性光学双层折射壁」（左上迎光清透白金、右下重力增厚琥珀折射，彻底告别生硬描边！）
+      ctx.save();
+      ctx.rotate(fr.imgRot || 0);
+      const wallG = ctx.createLinearGradient(-r, -r, r, r);
+      wallG.addColorStop(0, `rgba(255, 254, 246, ${0.78 * c})`);
+      wallG.addColorStop(0.45, `rgba(250, 198, 86, ${0.52 * c})`);
+      wallG.addColorStop(1, `rgba(222, 132, 18, ${0.66 * c})`);
+      traceFruitGlassShell(ctx, fr, r, 3.6 * c);
+      ctx.strokeStyle = wallG;
+      ctx.lineWidth = 3.2 * c;
+      ctx.stroke();
+      // 极细腻外玻璃折射薄沿（仅右下侧带清透焦糖玻璃边，自然不发飘！）
+      const edgeG = ctx.createLinearGradient(-r, -r, r, r);
+      edgeG.addColorStop(0, `rgba(236, 178, 78, ${0.24 * c})`);
+      edgeG.addColorStop(0.5, `rgba(216, 134, 28, ${0.32 * c})`);
+      edgeG.addColorStop(1, `rgba(182, 92, 12, ${0.46 * c})`);
+      traceFruitGlassShell(ctx, fr, r, 4.7 * c);
+      ctx.strokeStyle = edgeG;
+      ctx.lineWidth = 0.9 * c;
+      ctx.stroke();
+      // 内壁锐利高光折射白线（让厚玻璃脆壳晶莹立体、吹弹可破！）
+      traceFruitGlassShell(ctx, fr, r, 2.3 * c);
+      ctx.strokeStyle = `rgba(255, 254, 245, ${0.86 * c})`;
+      ctx.lineWidth = 1.55 * c;
+      ctx.stroke();
+      ctx.restore();
 
       // 凝壳后清透星芒微闪
       if (isHard && f.state === 'glazed') {
-        const sp = Math.max(0, Math.sin(tSec * 3.2 + f.glint));
-        if (sp > 0.25) {
-          const sx = r * 0.54, sy = -r * 0.54, sr = 5.8 * sp;
-          ctx.fillStyle = `rgba(255, 255, 255, ${sp * 0.92})`;
+        const sp = Math.max(0, Math.sin(tSec * 3.0 + f.glint));
+        if (sp > 0.32) {
+          const sx = bc.x - r * 0.48, sy = bc.y - r * 0.60, sr = 5.4 * sp;
+          ctx.fillStyle = `rgba(255, 255, 255, ${sp * 0.94})`;
           ctx.beginPath();
-          ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.24, sy - sr * 0.24); ctx.lineTo(sx + sr, sy);
-          ctx.lineTo(sx + sr * 0.24, sy + sr * 0.24); ctx.lineTo(sx, sy + sr);
-          ctx.lineTo(sx - sr * 0.24, sy + sr * 0.24); ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.24, sy - sr * 0.24);
+          ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.22, sy - sr * 0.22); ctx.lineTo(sx + sr, sy);
+          ctx.lineTo(sx + sr * 0.22, sy + sr * 0.22); ctx.lineTo(sx, sy + sr);
+          ctx.lineTo(sx - sr * 0.22, sy + sr * 0.22); ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.22, sy - sr * 0.22);
           ctx.closePath(); ctx.fill();
         }
       }
+      ctx.restore();
     }
 
     if (isBitten) {
       ctx.restore();
-      ctx.fillStyle = fr.fleshA;
-      ctx.beginPath(); ctx.ellipse(2, -r * 0.44, r * 0.54, 5.8, 0.08, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = fr.fleshB; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.strokeStyle = 'rgba(254, 243, 199, 0.88)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-12, -r * 0.38); ctx.lineTo(-3, -r * 0.46); ctx.lineTo(9, -r * 0.40); ctx.stroke();
+      // 写实水润咬痕截面（柔和锯齿果肉湿润切口 + 崩断的晶莹糖衣微渣）
+      ctx.save();
+      const biteG = ctx.createLinearGradient(bc.x, bc.y - r * 0.58, bc.x, bc.y - r * 0.28);
+      biteG.addColorStop(0, fr.fleshA);
+      biteG.addColorStop(0.7, fr.fleshB);
+      biteG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = biteG;
+      ctx.beginPath();
+      ctx.moveTo(bc.x - 17, bc.y - r * 0.44);
+      ctx.quadraticCurveTo(bc.x - 8, bc.y - r * 0.33, bc.x, bc.y - r * 0.41);
+      ctx.quadraticCurveTo(bc.x + 8, bc.y - r * 0.35, bc.x + 17, bc.y - r * 0.41);
+      ctx.quadraticCurveTo(bc.x + 11, bc.y - r * 0.23, bc.x, bc.y - r * 0.25);
+      ctx.quadraticCurveTo(bc.x - 11, bc.y - r * 0.23, bc.x - 17, bc.y - r * 0.44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 252, 240, 0.84)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(bc.x - 14, bc.y - r * 0.39); ctx.quadraticCurveTo(bc.x - 3, bc.y - r * 0.32, bc.x + 6, bc.y - r * 0.37); ctx.lineTo(bc.x + 14, bc.y - r * 0.35);
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -956,36 +1218,40 @@ const ToyFood = (() => {
   function drawTanghuluScene(ctx) {
     const pg = panGeo();
 
-    // 1. 温暖柔和古风甜品糖摊背景
+    // 1. 温暖日光手作甜品厨房桌面背景（去掉幼儿园彩旗，更高级纯净！）
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#FFF8F0'); bg.addColorStop(0.55, '#F9ECE0'); bg.addColorStop(1, '#EED9C4');
+    bg.addColorStop(0, '#FDF8F2'); bg.addColorStop(0.55, '#F6EBE0'); bg.addColorStop(1, '#EBDAC6');
     ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
-    const halo = ctx.createRadialGradient(cx, cy - 30, 20, cx, cy - 10, 240);
-    halo.addColorStop(0, 'rgba(255, 254, 250, 0.82)'); halo.addColorStop(1, 'rgba(255, 254, 250, 0)');
+    const halo = ctx.createRadialGradient(W * 0.22, H * 0.22, 18, cx, cy, W * 0.92);
+    halo.addColorStop(0, 'rgba(255, 254, 250, 0.85)'); halo.addColorStop(1, 'rgba(255, 254, 250, 0)');
     ctx.fillStyle = halo; ctx.fillRect(0, -24, W, H + 104);
 
-    // 顶部可爱暖萌小彩旗
-    drawFestiveBunting(ctx);
-
-    // 2. 熬糖铜锅
-    const panShift = (thPhase === 'glazed' || thPhase === 'done') ? 54 : 0;
+    // 2. 实拍浅口平底锤纹红铜熬糖锅
+    const panShift = (thPhase === 'glazed' || thPhase === 'done') ? 68 : 0;
     const drawPg = { ...pg, y: pg.y + panShift };
-    drawCopperPan(ctx, drawPg, (thPhase === 'glazed' || thPhase === 'done') ? 0.50 : 1.0);
+    drawCopperPan(ctx, drawPg, (thPhase === 'glazed' || thPhase === 'done') ? 0.44 : 1.0);
 
-    // 提签离开铜锅时，在水果底部与滚烫糖浆间拉出细长晶莹的「金黄拉丝糖丝」！
+    // 提签离开铜锅时，在水果底部与滚烫糖浆间拉出多股晶莹细长的「金色拔丝糖丝」！
     if (thPhase === 'raw' || thPhase === 'cooling') {
       for (const f of thFruits) {
-        if (f.coat < 0.25) continue;
+        if (f.coat < 0.22) continue;
         const pos = fruitWorldPos(f);
         const distY = drawPg.y - pos.y;
-        if (distY > 24 && distY < 135) {
-          const alpha = Math.max(0, 1 - (distY - 24) / 111) * 0.65;
+        if (distY > 24 && distY < 155) {
+          const alpha = Math.max(0, 1 - (distY - 24) / 131) * 0.72;
           ctx.save();
-          ctx.strokeStyle = `rgba(245, 158, 11, ${alpha})`;
-          ctx.lineWidth = Math.max(1.0, 2.8 * alpha);
+          ctx.strokeStyle = `rgba(235, 146, 14, ${alpha})`;
+          ctx.lineWidth = Math.max(0.85, 2.5 * alpha);
           ctx.beginPath();
           ctx.moveTo(pos.x, pos.y + 22);
-          ctx.quadraticCurveTo(pos.x + Math.sin(tSec * 5 + f.idx) * 6, (pos.y + drawPg.y) * 0.5, pos.x, drawPg.y - 4);
+          ctx.quadraticCurveTo(pos.x + Math.sin(tSec * 5 + f.idx) * 7, (pos.y + drawPg.y) * 0.5, pos.x, drawPg.y - 4);
+          ctx.stroke();
+          // 细微高光金丝伴行
+          ctx.strokeStyle = `rgba(255, 248, 212, ${alpha * 0.75})`;
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(pos.x + 1.2, pos.y + 22);
+          ctx.quadraticCurveTo(pos.x + 1.2 + Math.sin(tSec * 5 + f.idx) * 7, (pos.y + drawPg.y) * 0.5, pos.x + 1.0, drawPg.y - 4);
           ctx.stroke();
           ctx.restore();
         }
@@ -993,12 +1259,12 @@ const ToyFood = (() => {
     }
 
     if (thPhase === 'raw' && !thDragging && !autoDipAnim) {
-      const bob = Math.sin(tSec * 4) * 4.5;
+      const bob = Math.sin(tSec * 3.6) * 3.5;
       ctx.save();
-      ctx.fillStyle = 'rgba(180, 83, 9, 0.68)';
-      ctx.font = '700 12px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = 'rgba(136, 72, 24, 0.74)';
+      ctx.font = '600 12.5px -apple-system, "PingFang SC", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('↓ 拖进铜锅里转圈裹满金黄琥珀糖浆 ↓', cx, pg.y - pg.ry - 20 + bob);
+      ctx.fillText('↓ 拖入平底红铜锅转圈裹满琥珀糖衣 ↓', cx, skewerRestY - 56 + bob);
       ctx.restore();
     }
 
@@ -1006,36 +1272,59 @@ const ToyFood = (() => {
     for (const d of syrupDrips) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, d.life * 0.88);
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)'; ctx.lineWidth = 2.2;
+      ctx.strokeStyle = 'rgba(235, 146, 14, 0.62)'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(d.x, d.y - d.len); ctx.lineTo(d.x, d.y); ctx.stroke();
-      ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.beginPath(); ctx.arc(d.x - 1, d.y - 1, d.r * 0.38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E5940C'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,252,235,0.85)'; ctx.beginPath(); ctx.arc(d.x - 0.9, d.y - 0.9, d.r * 0.36, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
-    // 4. 竹签主体 + 手柄端喜庆可爱小红绳蝴蝶结（随晃动轻轻摆动！）
+    // 4. 超写实天然原木竹签（适配 5 颗饱满鲜果串尺寸）
     ctx.save();
     ctx.translate(skewerX, skewerY);
     ctx.rotate(skewerAng);
-    const stickG = ctx.createLinearGradient(0, -4, 0, 4);
-    stickG.addColorStop(0, '#F8E4BD'); stickG.addColorStop(0.5, '#D5AA7A'); stickG.addColorStop(1, '#8D6035');
+    // 竹签微投影
+    ctx.fillStyle = 'rgba(92, 54, 24, 0.14)';
+    ctx.beginPath(); ctx.roundRect(-158, 5, 336, 4.2, 2); ctx.fill();
+    const stickG = ctx.createLinearGradient(0, -3.5, 0, 3.5);
+    stickG.addColorStop(0, '#F7E7C6'); stickG.addColorStop(0.42, '#D9B17C'); stickG.addColorStop(0.82, '#A87948'); stickG.addColorStop(1, '#7A512A');
     ctx.fillStyle = stickG;
     ctx.beginPath();
-    ctx.moveTo(-142, -3.6); ctx.lineTo(148, -3); ctx.lineTo(164, 0); ctx.lineTo(148, 3); ctx.lineTo(-142, 3.6);
+    ctx.moveTo(-160, -3.4); ctx.lineTo(160, -3.0); ctx.lineTo(178, 0); ctx.lineTo(160, 3.0); ctx.lineTo(-160, 3.4);
     ctx.closePath(); ctx.fill();
-    // 可爱珊瑚红丝带蝴蝶结与飘带（系在左侧竹签握把上！）
-    const bx = -124;
-    const ribSway = Math.sin(tSec * 3.2) * 3 + Math.max(-8, Math.min(8, -skewerVelX * 0.4));
-    ctx.strokeStyle = '#FF4D7B'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(bx, 2); ctx.quadraticCurveTo(bx - 10, 14, bx - 14 + ribSway, 24);
-    ctx.moveTo(bx, 2); ctx.quadraticCurveTo(bx + 8, 15, bx + 10 + ribSway, 25);
-    ctx.stroke();
-    ctx.fillStyle = '#FF4D7B';
-    ctx.beginPath(); ctx.ellipse(bx - 8, -3, 8, 5, -0.35, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(bx + 8, -3, 8, 5, 0.35, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#FFE08A';
-    ctx.beginPath(); ctx.arc(bx, -1, 3.8, 0, Math.PI * 2); ctx.fill();
+    // 细微天然竹纤维纹与竹节环
+    ctx.strokeStyle = 'rgba(116, 76, 36, 0.25)'; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(-156, -1.1); ctx.lineTo(158, -0.9); ctx.moveTo(-154, 1.4); ctx.lineTo(156, 1.1); ctx.stroke();
+    ctx.fillStyle = 'rgba(128, 86, 44, 0.38)';
+    ctx.fillRect(-136, -3.4, 2.5, 6.8);
+    ctx.fillStyle = 'rgba(255, 245, 224, 0.45)';
+    ctx.fillRect(-133.5, -3.4, 1.2, 6.8);
+
+    // 4.5 相邻已裹糖水果之间的晶莹「琥珀玻璃糖桥」（还原手工蘸糖后连成一串的厚实玻璃质感！）
+    for (let i = 0; i < thFruits.length - 1; i++) {
+      const a = thFruits[i], b = thFruits[i + 1];
+      if (a.state === 'eaten' || b.state === 'eaten') continue;
+      const cc = Math.min(a.coat, b.coat);
+      if (cc < 0.25) continue;
+      const midX = (a.offset + b.offset) * 0.5;
+      const bridgeG = ctx.createLinearGradient(midX, -11, midX, 13);
+      bridgeG.addColorStop(0, `rgba(255, 250, 224, ${0.56 * cc})`);
+      bridgeG.addColorStop(0.45, `rgba(246, 174, 38, ${0.34 * cc})`);
+      bridgeG.addColorStop(1, `rgba(218, 122, 16, ${0.52 * cc})`);
+      ctx.fillStyle = bridgeG;
+      ctx.beginPath();
+      ctx.moveTo(midX - 11, -11 * cc);
+      ctx.quadraticCurveTo(midX, -5.5 * cc, midX + 11, -11 * cc);
+      ctx.lineTo(midX + 11, 13 * cc);
+      ctx.quadraticCurveTo(midX, 7.5 * cc, midX - 11, 13 * cc);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255, 253, 240, ${0.72 * cc})`;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(midX - 9, -8.5 * cc); ctx.quadraticCurveTo(midX, -4.8 * cc, midX + 9, -8.5 * cc);
+      ctx.stroke();
+    }
     ctx.restore();
 
     // 5. 5 颗灵动可爱萌水果与晶莹脆糖壳
@@ -1282,10 +1571,10 @@ const ToyFood = (() => {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(W * 0.35, y + ((y % 52) ? 4 : -4), W * 0.7, y - 3, W, y + 2); ctx.stroke();
     }
 
-    // 2. 底部手作窑变斑点粗陶深碗 + 桌角 3 颗散落写实玉米粒
+    // 2. 底部 3D 手作窑变斑点粗陶深碗（前后双层遮挡：玉米粒真实落进碗内、堆在前碗沿后面越堆越高！）
     for (const dk of deskKernels) {
       ctx.save();
-      ctx.fillStyle = 'rgba(72, 48, 22, 0.18)';
+      ctx.fillStyle = 'rgba(72, 48, 22, 0.16)';
       ctx.beginPath(); ctx.ellipse(dk.x + 2, dk.y + 4, 7, 4, dk.rot, 0, Math.PI * 2); ctx.fill();
       drawKernelShape(ctx, dk.x, dk.y, 11.5, 13, 0.92, cr, dk.alt, dk.rot);
       ctx.restore();
@@ -1293,46 +1582,25 @@ const ToyFood = (() => {
 
     ctx.save();
     const bx = cg.bowlX, by = cg.bowlY;
-    // 真实接地柔和影
-    ctx.fillStyle = 'rgba(68, 44, 22, 0.20)';
-    ctx.beginPath(); ctx.ellipse(bx + 3, by + 35, 76, 16, 0, 0, Math.PI * 2); ctx.fill();
-    // 温润圆弧粗陶碗腹（饱满上宽下收的真实陶瓷碗廓，告别扁盖子！）
-    const bowlBody = ctx.createLinearGradient(bx - 92, by, bx + 92, by + 34);
-    bowlBody.addColorStop(0, '#72533D'); bowlBody.addColorStop(0.28, '#CEAF92'); bowlBody.addColorStop(0.68, '#9A785D'); bowlBody.addColorStop(1, '#583B28');
-    ctx.fillStyle = bowlBody;
-    ctx.beginPath();
-    ctx.moveTo(bx - 92, by - 1);
-    ctx.bezierCurveTo(bx - 88, by + 26, bx - 56, by + 38, bx, by + 38);
-    ctx.bezierCurveTo(bx + 56, by + 38, bx + 88, by + 26, bx + 92, by - 1);
-    ctx.closePath();
-    ctx.fill();
-    // 粗陶圈足底环
-    ctx.fillStyle = '#5D402C';
-    ctx.beginPath(); ctx.ellipse(bx, by + 36, 46, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 碗内釉白米色 + 窑变细陶点
-    const bowlIn = ctx.createRadialGradient(bx - 22, by - 8, 8, bx, by, 92);
-    bowlIn.addColorStop(0, '#FFFDF9'); bowlIn.addColorStop(0.65, '#EFE5D6'); bowlIn.addColorStop(1, '#C5AF94');
-    ctx.fillStyle = bowlIn;
-    ctx.beginPath(); ctx.ellipse(bx, by - 2, 88, 22, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(bx, by - 2, 87, 21, 0, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = 'rgba(130, 96, 68, 0.18)';
-    for (let i = 0; i < 24; i++) {
-      const sx = bx - 78 + ((i * 41) % 156);
-      const sy = by - 18 + ((i * 19) % 34);
-      ctx.beginPath(); ctx.arc(sx, sy, 0.9 + (i % 2) * 0.5, 0, Math.PI * 2); ctx.fill();
+    const bBack = FRUIT_IMGS.bowl_back;
+    const bFront = FRUIT_IMGS.bowl_front;
+    const bowlW = 268, bowlH = 152;
+    const bowlX0 = bx - bowlW * 0.5, bowlY0 = by - bowlH * 0.40;
+    if (bBack && bBack.complete && bBack.naturalWidth > 0) {
+      ctx.drawImage(bBack, bowlX0, bowlY0, bowlW, bowlH);
+    } else {
+      ctx.fillStyle = '#C9B39B';
+      ctx.beginPath(); ctx.ellipse(bx, by, 90, 26, 0, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.restore();
-    // 碗口釉面描边与暖高光
-    ctx.strokeStyle = '#9C7A5E'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.ellipse(bx, by - 2, 89, 22.5, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 252, 245, 0.78)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(bx, by - 2, 87, 21, 0, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
 
-    // 碗内越堆越满的已剥落玉米粒！
+    // 碗内越堆越满的已剥落玉米粒（坐落在真实粗陶碗窝内部！）
     for (const bk of bowlKernels) {
-      drawKernelShape(ctx, bk.x, bk.y, bk.w * 0.92, bk.h * 0.92, 0.92, cr, bk.alt, bk.rot);
+      drawKernelShape(ctx, bk.x, bk.y, bk.w * 0.94, bk.h * 0.94, 0.94, cr, bk.alt, bk.rot);
+    }
+
+    // 盖上粗陶碗前壁与前口沿（让碗里的玉米粒有真实被陶瓷碗托住的立体深度！）
+    if (bFront && bFront.complete && bFront.naturalWidth > 0) {
+      ctx.drawImage(bFront, bowlX0, bowlY0, bowlW, bowlH);
     }
     ctx.restore();
 
@@ -1430,6 +1698,19 @@ const ToyFood = (() => {
     // 9. 正在飞向粗陶碗的玉米粒
     for (const fk of flyingKernels) {
       drawKernelShape(ctx, fk.x, fk.y, fk.w, fk.h, 1.0, cr, fk.alt, fk.rot);
+    }
+
+    // 10. 清爽无遮挡的顶部极简连剥提示（悬在玉米顶上方，绝不糊在玉米粒脸上！）
+    if (peelCombo >= 3 && comboTimer > 0) {
+      const al = Math.min(1, comboTimer * 2.2);
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.font = '700 13.5px -apple-system, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(138, 76, 16, 0.88)';
+      ctx.fillText(`拉链连剥 ×${peelCombo} 🌽`, cg.x, cg.y - cg.h * 0.5 - 24);
+      ctx.restore();
     }
   }
 

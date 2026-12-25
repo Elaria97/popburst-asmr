@@ -1,21 +1,22 @@
-/* 爽感爆爆屋 / PopBurst ASMR · 微信小游戏 V1.1 正式提审与上线配置文件
+/* 爽感爆爆屋 / PopBurst ASMR · 微信小游戏 V1.1.2 正式配置文件
  * 严格遵循《微信小游戏审核规范》与《微信小游戏流量主激励视频/插屏/Banner广告设计规范》：
- * 1. 当前正式提审版（无广告模式）：wxRewardUnitId / wxInterstitialUnitId / wxBannerUnitId 留空，且 allowMockAd: false，
- *    全量界面自动隐藏所有广告入口与“看广告/看视频”文案，积分与闯关道具均免费畅玩，绝无空壳/模拟广告风险；
- * 2. 后续开通微信流量主拿到正式广告位 ID 后：直接填入下方对应 adunit-xxxx，系统自动切换微信官方真广告（无需改业务代码）。
+ * 1. 全场基础玩具 & 已解锁限定玩具 0 积分免费畅玩（去掉进门门票费，保护新人留存与时长）；
+ * 2. 8 款王牌限定玩具支持「首次免费试玩 1 次 → 喜欢再看 1 次视频或用积分永久解锁」；
+ * 3. 当前未填广告位 ID 时（wxRewardUnitId / wxInterstitialUnitId / wxBannerUnitId 留空且 allowMockAd: false），
+ *    自动隐藏全部广告入口与文案；开通微信流量主后填入对应 adunit-xxxx 即可一键启用官方真广告（无需改业务代码）。
  */
 window.POP_CONFIG = {
   appName: '爽感爆爆屋',
   appNameEn: 'PopBurst ASMR',
-  version: '1.1.1',
+  version: '1.1.2',
 
-  // 1. 微信小游戏多形态官方广告配置（当前正式提审版暂不接任何广告；开通流量主后填入 adunit 即自动启用）
+  // 1. 微信小游戏多形态官方广告配置（开通流量主后填入 adunit-xxxx 即自动启用）
   ads: {
     wxRewardUnitId: '',        // 激励视频广告位 ID（如 'adunit-xxxxxxxxxxxxxxxx'，填入即自动切微信真广告）
     wxInterstitialUnitId: '',  // 插屏广告位 ID（如 'adunit-xxxxxxxxxxxxxxxx'，仅非助眠馆退出大厅按冷却触发）
-    wxBannerUnitId: '',        // Banner 广告位 ID（如 'adunit-xxxxxxxxxxxxxxxx'，大厅底部安全区展示）
+    wxBannerUnitId: '',        // Banner 广告位 ID（如 'adunit-xxxxxxxxxxxxxxxx'，仅大厅无弹窗底部安全区展示）
     allowMockAd: false,        // 正式提审/上线版严格禁用模拟广告！
-    adRewardCoins: 80,         // 完整观看 1 次激励视频奖励积分（开通流量主后生效）
+    adRewardCoins: 60,         // 完整观看 1 次激励视频奖励积分（用于兑换特效道具或限定玩具）
     dailyRewardAdMax: 12,      // 激励视频每日防刷上限（规避异常高频拉取触发流量主风控）
     interstitialCooldownSec: 180, // 插屏防打扰冷却（3 分钟内最多 1 次）
     interstitialMinPlays: 3,   // 新用户至少体验 3 局后才触发插屏，保护首日留存

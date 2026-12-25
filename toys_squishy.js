@@ -343,6 +343,24 @@ const ToySquishy = (() => {
     pieces = [{ poly: circPoly, ox: 0, oy: 0, rot: 0, vx: 0, vy: 0, vr: 0, seed: Math.random() * 100 }];
   }
 
+  function getControlPanelFloorY() {
+    let floorY = H - 212;
+    try {
+      if (typeof document !== 'undefined') {
+        const ctrl = document.getElementById('controls');
+        const stg = document.getElementById('stage');
+        if (ctrl && stg) {
+          const cr = ctrl.getBoundingClientRect();
+          const sr = stg.getBoundingClientRect();
+          if (cr.height > 20 && cr.top > sr.top + 120) {
+            floorY = cr.top - sr.top - 4;
+          }
+        }
+      }
+    } catch (_) {}
+    return Math.max(cy + boxH * 0.45, Math.min(H - 16, floorY));
+  }
+
   function buildMesh() {
     loadImg(M().id);
     const meta = (typeof SQUISHY_META !== 'undefined' && SQUISHY_META[M().id]) || { w: 1, h: 1 };
@@ -1826,34 +1844,36 @@ const ToySquishy = (() => {
       p.dy = Math.max(-cap, Math.min(cap, p.dy + p.vy));
     }
 
-    // 套袋时严格留在袋内留白区；拆袋后允许果汁/流心自然向外溢出摊开至更宽桌面！
+    // 套袋时严格留在袋内留白区；拆袋后允许果汁/流心自然向外溢出摊开至功能框上方桌面！
+    const ctrlFloorY = getControlPanelFloorY();
     const limX = bagged ? (boxW * 0.54) : Math.max(boxW * 0.88, W * 0.46);
-    const limY = bagged ? (boxH * 0.52) : Math.max(boxH * 0.78, H * 0.42);
+    const limYTop = bagged ? (cy - boxH * 0.52) : Math.max(92, cy - H * 0.36);
+    const limYBot = bagged ? (cy + boxH * 0.52) : (ctrlFloorY - 18);
     for (const j of jams) {
       j.r += (j.targetR - j.r) * Math.min(1, dt * 6.5);
       j.x += j.vx; j.y += j.vy; j.vx *= 0.85; j.vy *= 0.85;
       if (j.x < cx - limX) { j.x = cx - limX; j.vx *= -0.35; }
       if (j.x > cx + limX) { j.x = cx + limX; j.vx *= -0.35; }
-      if (j.y < cy - limY) { j.y = cy - limY; j.vy *= -0.35; }
-      if (j.y > cy + limY) { j.y = cy + limY; j.vy *= -0.35; }
+      if (j.y < limYTop) { j.y = limYTop; j.vy *= -0.35; }
+      if (j.y > limYBot) { j.y = limYBot; j.vy *= -0.35; }
     }
-    // 揉碎实拍碎块与漩涡混合内馅物理（袋内聚拢防散飞，拆袋后可自由摊揉！）
+    // 揉碎实拍碎块与漩涡混合内馅物理（袋内聚拢防散飞，拆袋后自由摊揉在功能框上方！）
     for (const ch of mashChunks) {
       ch.x += ch.vx; ch.y += ch.vy; ch.rot += ch.vr;
       ch.vx *= 0.86; ch.vy *= 0.86; ch.vr *= 0.88;
       ch.squash += (1 - ch.squash) * Math.min(1, dt * 6);
       if (ch.x < cx - limX) { ch.x = cx - limX; ch.vx *= -0.4; }
       if (ch.x > cx + limX) { ch.x = cx + limX; ch.vx *= -0.4; }
-      if (ch.y < cy - limY) { ch.y = cy - limY; ch.vy *= -0.4; }
-      if (ch.y > cy + limY) { ch.y = cy + limY; ch.vy *= -0.4; }
+      if (ch.y < limYTop) { ch.y = limYTop; ch.vy *= -0.4; }
+      if (ch.y > limYBot) { ch.y = limYBot; ch.vy *= -0.4; }
     }
     for (const sw of mixSwirls) {
       sw.x += sw.vx; sw.y += sw.vy; sw.rot += sw.vr;
       sw.vx *= 0.84; sw.vy *= 0.84; sw.vr *= 0.86;
       if (sw.x < cx - limX) { sw.x = cx - limX; sw.vx *= -0.3; }
       if (sw.x > cx + limX) { sw.x = cx + limX; sw.vx *= -0.3; }
-      if (sw.y < cy - limY) { sw.y = cy - limY; sw.vy *= -0.3; }
-      if (sw.y > cy + limY) { sw.y = cy + limY; sw.vy *= -0.3; }
+      if (sw.y < limYTop) { sw.y = limYTop; sw.vy *= -0.3; }
+      if (sw.y > limYBot) { sw.y = limYBot; sw.vy *= -0.3; }
     }
 
     // 已爆开或揉成一团的部位，旧壳裂纹自然隐退剥落（绝不残留白蜘蛛网悬空！）
@@ -1873,33 +1893,46 @@ const ToySquishy = (() => {
       cg.x += cg.vx; cg.y += cg.vy; cg.vx *= 0.89; cg.vy *= 0.89;
       if (bagged) {
         cg.x = Math.max(cx - limX, Math.min(cx + limX, cg.x));
-        cg.y = Math.max(cy - limY, Math.min(cy + limY, cg.y));
+        cg.y = Math.max(limYTop, Math.min(limYBot, cg.y));
+      } else if (cg.y > ctrlFloorY - 4) {
+        cg.y = ctrlFloorY - 4; cg.vy = 0;
       }
     }
-    // 袋内持久化黑糖珍珠物理：重力微沉、袋壁弹性碰撞、珍珠间互相挤开滚动（拆袋后自由撒满桌面！）
+    // 袋内/拆袋持久化黑糖珍珠 & 糯玉米粒物理：拆袋后精准落停并自然堆叠在底部功能框正上方（绝不掉进功能框后面！）
     if (bagBobas.length) {
-      const bLimX = bagged ? limX - 6 : W * 0.46;
-      const bLimY = bagged ? limY - 6 : H * 0.42;
+      const bMinX = bagged ? (cx - limX + 6) : 16;
+      const bMaxX = bagged ? (cx + limX - 6) : (W - 16);
+      const bMinY = bagged ? (limYTop + 6) : 88;
+      const bMaxY = bagged ? (limYBot - 6) : (ctrlFloorY - 8);
       for (const bp of bagBobas) {
-        bp.vy += 0.16;
+        bp.vy += 0.28;
         bp.x += bp.vx; bp.y += bp.vy;
-        bp.vx *= 0.94; bp.vy *= 0.94;
-        if (bp.x < cx - bLimX) { bp.x = cx - bLimX; bp.vx = Math.abs(bp.vx) * 0.55; }
-        if (bp.x > cx + bLimX) { bp.x = cx + bLimX; bp.vx = -Math.abs(bp.vx) * 0.55; }
-        if (bp.y < cy - bLimY) { bp.y = cy - bLimY; bp.vy = Math.abs(bp.vy) * 0.45; }
-        if (bp.y > cy + bLimY) { bp.y = cy + bLimY; bp.vy = -Math.abs(bp.vy) * 0.42; bp.vx *= 0.92; }
+        bp.vx *= 0.96; bp.vy *= 0.96;
+        if (bp.x < bMinX + bp.r) { bp.x = bMinX + bp.r; bp.vx = Math.abs(bp.vx) * 0.55; }
+        if (bp.x > bMaxX - bp.r) { bp.x = bMaxX - bp.r; bp.vx = -Math.abs(bp.vx) * 0.55; }
+        if (bp.y < bMinY + bp.r) { bp.y = bMinY + bp.r; bp.vy = Math.abs(bp.vy) * 0.45; }
+        if (bp.y > bMaxY - bp.r) {
+          bp.y = bMaxY - bp.r;
+          bp.vy = Math.abs(bp.vy) > 1.2 ? -Math.abs(bp.vy) * 0.36 : 0;
+          bp.vx *= 0.90;
+        }
       }
-      for (let i = 0; i < bagBobas.length; i++) {
-        const a = bagBobas[i];
-        for (let j = i + 1; j < bagBobas.length; j++) {
-          const b = bagBobas[j];
-          const dx = b.x - a.x, dy = b.y - a.y, minD = a.r + b.r;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < minD * minD && d2 > 0.01) {
-            const d = Math.sqrt(d2), ov = (minD - d) * 0.42;
-            const ux = dx / d, uy = dy / d;
-            a.x -= ux * ov; a.y -= uy * ov; b.x += ux * ov; b.y += uy * ov;
+      for (let iter = 0; iter < 2; iter++) {
+        for (let i = 0; i < bagBobas.length; i++) {
+          const a = bagBobas[i];
+          for (let j = i + 1; j < bagBobas.length; j++) {
+            const b = bagBobas[j];
+            const dx = b.x - a.x, dy = b.y - a.y, minD = a.r + b.r;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < minD * minD && d2 > 0.01) {
+              const d = Math.sqrt(d2), ov = (minD - d) * 0.48;
+              const ux = dx / d, uy = dy / d;
+              a.x -= ux * ov; a.y -= uy * ov; b.x += ux * ov; b.y += uy * ov;
+            }
           }
+          if (a.x < bMinX + a.r) a.x = bMinX + a.r;
+          if (a.x > bMaxX - a.r) a.x = bMaxX - a.r;
+          if (a.y > bMaxY - a.r) a.y = bMaxY - a.r;
         }
       }
     }
@@ -2570,7 +2603,8 @@ const ToySquishy = (() => {
       txt = en ? 'Press deep & watch slow rebound 🥐' : '用力按压 · 看松软面包慢慢回弹 🥐';
     }
     if (!txt) return;
-    const py = Math.min(H - 12, by + bh + fh + 22);
+    const floorCap = getControlPanelFloorY();
+    const py = Math.min(floorCap - (bagged ? 16 : 36), by + bh + fh + 22);
     ctx.save();
     ctx.font = '600 12.5px -apple-system, "PingFang SC", sans-serif';
     ctx.textAlign = 'center';

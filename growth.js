@@ -274,7 +274,7 @@ const PopGrowth = (() => {
             <div class="earn-ic">🎬</div>
             <div class="earn-info">
               <b>${tr('看 1 次免费激励广告 <i>推荐</i>', 'Watch Rewarded Video <i>Best</i>')}</b>
-              <small>${tr(`立得 <b>+${AD_COINS_REWARD} 💎</b>，足够再畅玩 3~6 局！`, `Earn <b>+${AD_COINS_REWARD} 💎</b> instantly for 3–6 more plays!`)}</small>
+              <small>${tr(`立得 <b>+${AD_COINS_REWARD} 💎</b>，加速永久解锁限定玩具与特效！`, `Earn <b>+${AD_COINS_REWARD} 💎</b> toward Exclusive toys & FX props!`)}</small>
             </div>
             <button class="shop-btn buy" id="adFreeCoinsBtn">+${AD_COINS_REWARD}💎</button>
           </div>

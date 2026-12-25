@@ -53,6 +53,7 @@
             return EXACT[t] || fallbackReplace(t);
           });
         }
+        res = res.replace(/["“”]?[「」]["“”]?/g, '"').replace(/""+/g, '"');
         const out = lead + res + trail;
         cache.set(str, out);
         return out;

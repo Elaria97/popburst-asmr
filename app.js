@@ -85,15 +85,15 @@
     { id: 'ice_sheet', cat: 'ice', toy: 'ice', sub: 'sheet', name: '踩碎薄冰面', desc: '咔嚓踩裂冰湖薄冰 · 落水涟漪', tag: '薄冰', bg: 'linear-gradient(145deg,#DBEAFE,#BFDBFE)', img: 'assets/cv_ice_sheet.webp', cover: true, playCost: 10 },
     { id: 'mk_palette', cat: 'ice', toy: 'makeup', sub: 'palette', name: '刮珠光眼影', desc: '金属刮刀刮穿露铁皮 · 珠光粉', tag: '刮彩妆', bg: 'linear-gradient(145deg,#FCE7F3,#F5D0C5)', img: 'assets/cv_mk_palette.webp', cover: true, playCost: 15 },
 
-    // --- 🔥 篝火 · 烛火 · 自然（8 款 · 限定熔金第3位、多巴胺键盘第5位即见！）---
+    // --- 🔥 篝火 · 烛火 · 自然（8 款 · 限定多巴胺键盘第3位即见，熔金锻银烧璃置本系列末尾）---
     { id: 'campfire', cat: 'cyber', toy: 'fire', name: '炉火噼啪听火', desc: '5种纯柴火噼啪 · 可开粉噪音', tag: '助眠', bg: 'linear-gradient(145deg,#221510,#120B08)', img: 'assets/cv_campfire.webp', cover: true, dark: true, playCost: 10 },
     { id: 'nature_env', cat: 'cyber', toy: 'nature_env', name: '自然白噪音', desc: '雨窗开关 · 花田/雪夜/小溪/海浪', tag: '6景助眠', bg: 'linear-gradient(145deg,#18283B,#0E1826)', img: 'assets/cv_nature.webp', cover: true, dark: true, playCost: 10 },
-    { id: 'ex_forge', cat: 'cyber', toy: 'extra', sub: 'forge', name: '熔金锻银烧璃', desc: '蓝焰熔金倒模 · 精雕招财猫/金条', tag: '限定', bg: 'linear-gradient(145deg,#1C1917,#451A03)', img: 'assets/cv_ex_forge.webp', cover: true, dark: true, isNew: true, adLock: true, unlockCost: 150 },
-    { id: 'candle_asmr', cat: 'cyber', toy: 'candle_asmr', name: '划火柴点烛', desc: '划燃木火柴 · 竹片芯噼啪火星', tag: '助眠', bg: 'linear-gradient(145deg,#241710,#120B08)', img: 'assets/cv_candle.webp', cover: true, dark: true, playCost: 10 },
     { id: 'cyber', cat: 'cyber', toy: 'cyber', name: '多巴胺键盘', desc: '麻将音轴 · 磁吸推牌旋钮', tag: '限定', bg: 'linear-gradient(145deg,#181D2C,#0E121E)', img: 'assets/cv_cyber.webp', cover: true, dark: true, adLock: true, unlockCost: 140, playCost: 20 },
+    { id: 'candle_asmr', cat: 'cyber', toy: 'candle_asmr', name: '划火柴点烛', desc: '划燃木火柴 · 竹片芯噼啪火星', tag: '助眠', bg: 'linear-gradient(145deg,#241710,#120B08)', img: 'assets/cv_candle.webp', cover: true, dark: true, playCost: 10 },
     { id: 'muyu', cat: 'cyber', toy: 'muyu', name: '禅意手作木鱼', desc: '6 材质拟音 · 功德 +1 静心', tag: '静心', bg: 'linear-gradient(145deg,#F5EFE6,#E6DAC8)', img: 'assets/cv_muyu.webp', cover: true, playCost: 10 },
     { id: 'sen_bell', cat: 'cyber', toy: 'sensory', sub: 'bell', name: '清脆立体摇铃', desc: '果壳摇铃/贝壳风铃/樱花风铃/铜铃', tag: '7款铃', bg: 'linear-gradient(145deg,#F7EFE4,#E8DBC8)', img: 'assets/cv_bell.webp', cover: true, playCost: 10 },
     { id: 'ex_hourglass', cat: 'cyber', toy: 'extra', sub: 'hourglass', name: '星辰流沙漏', desc: '4 材质慢流音效 · 倾斜/磁铁控沙', tag: '助眠', bg: 'linear-gradient(145deg,#1E1B4B,#312E81)', img: 'assets/cv_ex_hourglass.webp', cover: true, dark: true, isNew: true, playCost: 10 },
+    { id: 'ex_forge', cat: 'cyber', toy: 'extra', sub: 'forge', name: '熔金锻银烧璃', desc: '蓝焰熔金倒模 · 精雕招财猫/金条', tag: '限定', bg: 'linear-gradient(145deg,#1C1917,#451A03)', img: 'assets/cv_ex_forge.webp', cover: true, dark: true, isNew: true, adLock: true, unlockCost: 150 },
 
     // --- 🌹 仿真鲜花碾碎馆（4 款 · 蓝紫绣球花第3位限定即见！）---
     { id: 'fl_rose', cat: 'flower', toy: 'flower', sub: 'rose', name: '红丝绒玫瑰', desc: '实拍鲜玫瑰 · 榨出红汁', tag: '实拍花', bg: 'linear-gradient(145deg,#FFE4E9,#F8C2CE)', img: 'assets/fl_rose.webp' },

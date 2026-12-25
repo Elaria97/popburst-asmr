@@ -57,11 +57,11 @@
     { id: 'sl_glass', cat: 'slice', toy: 'slice', sub: 'glass', name: '琉璃玻璃块', desc: '折射棱镜 · 叮咔脆响', tag: '玻璃', bg: 'linear-gradient(145deg,#273142,#1B2230)', img: 'assets/cv_glass_block.webp', cover: true, dark: true },
     { id: 'sl_fruits', cat: 'slice', toy: 'slice', sub: 'watermelon', name: '3D 鲜果自由切', desc: '9 款鲜果二级分类 · 爆汁/拉丝/水晶', tag: '9款鲜果', bg: 'linear-gradient(145deg,#FFE4E9,#C8F5D4)', img: 'assets/fr_watermelon.webp', playCost: 15 },
 
-    // --- ⚡ 烧脑闯关 & 清洁合成馆（5 款 · 鸭子搭桥第1、合成大西瓜第2、拧螺丝救萌鸭第3、限定深度清洁第4）---
-    { id: 'ch_bridge', cat: 'challenge', toy: 'challenge', sub: 'bridge', name: '悬崖搭桥挑战', desc: '长按伸杆搭竹桥 · 侧视萌鸭无尽闯关', tag: '热门',   bg: 'linear-gradient(145deg,#E0F2FE,#FEF08A)', img: 'assets/cv_ch_bridge.webp', cover: true, isNew: true, playCost: 15 },
+    // --- ⚡ 烧脑闯关 & 清洁合成馆（海外 V9.0.6 优化：深度清洁免费#1 -> 合成大西瓜#2 -> 悬崖搭桥#3 -> 拧螺丝#4 -> 糖果分类#5）---
+    { id: 'ch_clean',  cat: 'challenge', toy: 'challenge', sub: 'clean',  name: '深度清洁修复', desc: '刮泥/刷泡/高压水枪 · 4件写实好物翻新', tag: '王牌', bg: 'linear-gradient(145deg,#E0F2FE,#BAE6FD)', img: 'assets/cv_ch_clean.webp',  cover: true, isNew: true, playCost: 15 },
     { id: 'ch_merge',  cat: 'challenge', toy: 'challenge', sub: 'merge',  name: '合成大西瓜',   desc: '写实爆汁鲜果滚落 · 10 阶连合大瓜', tag: '上头',   bg: 'linear-gradient(145deg,#FEF9C3,#FDE68A)', img: 'assets/cv_ch_merge.webp',  cover: true, isNew: true, playCost: 10 },
+    { id: 'ch_bridge', cat: 'challenge', toy: 'challenge', sub: 'bridge', name: '悬崖搭桥挑战', desc: '长按伸杆搭竹桥 · 侧视萌鸭无尽闯关', tag: '热门',   bg: 'linear-gradient(145deg,#E0F2FE,#FEF08A)', img: 'assets/cv_ch_bridge.webp', cover: true, isNew: true, playCost: 15 },
     { id: 'ch_screw',  cat: 'challenge', toy: 'challenge', sub: 'screw',  name: '拧螺丝救萌鸭', desc: '3D 亚克力多层锁板 · 6 关烧脑救援', tag: '烧脑',   bg: 'linear-gradient(145deg,#FFF3DC,#FDE0A6)', img: 'assets/cv_ch_screw.webp',  cover: true, isNew: true, playCost: 15 },
-    { id: 'ch_clean',  cat: 'challenge', toy: 'challenge', sub: 'clean',  name: '深度清洁修复', desc: '刮泥/刷泡/高压水枪 · 4件写实好物翻新', tag: '限定', bg: 'linear-gradient(145deg,#E0F2FE,#BAE6FD)', img: 'assets/cv_ch_clean.webp',  cover: true, isNew: true, adLock: true, unlockCost: 100, playCost: 15 },
     { id: 'ch_sort',   cat: 'challenge', toy: 'challenge', sub: 'sort',   name: '糖果挑拣分类', desc: '法式玻璃罐手作糖 · 6关盲层挑战',   tag: '益智',   bg: 'linear-gradient(145deg,#FCE7F3,#E9D5FF)', img: 'assets/cv_ch_sort.webp',   cover: true, isNew: true, playCost: 10 },
 
     // --- 💥 液压 · 泡泡 · 弹弓（10 款 · 限定100T液压机第3位、巨型气球第5位、弹弓第7位高曝光！）---
@@ -103,7 +103,7 @@
   ];
 
   const SEC_META = {
-    challenge: { title: '⚡ 烧脑闯关 & 清洁合成馆', sub: '合成大西瓜 · 深度清洁 · 悬崖搭桥 · 糖果分类 · 拧螺丝', accent: '#8B5CF6' },
+    challenge: { title: '⚡ 烧脑闯关 & 清洁合成馆', sub: '深度清洁 · 合成大西瓜 · 悬崖搭桥 · 拧螺丝 · 糖果分类', accent: '#8B5CF6' },
     squishy:   { title: '🍓 脆皮捏捏 & 冰晶壳', sub: '19 款高拟真手作实拍 · 冰晶/薄蜡/珍珠/拉丝', accent: '#FF5C85' },
     ocd:       { title: '🌿 写实美食 & 强迫症馆', sub: '冰糖葫芦 · 手剥玉米 · 爆米花 · 火漆印章 · 撕胶带', accent: '#16A34A' },
     slice:     { title: '🔪 星球切面 & 3D鲜果', sub: '砍地球/月球 · 9 款鲜果自由切 · 肥皂 · 切橡皮', accent: '#0EA5E9' },
@@ -309,10 +309,14 @@
     const found = CATALOG_BY_TOY_SUB.get(`${toyId}:${subId}`);
     if (found && (!activeCard || activeCard.id !== found.id)) {
       if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('switch');
-      if (activeCard && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge');
+      if (activeCard && !window._sdkToyEnded && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge'); }
       activeCard = found;
       window._sdkToyOpenTs = Date.now();
-      if (found.toy !== 'challenge' && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(found.cat || 'toy', found.id);
+      window._sdkToyEnded = false;
+      if (typeof window.PopOverseasSDK !== 'undefined') {
+        window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + found.id);
+        if (found.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(found.cat || 'toy', found.id);
+      }
       syncFavUI();
       recordPlayOpen(found.id);
       if (typeof PopAnalytics !== 'undefined') {
@@ -851,6 +855,7 @@
     if (!card) return;
     if (!PopGrowth.isUnlocked(card)) {
       ASMR.ratchetTick(2, 0);
+      if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.lockedToyClicked) window.PopOverseasSDK.lockedToyClicked(card.id, card.unlockCost || 120, PopGrowth.coins);
       PopGrowth.showUnlockChoice(card, {
         onUnlocked: (freeFirst) => {
           markShelfDirty();
@@ -959,7 +964,7 @@
   function openCard(cardId) {
     releaseAllInput();
     if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('switch');
-    if (curScreen === 'play' && activeCard && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge');
+    if (curScreen === 'play' && activeCard && !window._sdkToyEnded && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge'); }
     if (active && active.onExit) active.onExit();
     const card = CATALOG_BY_ID.get(cardId) || CATALOG[0];
     const toy = card && TOYS[card.toy];
@@ -991,7 +996,9 @@
     syncScore(true);
     syncFavUI();
     window._sdkToyOpenTs = Date.now();
+    window._sdkToyEnded = false;
     if (typeof window.PopOverseasSDK !== 'undefined') {
+      window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + card.id);
       window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
       if (card.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(card.cat || 'toy', card.id);
     }
@@ -1001,7 +1008,8 @@
   function backToLobby() {
     ASMR.ratchetTick(0, 0);
     if (typeof window.PopOverseasSDK !== 'undefined') {
-      if (activeCard && window.PopOverseasSDK.toySessionEnd) window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'back', activeCard.toy === 'challenge');
+      if (activeCard && !window._sdkToyEnded && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'back', activeCard.toy === 'challenge'); }
+      window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('lobby');
       window.PopOverseasSDK.gameplayStop && window.PopOverseasSDK.gameplayStop(false);
       window.PopOverseasSDK.maybeShowInterstitial && window.PopOverseasSDK.maybeShowInterstitial('back_to_lobby');
     }
@@ -1153,6 +1161,7 @@
   }
   cv.addEventListener('pointerdown', e => {
     if (curScreen !== 'play') return;
+    if (activeCard && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.markInteraction) window.PopOverseasSDK.markInteraction(activeCard.id, activeCard.cat);
     e.preventDefault();
     ASMR.unlock(); $('#audioTip').classList.add('hide');
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1740,6 +1749,7 @@
   });
   window.addEventListener('pagehide', () => {
     pageHidden = true;
+    if (curScreen === 'play' && activeCard && !window._sdkToyEnded && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'unload', activeCard.toy === 'challenge'); }
     stopLoop();
     releaseAllInput();
     saveScore(true);
@@ -1796,6 +1806,7 @@
   syncScore(false);
   syncAudioBtns();
   renderShelf();
+  if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.lobbyReady) window.PopOverseasSDK.lobbyReady(CATALOG.length);
   const qs = new URLSearchParams(location.search);
   const qToy = qs.get('toy');
   if (qToy) openCard(qToy);

@@ -89,7 +89,7 @@ const PopI18n = (() => {
 
   const SEC_EN = {
     new:       { title: '🌟 New Arrivals', sub: '12 brand-new 3D ASMR toys & puzzle challenges' },
-    challenge: { title: '⚡ Brain Puzzles & Makeover', sub: 'Watermelon Merge · Deep Clean · Cliff Bridge · Candy Sort · Screw Rescue' },
+    challenge: { title: '⚡ Brain Puzzles & Makeover', sub: 'Deep Clean · Merge Watermelon · Cliff Bridge · Screw Rescue · Candy Sort' },
     squishy:   { title: '🍓 Crispy Squishies & Slime', sub: '19 tactile squishies · wax shell, boba & gelato slime' },
     ocd:       { title: '🌿 Satisfying Kitchen & Crafts', sub: 'Tanghulu · Corn Peel · Tape Unbox · Popcorn · Wax Seal' },
     slice:     { title: '🔪 Slice Planets & 3D Fruit', sub: '9 Juicy Fruits · Slice Earth/Moon · Soap Curls · Eraser Slice' },

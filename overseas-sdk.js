@@ -1,12 +1,12 @@
 /* PopBurst ASMR · Overseas Platform SDK Adapter (YouTube Playables / Playgama Bridge v2 / CrazyGames v3 / Poki SDK)
- * Includes Revenue-Optimized Ad Pacing & Playgama Telemetry (V9.0.5):
+ * Includes Revenue-Optimized Ad Pacing & Playgama Telemetry v1.2.0 (V9.0.6):
  * - Natural-breakpoint Interstitial/Midgame ads (90s initial grace + 150s cooldown, zero launch spam)
  * - Rewarded Video ads across all 4 portals
- * - Playgama Bridge v2 custom analytics (first_toy_opened, toy_session_ended, puzzle_outcome, shop_opened, unlock_toy) + level_started/completed/failed
+ * - Playgama Bridge v2 gameVersion tagging, 30s aggregated performance_sample, onboarding funnel (lobby_ready, first_toy_opened, first_interaction, locked_toy_clicked), puzzle_outcome, toy_session_ended (incl. pagehide unload), shop_opened, unlock_toy
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.5';
+  const BUILD_VERSION = '9.0.6';
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
   const FIRST_AD_GRACE_MS = 90 * 1000;   // Never interrupt first 90s of onboarding
@@ -14,12 +14,16 @@ window.PopOverseasSDK = (() => {
   let lastInterstitialTs = 0;
   let lastToyEnterTs = 0;
   let adBusy = false;
-  let ytReadySent = false, cgInited = false, pgInited = false, pokiInited = false;
+  let ytReadySent = false, cgInited = false, pgInited = false, pgReady = false, pokiInited = false;
   let inGameplay = false;
+  let lobbyReadyTracked = false;
   let firstToyTracked = false;
+  let firstInteractionTracked = false;
+  let activeScene = 'lobby';
   let activeLevel = null;
   let lastLevelStartKey = '';
   let lastLevelStartTs = 0;
+  const pendingEvents = [];
   let cgGameplayActive = false;
   let cgPendingStopTimer = null;
   let cgPendingStartTimer = null;
@@ -43,13 +47,120 @@ window.PopOverseasSDK = (() => {
     return out;
   }
 
-  function trackEvent(eventName, data) {
-    if (!eventName || typeof eventName !== 'string') return;
+  function sendBridgeEvent(eventName, payload) {
     try {
       if (typeof window.bridge !== 'undefined' && window.bridge && window.bridge.analytics && window.bridge.analytics.send) {
-        window.bridge.analytics.send(eventName, sanitizeFlatData(data));
+        window.bridge.analytics.send(eventName, payload);
+        return true;
       }
     } catch (_) {}
+    return false;
+  }
+
+  function flushPendingEvents() {
+    while (pendingEvents.length > 0) {
+      const [ev, data] = pendingEvents.shift();
+      sendBridgeEvent(ev, data);
+    }
+  }
+
+  function trackEvent(eventName, data) {
+    if (!eventName || typeof eventName !== 'string') return;
+    const payload = sanitizeFlatData(data);
+    if (platform === 'playgama' && !pgReady) {
+      if (pendingEvents.length < 24) pendingEvents.push([eventName, payload]);
+      return;
+    }
+    sendBridgeEvent(eventName, payload);
+  }
+
+  function setScene(scene) {
+    if (scene) activeScene = String(scene);
+  }
+
+  function lobbyReady(totalToys) {
+    if (lobbyReadyTracked) return;
+    lobbyReadyTracked = true;
+    const vw = window.innerWidth || 0;
+    const vh = window.innerHeight || 0;
+    const lang = (typeof PopI18n !== 'undefined' && PopI18n.getLang) ? PopI18n.getLang() : 'en';
+    trackEvent('lobby_ready', {
+      viewport_w: vw,
+      viewport_h: vh,
+      is_landscape: vw > vh,
+      total_toys: Number(totalToys) || 78,
+      lang: String(lang || 'en'),
+      sec_since_boot: Math.max(0, Math.round((Date.now() - bootTs) / 1000)),
+    });
+  }
+
+  function lockedToyClicked(toyId, unlockCost, coins) {
+    if (!toyId) return;
+    trackEvent('locked_toy_clicked', {
+      toy_id: String(toyId),
+      unlock_cost: Number(unlockCost) || 0,
+      coins: Number(coins) || 0,
+    });
+  }
+
+  function markInteraction(toyId, cat) {
+    if (firstInteractionTracked || !toyId) return;
+    firstInteractionTracked = true;
+    const now = Date.now();
+    trackEvent('first_interaction', {
+      toy_id: String(toyId),
+      cat: String(cat || 'toy'),
+      sec_since_open: Math.max(0, Math.round((now - (lastToyEnterTs || bootTs)) / 1000)),
+      sec_since_boot: Math.max(0, Math.round((now - bootTs) / 1000)),
+    });
+  }
+
+  // Canonical 30s aggregated performance_sample collector (Playgama Telemetry Guide v1.2.0)
+  let perfStarted = false;
+  function startPerfSampler() {
+    if (perfStarted || typeof requestAnimationFrame !== 'function') return;
+    perfStarted = true;
+    let lastTs = 0;
+    let winStart = performance.now();
+    let frames = [];
+    let totalMs = 0;
+    let slow50 = 0;
+    const tick = (now) => {
+      if (document.hidden) {
+        lastTs = 0;
+      } else if (lastTs > 0) {
+        const dt = now - lastTs;
+        if (dt > 0 && dt < 1000) {
+          if (frames.length < 2400) frames.push(dt);
+          totalMs += dt;
+          if (dt > 50) slow50 += 1;
+        }
+      }
+      if (!document.hidden) lastTs = now;
+      if (now - winStart >= 30000) {
+        const n = frames.length;
+        if (n >= 15 && totalMs > 0) {
+          frames.sort((a, b) => a - b);
+          const p95 = frames[Math.min(n - 1, Math.floor(n * 0.95))];
+          const avgFps = Math.round((1000 / (totalMs / n)) * 10) / 10;
+          trackEvent('performance_sample', {
+            avg_fps: avgFps,
+            p95_frame_ms: Math.round(p95 * 10) / 10,
+            slow_frames_gt_50ms: slow50,
+            sample_frames: n,
+            scene: activeScene,
+            viewport_w: window.innerWidth || 0,
+            viewport_h: window.innerHeight || 0,
+          });
+        }
+        winStart = now;
+        frames = [];
+        totalMs = 0;
+        slow50 = 0;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 
   function sendPlatformMsg(name, options) {
@@ -199,7 +310,10 @@ window.PopOverseasSDK = (() => {
     if (pgInited || typeof window.bridge === 'undefined' || !window.bridge) return;
     pgInited = true;
     try {
+      try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       if (window.bridge.initialize) await window.bridge.initialize();
+      pgReady = true;
+      flushPendingEvents();
       if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean' && !window.bridge.platform.isAudioEnabled) {
         safeAudioMute(true);
       }
@@ -216,7 +330,10 @@ window.PopOverseasSDK = (() => {
         window.bridge.platform.on('pause_state_changed', p => (p ? safeAudioPause() : safeAudioResume()));
         window.bridge.platform.on('audio_state_changed', enabled => safeAudioMute(!enabled));
       }
-    } catch (_) {}
+    } catch (_) {
+      pgReady = true;
+      flushPendingEvents();
+    }
   }
 
   async function initPoki() {
@@ -466,7 +583,7 @@ window.PopOverseasSDK = (() => {
     return false;
   }
 
-  function boot() { applyPlatformUiPolicy(); initYouTube(); initCrazyGames(); initPlaygama(); initPoki(); }
+  function boot() { applyPlatformUiPolicy(); initYouTube(); initCrazyGames(); initPlaygama(); initPoki(); startPerfSampler(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 
@@ -478,6 +595,10 @@ window.PopOverseasSDK = (() => {
     maybeShowInterstitial,
     showRewardedAd,
     trackEvent,
+    setScene,
+    lobbyReady,
+    lockedToyClicked,
+    markInteraction,
     levelStart,
     levelComplete,
     levelFail,

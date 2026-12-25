@@ -52,6 +52,7 @@ const ToyChallenge = (() => {
   let brShield = false;
   let brGrowT = 0;
   let brLoseT = 0;
+  let brTapTipT = 0;
   let brClouds = [];
 
   function getBridgeGroundY() { return Math.min(H - 165, Math.max(415, H * 0.67)); }
@@ -76,6 +77,7 @@ const ToyChallenge = (() => {
     brShield = false;
     brGrowT = 0;
     brLoseT = 0;
+    brTapTipT = 0;
     const p0 = { x: 26, w: 78, bullX: 65 };
     const p1 = spawnNextPlatform(p0);
     const p2 = spawnNextPlatform(p1);
@@ -116,6 +118,7 @@ const ToyChallenge = (() => {
     brLastTickLen = 0;
     brGrowT = 0;
     brLoseT = 0;
+    brTapTipT = 0;
     brRevived = true;
     try { ASMR.giftFanfare(0); } catch (_) {}
     host && host.toast && host.toast('🪽 原地复活成功！看准距离再长按伸杆！', 2000);
@@ -123,6 +126,7 @@ const ToyChallenge = (() => {
   }
 
   function updateBridge(dt) {
+    if (brTapTipT > 0) brTapTipT = Math.max(0, brTapTipT - dt);
     for (const c of brClouds) {
       c.x -= c.spd * dt;
       if (c.x < -c.w - 20) c.x = W + 40;
@@ -596,13 +600,18 @@ const ToyChallenge = (() => {
 
     // 按住提示气泡（仅开局首关显示，动态测量文本宽度确保英文与中文均完整包裹零溢出）
     if (brPhase === 'idle' && brScore === 0) {
-      const tipMsg = '👇 长按屏幕伸长桥杆，松手放桥！';
+      const tipMsg = brTapTipT > 0 ? '👆 按住不放伸长桥杆，松手搭桥！' : '👇 长按屏幕伸长桥杆，松手放桥！';
       ctx.font = 'bold 12.5px sans-serif';
       const tipW = Math.min(W - 20, Math.max(208, ctx.measureText(tipMsg).width + 32));
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      const pulse = brTapTipT > 0 ? (0.85 + Math.sin(nowT * 10) * 0.15) : 1;
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = brTapTipT > 0 ? '#FEF3C7' : 'rgba(255,255,255,0.92)';
       ctx.beginPath(); ctx.roundRect(W * 0.5 - tipW * 0.5, gy - 116, tipW, 34, 17); ctx.fill();
-      ctx.fillStyle = '#7C3AED'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (brTapTipT > 0) { ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.fillStyle = brTapTipT > 0 ? '#B45309' : '#7C3AED'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(tipMsg, W * 0.5, gy - 99, tipW - 18);
+      ctx.restore();
     }
 
     // 坠崖失败居中提示卡片（严格水平/视觉居中，绝不偏左或被刘海/底栏遮挡！）
@@ -1786,14 +1795,31 @@ const ToyChallenge = (() => {
   let mgBalls = [], mgSplashes = [], mgCurTier = 0, mgNextTier = 1, mgAimX = 195, mgDragging = false, mgDropCool = 0, mgScore = 0, mgDangerT = 0, mgState = 'play';
 
   function getMergeJar() {
-    const jw = Math.min(W - 30, 344), jh = Math.min(H - 302, 396);
-    const x = (W - jw) * 0.5, y = Math.max(164, H - 134 - jh);
-    return { x, y, w: jw, h: jh, dangerY: y + 54 };
+    const compact = H < 580;
+    const scoreY = compact ? 74 : 86;
+    const scoreH = compact ? 30 : 36;
+    const evoY = scoreY + scoreH + 4;
+    const evoH = compact ? 22 : 28;
+    const topY = evoY + evoH + 8;
+    const botPad = compact ? 46 : 78;
+    const availH = Math.max(210, H - topY - botPad);
+    const jh = Math.min(availH, 420);
+    const jw = Math.min(W - 30, 344);
+    const x = (W - jw) * 0.5;
+    const y = Math.max(topY, H - botPad - jh);
+    const fScale = Math.max(0.62, Math.min(1, jh / 360));
+    const dangerGap = Math.round(44 * fScale);
+    return { x, y, w: jw, h: jh, dangerY: y + dangerGap, fScale, scoreY, scoreH, evoY, evoH };
+  }
+
+  function mergeFruitR(tier, jar) {
+    const sc = (jar && jar.fScale) || 1;
+    return Math.round(FRUITS[tier].r * sc * 10) / 10;
   }
 
   function initMerge() {
     preloadFruitImgs();
-    mgBalls = []; mgSplashes = []; mgCurTier = 0; mgNextTier = 1; mgAimX = W * 0.5;
+    mgBalls = []; mgSplashes = []; mgCurTier = 0; mgNextTier = 0; mgAimX = W * 0.5;
     mgDragging = false; mgDropCool = 0; mgScore = 0; mgDangerT = 0; mgState = 'play';
     if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart('challenge_merge', '1');
     host && host.refreshUI && host.refreshUI();
@@ -1809,9 +1835,9 @@ const ToyChallenge = (() => {
 
   function dropMergeFruit(x) {
     if (mgState !== 'play' || mgDropCool > 0) return;
-    const jar = getMergeJar(), f = FRUITS[mgCurTier];
-    const cx = Math.max(jar.x + f.r + 5, Math.min(jar.x + jar.w - f.r - 5, x));
-    mgBalls.push({ tier: mgCurTier, x: cx, y: jar.y + 18, vx: (Math.random() - 0.5) * 14, vy: 65, r: f.r, rot: (Math.random() - 0.5) * 0.4, age: 0, squash: 0.22 });
+    const jar = getMergeJar(), r = mergeFruitR(mgCurTier, jar);
+    const cx = Math.max(jar.x + r + 5, Math.min(jar.x + jar.w - r - 5, x));
+    mgBalls.push({ tier: mgCurTier, x: cx, y: jar.y + Math.max(14, r * 0.65), vx: (Math.random() - 0.5) * 14, vy: 65, r, rot: (Math.random() - 0.5) * 0.4, age: 0, squash: 0.22 });
     mgCurTier = mgNextTier; mgNextTier = Math.floor(Math.random() * 4); mgDropCool = 0.38;
     ASMR.pop(1.15, (cx / W) * 2 - 1, false);
   }
@@ -1869,12 +1895,12 @@ const ToyChallenge = (() => {
       if (toMerge.length > 0) {
         mgBalls = mgBalls.filter(b => !b._m);
         for (const [a, b] of toMerge) {
-          const nt = a.tier + 1, nf = FRUITS[nt], mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
-          mgBalls.push({ tier: nt, x: mx, y: my, vx: (a.vx + b.vx) * 0.25, vy: -82, r: nf.r, rot: 0, age: 0.4, squash: 0.36 });
+          const nt = a.tier + 1, nf = FRUITS[nt], nr = mergeFruitR(nt, jar), mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+          mgBalls.push({ tier: nt, x: mx, y: my, vx: (a.vx + b.vx) * 0.25, vy: -82, r: nr, rot: 0, age: 0.4, squash: 0.36 });
           mgScore += nf.pts; ASMR.mergePop(nt, (mx / W) * 2 - 1);
-          spawnJuiceSplash(mx, my, nf.juice, nf.r);
+          spawnJuiceSplash(mx, my, nf.juice, nr);
           host && host.burst && host.burst(mx, my, nf.c1, 14 + nt * 2);
-          host && host.addScore && host.addScore(nf.pts, mx, my - nf.r, `✨ 合出${nf.name}!`, nf.c2);
+          host && host.addScore && host.addScore(nf.pts, mx, my - nr, `✨ 合出${nf.name}!`, nf.c2);
           if (nt === FRUITS.length - 1) {
             ASMR.giftFanfare(0);
             if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_merge', 'watermelon', { puzzle: true, score: mgScore, achievement: true });
@@ -1885,7 +1911,7 @@ const ToyChallenge = (() => {
         host && host.refreshUI && host.refreshUI();
       }
     }
-    if (mgBalls.some(b => b.age > 1.0 && b.y - b.r < jar.dangerY)) {
+    if (mgBalls.some(b => b.age > 1.4 && Math.abs(b.vy) < 95 && b.y - b.r < jar.dangerY)) {
       mgDangerT += dt;
       if (mgDangerT >= 2.5) {
         mgState = 'lose'; ASMR.bombCartoonBoom(0); host && host.shake && host.shake(5);
@@ -1937,6 +1963,14 @@ const ToyChallenge = (() => {
       W = w; H = h;
       clFloorKey = '';
       mgAimX = W * 0.5;
+      if (mgBalls.length > 0) {
+        const jar = getMergeJar();
+        for (const b of mgBalls) {
+          b.r = mergeFruitR(b.tier, jar);
+          b.x = Math.max(jar.x + b.r + 4, Math.min(jar.x + jar.w - b.r - 4, b.x));
+          b.y = Math.min(jar.y + jar.h - b.r - 4, b.y);
+        }
+      }
       if (brPlatforms.length > 0 && brPhase !== 'dropHero' && brPhase !== 'lose') brHero.y = getBridgeGroundY();
     }
   }
@@ -1966,9 +2000,16 @@ const ToyChallenge = (() => {
   function onUp() {
     const id = M().id;
     if (id === 'bridge' && brPhase === 'grow') {
-      // 防止系统误触瞬间取消（<45ms 仅 4px 微点）误判为超短杆直接判死；正常短按/长按照常倒杆过桥！
-      if (brPole.len < 10 && brGrowT < 0.045) {
+      // 首关放宽鼠标单击容错（<170ms 且 <34px 不判坠崖并提示按住不放）；通关后保留 <45ms 防误触
+      const minGrowT = brScore === 0 ? 0.17 : 0.045;
+      const minLen = brScore === 0 ? 34 : 10;
+      if (brPole.len < minLen && brGrowT < minGrowT) {
         brPole.len = 0; brPole.ang = 0; brPhase = 'idle';
+        if (brScore === 0) {
+          brTapTipT = 2.6;
+          try { ASMR.ratchetTick(0, 0); } catch (_) {}
+          host && host.toast && host.toast('👆 按住不放伸长桥杆，松手再放桥！', 1800);
+        }
       } else {
         brPhase = 'fallPole';
       }
@@ -2561,23 +2602,26 @@ const ToyChallenge = (() => {
     for (let sx = 0; sx < W; sx += 38) ctx.fillRect(sx, 0, 19, H);
 
     const jar = getMergeJar();
+    const scoreMidY = jar.scoreY + jar.scoreH * 0.5;
+    const evoMidY = jar.evoY + jar.evoH * 0.5;
     // 2. 顶部计分与「下一个实景鲜果」胶囊
-    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(jar.x, 86, jar.w, 36, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(jar.x, jar.scoreY, jar.w, jar.scoreH, 13); ctx.fill();
     ctx.strokeStyle = '#F5C470'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#9A3412'; ctx.font = 'bold 14px sans-serif';
-    ctx.fillText(`🍉 合成得分：${mgScore}`, jar.x + 14, 104);
+    ctx.fillText(`🍉 合成得分：${mgScore}`, jar.x + 14, scoreMidY);
     ctx.textAlign = 'right'; ctx.font = '600 11.5px sans-serif'; ctx.fillStyle = '#92400E';
-    ctx.fillText('下一个：', jar.x + jar.w - 42, 104);
-    drawRealFruit(ctx, jar.x + jar.w - 22, 104, 13, FRUITS[mgNextTier], 0, 0, true);
+    ctx.fillText('下一个：', jar.x + jar.w - 42, scoreMidY);
+    drawRealFruit(ctx, jar.x + jar.w - 22, scoreMidY, jar.scoreH < 34 ? 11 : 13, FRUITS[mgNextTier], 0, 0, true);
 
     // 3. 10 阶鲜果进化图鉴条（实拍缩略图一眼看清合成路线！）
     ctx.fillStyle = 'rgba(255, 251, 240, 0.85)';
-    ctx.beginPath(); ctx.roundRect(jar.x, 128, jar.w, 28, 12); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(jar.x, jar.evoY, jar.w, jar.evoH, 11); ctx.fill();
     ctx.strokeStyle = 'rgba(217, 119, 6, 0.22)'; ctx.lineWidth = 1; ctx.stroke();
     const stepX = (jar.w - 22) / FRUITS.length;
+    const evoScale = jar.evoH < 26 ? 0.82 : 1;
     for (let i = 0; i < FRUITS.length; i++) {
       const fx = jar.x + 11 + (i + 0.5) * stepX;
-      drawRealFruit(ctx, fx, 142, 8.2 + i * 0.36, FRUITS[i], 0, 0, true);
+      drawRealFruit(ctx, fx, evoMidY, (8.2 + i * 0.36) * evoScale, FRUITS[i], 0, 0, true);
     }
 
     // 4. 立体原木框 + 透明高硼硅玻璃鲜果箱
@@ -2596,10 +2640,11 @@ const ToyChallenge = (() => {
 
     // 顶部瞄准下落导引线 + 待下落实景鲜果
     if (mgState === 'play') {
-      const cf = FRUITS[mgCurTier], ax = Math.max(jar.x + cf.r + 5, Math.min(jar.x + jar.w - cf.r - 5, mgAimX));
+      const cf = FRUITS[mgCurTier], cr = mergeFruitR(mgCurTier, jar), ax = Math.max(jar.x + cr + 5, Math.min(jar.x + jar.w - cr - 5, mgAimX));
+      const dropY = jar.y + Math.max(14, cr * 0.65);
       ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(180,83,9,0.34)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(ax, jar.y + 18); ctx.lineTo(ax, jar.y + jar.h - 6); ctx.stroke(); ctx.restore();
-      drawRealFruit(ctx, ax, jar.y + 18, cf.r, cf, 0, 0, true);
+      ctx.beginPath(); ctx.moveTo(ax, dropY); ctx.lineTo(ax, jar.y + jar.h - 6); ctx.stroke(); ctx.restore();
+      drawRealFruit(ctx, ax, dropY, cr, cf, 0, 0, true);
     }
 
     // 箱内实景鲜果物理堆叠

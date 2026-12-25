@@ -3,7 +3,7 @@
  * - 覆盖：品牌标题、7 大展馆分类、全部 62 款玩具名称/简介/角标、顶部/底部文案、积分商店、解锁弹窗、海报与许愿箱
  */
 const PopI18n = (() => {
-  const LANG_KEY = 'popasmr_lang_v1';
+  const LANG_KEY = 'popasmr_lang_v2';
 
   function detectLang() {
     try {
@@ -15,7 +15,7 @@ const PopI18n = (() => {
       const saved = localStorage.getItem(LANG_KEY);
       if (saved === 'en' || saved === 'zh') return saved;
     } catch (_) {}
-    return 'en'; // Overseas release defaults to pure English (one-tap switch to pure Chinese)
+    return 'en'; // Overseas release defaults to pure English (one-tap switch to Chinese)
   }
 
   let lang = detectLang();
@@ -258,11 +258,14 @@ const PopI18n = (() => {
     setTxt('#audioTip', t('audioTip', '🎧 点击画面开启立体声 ASMR 音效'));
     setTxt('.ad-banner-l b', isEn() ? '🎁 Free Gems · Unlock 16 Exclusive Toys' : '🎁 免费领积分 · 解锁 16 款限定玩具');
     setTxt('#openEarnBtn', isEn() ? 'Free Gems' : '免费领');
-    setTxt('#langToggleBtn', isEn() ? '🌐 EN' : '🌐 中文');
+    setTxt('#langToggleBtn', isEn() ? '🌐 EN ⇄' : '🌐 中 ⇄ EN');
     const lbtn = document.getElementById('langToggleBtn');
-    if (lbtn) lbtn.title = isEn() ? 'Switch Language' : '切换语言';
+    if (lbtn) {
+      lbtn.title = isEn() ? 'Switch Language (EN / ZH)' : '切换语言 · Switch to English';
+      lbtn.setAttribute('data-lang', isEn() ? 'en' : 'zh');
+    }
     setTxt('#pmLangLabel', isEn() ? 'Language' : '切换语言');
-    setTxt('#playLangState', isEn() ? 'EN' : '中文');
+    setTxt('#playLangState', isEn() ? 'EN ⇄' : '中 ⇄ EN');
     setTxt('.ctab[data-cat="challenge"]', isEn() ? '⚡ Puzzles' : '⚡ 烧脑闯关');
     setTxt('.ctab[data-cat="fav"]', isEn() ? '❤️ Favs' : '❤️ 收藏');
     setTxt('#foldAllBtn', isEn() ? 'Expand All ▾' : '全部平铺 ▾');

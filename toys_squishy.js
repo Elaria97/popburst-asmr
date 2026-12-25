@@ -338,7 +338,9 @@ const ToySquishy = (() => {
   function getControlPanelFloorY() {
     let floorY = H - 212;
     try {
-      if (typeof document !== 'undefined') {
+      if (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_DOCK_TOP_LOCAL === 'number' && GameGlobal.__PLAY_DOCK_TOP_LOCAL > 120) {
+        floorY = GameGlobal.__PLAY_DOCK_TOP_LOCAL - 4;
+      } else if (typeof document !== 'undefined') {
         const ctrl = document.getElementById('controls');
         const stg = document.getElementById('stage');
         if (ctrl && stg) {

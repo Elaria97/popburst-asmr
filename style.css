@@ -511,7 +511,11 @@ body.dark .flat-ic.ic-more.open {
 body.dark .play-title-pill { background: rgba(24, 30, 50, 0.84); border-color: rgba(255, 255, 255, 0.15); box-shadow: 0 3px 0 rgba(8, 10, 18, 0.6), 0 6px 16px rgba(0, 0, 0, 0.28); }
 body.dark .play-title-pill b { color: #F4F7FF; }
 body.dark .play-title-pill span { color: #00F5D4; }
-body.dark .play-hint { color: #9BA6C4; }
+body.dark .play-hint {
+  background: rgba(18, 24, 42, 0.76);
+  color: #E6ECF8;
+  border-color: rgba(255, 255, 255, 0.14);
+}
 body.dark .mini-stat { color: #9BA6C4; }
 body.dark .mini-stat b { color: #F4F7FF; }
 
@@ -598,18 +602,28 @@ body.dark .pm-item.off .pm-state { background: rgba(255, 255, 255, 0.12); color:
 
 .play-hint {
   position: absolute;
-  top: 58px; left: 16px; right: 16px;
+  top: 56px; left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 28px);
+  width: fit-content;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 250, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px rgba(45, 34, 24, 0.08);
   text-align: center;
   font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
-  opacity: 0.84;
+  color: #4A3B33;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
   z-index: 15;
 }
+.play-hint:empty { display: none; }
 .audio-tip {
   position: absolute;
   left: 50%; top: 78px;

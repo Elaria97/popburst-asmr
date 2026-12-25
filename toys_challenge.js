@@ -57,6 +57,13 @@ const ToyChallenge = (() => {
   let brTapTipT = 0;
   let brClouds = [];
 
+  function getTopSafeY(fallbackY) {
+    const raw = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_TOP_SAFE_LOCAL === 'number')
+      ? GameGlobal.__PLAY_TOP_SAFE_LOCAL
+      : ((typeof window !== 'undefined' && typeof window.__PLAY_TOP_SAFE_LOCAL === 'number') ? window.__PLAY_TOP_SAFE_LOCAL : 0);
+    return raw > 36 ? Math.max(fallbackY, raw) : fallbackY;
+  }
+
   function getBridgeGroundY() {
     if (H < 440) return Math.min(H - 82, Math.max(175, H * 0.62));
     return Math.min(H - 165, Math.max(415, H * 0.67));
@@ -529,8 +536,9 @@ const ToyChallenge = (() => {
     ctx.quadraticCurveTo(W * 0.88, gy - 54, W + 4, gy - 16);
     ctx.lineTo(W + 4, H + 220); ctx.closePath(); ctx.fill();
 
-    // 顶部大号分数 HUD（手机横屏上移紧凑布局，绝不与下方提示气泡重叠！）
-    const hudY = H < 440 ? 44 : 92, hudH = H < 440 ? 34 : 40;
+    // 顶部大号分数 HUD（自动贴合 H5 提示栏 / 手机横屏 / 微信安全区，绝不与提示条重叠！）
+    const hudH = H < 440 ? 34 : 40;
+    const hudY = getTopSafeY(H < 440 ? 44 : 92);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
     ctx.beginPath(); ctx.roundRect(W * 0.5 - 94, hudY, 188, hudH, hudH * 0.5); ctx.fill();
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -680,36 +688,52 @@ const ToyChallenge = (() => {
     const maxBotY = Math.min(H - botPad, wxDockTop);
 
     if (isLand) {
-      const boardTop = 48;
-      const availH = Math.max(150, maxBotY - boardTop);
-      const scScale = Math.max(0.62, Math.min(0.92, availH / 232));
-      const boardCx = Math.round(W * 0.31);
+      const topSafe = getTopSafeY(48);
+      const bubbleMinY = topSafe + 12;
+      const boardTop = topSafe + 28;
+      const availH = Math.max(145, maxBotY - boardTop);
+      const scScale = Math.max(0.56, Math.min(0.96, (availH * 0.48) / 100, (W * 0.44) / 248));
+      const boardCx = Math.round(W * 0.34);
       const boardCy = boardTop + availH * 0.50;
       const rightCx = Math.round(W * 0.72);
-      const boxW = 104, boxH = 44, boxGap = 14, boxY = 72;
-      const trayW = Math.min(266, Math.round(W * 0.36));
-      const trayX = rightCx - trayW * 0.5, trayY = 124, trayH = 34, waitY = trayY + trayH * 0.5;
-      const duckSz = Math.max(66, Math.min(88, Math.round(maxBotY - (trayY + trayH) - 42)));
-      const duckY = Math.min(maxBotY - duckSz * 0.5 - 4, trayY + trayH + 42 + duckSz * 0.48);
+      const boxW = Math.min(114, Math.max(92, Math.round(W * 0.135)));
+      const boxH = availH < 210 ? 42 : 48;
+      const boxGap = 14;
+      const trayW = Math.min(280, Math.round(W * 0.37));
+      const trayH = availH < 210 ? 32 : 36;
+      const groupH = 12 + 26 + boxH + 16 + trayH;
+      const rightTop = Math.max(topSafe + 8, Math.min(maxBotY - groupH - 4, Math.round(boardCy - groupH * 0.5)));
+      const lblY = rightTop + 11;
+      const boxY = lblY + 26;
+      const trayX = rightCx - trayW * 0.5, trayY = boxY + boxH + 16, waitY = trayY + trayH * 0.5;
+      const duckSz = Math.round(134 * scScale);
       return {
-        isLand: true, maxBotY, scScale, boardCx, boardCy,
-        lblX: rightCx, lblY: 51,
+        isLand: true, maxBotY, scScale, boardCx, boardCy, bubbleMinY,
+        lblX: rightCx, lblY,
         boxCx: rightCx, boxW, boxH, boxGap, boxY,
         trayX, trayY, trayW, trayH, waitY,
-        duckX: rightCx, duckY, duckSz,
+        duckX: boardCx, duckY: boardCy, duckSz,
       };
     }
 
-    const scScale = Math.max(0.76, Math.min(1, (maxBotY - 226) / 220));
-    const boardCx = W * 0.5;
-    const boardCy = Math.max(226 + Math.round(102 * scScale), Math.min(maxBotY - Math.round(102 * scScale), H * 0.55));
+    const topSafe = getTopSafeY(86);
+    const lblY = Math.max(97.5, topSafe + 12);
+    const boxY = lblY + 26.5;
     const trayW = Math.min(W - 44, 420);
+    const trayY = boxY + 58;
+    const waitY = trayY + 18;
+    const bubbleMinY = trayY + 50;
+    const boardTopMin = trayY + 64;
+    const availH = Math.max(150, maxBotY - boardTopMin);
+    const scScale = Math.max(0.68, Math.min(1, availH / 210, (W - 26) / 252));
+    const boardCx = W * 0.5;
+    const boardCy = Math.max(boardTopMin + Math.round(98 * scScale), Math.min(maxBotY - Math.round(98 * scScale), boardTopMin + availH * 0.5));
     return {
-      isLand: false, maxBotY, scScale, boardCx, boardCy,
-      lblX: W * 0.5, lblY: 97.5,
-      boxCx: W * 0.5, boxW: 114, boxH: 52, boxGap: 18, boxY: 124,
-      trayX: (W - trayW) * 0.5, trayY: 182, trayW, trayH: 36, waitY: 200,
-      duckX: W * 0.5, duckY: boardCy, duckSz: Math.round(128 * scScale),
+      isLand: false, maxBotY, scScale, boardCx, boardCy, bubbleMinY,
+      lblX: W * 0.5, lblY,
+      boxCx: W * 0.5, boxW: 114, boxH: 52, boxGap: 18, boxY,
+      trayX: (W - trayW) * 0.5, trayY, trayW, trayH: 36, waitY,
+      duckX: W * 0.5, duckY: boardCy, duckSz: Math.round(132 * scScale),
     };
   }
 
@@ -717,6 +741,7 @@ const ToyChallenge = (() => {
     if (!scBoards.length || !scLayoutSnap) return;
     const L = getScrewLayout();
     const ox = scLayoutSnap.boardCx, oy = scLayoutSnap.boardCy, os = scLayoutSnap.scScale || 1;
+    if (Math.abs(L.boardCx - ox) < 0.5 && Math.abs(L.boardCy - oy) < 0.5 && Math.abs(L.scScale - os) < 0.002) return;
     const k = L.scScale / os;
     for (const b of scBoards) {
       b.x = L.boardCx + (b.x - ox) * k;
@@ -1600,7 +1625,9 @@ const ToyChallenge = (() => {
       ? GameGlobal.__PLAY_DOCK_TOP_LOCAL
       : ((typeof window !== 'undefined' && typeof window.__PLAY_DOCK_TOP_LOCAL === 'number') ? window.__PLAY_DOCK_TOP_LOCAL : 0);
     const wxDockTop = dockTopRaw > 180 ? (dockTopRaw - 14) : (H - 96);
-    const topY = H < 460 ? 82 : 136;
+    const barBy = getTopSafeY(H < 460 ? 44 : 92);
+    const barH = H < 460 ? 34 : 40;
+    const topY = barBy + barH + 10;
     const maxBotY = Math.min(H - (H < 460 ? 64 : 96), wxDockTop);
     const sz = Math.max(128, Math.min(W - 24, maxBotY - topY, 368));
     const y = Math.max(topY, Math.min(maxBotY - sz, topY + (maxBotY - topY - sz) * 0.45));
@@ -1807,8 +1834,11 @@ const ToyChallenge = (() => {
     const wxDockTop = dockTopRaw > 180 ? (dockTopRaw - 18) : (H - 64);
     const maxBotY = Math.min(H - (isLand ? 58 : 64), wxDockTop);
 
+    const soHudY = getTopSafeY(H < 460 ? 44 : 86);
+    const soHudH = H < 460 ? 28 : 32;
+
     if (isLand) {
-      const topY = 82;
+      const topY = soHudY + soHudH + 14;
       const gapX = 12;
       const jw = Math.min(68, Math.floor((W - 44 - gapX * (n - 1)) / Math.max(1, n)));
       const availH = Math.max(110, maxBotY - topY);
@@ -1823,7 +1853,7 @@ const ToyChallenge = (() => {
 
     const row1 = Math.ceil(n / 2), row2 = n - row1, maxCols = Math.max(row1, row2);
     const gapX = 14, jw = Math.min(68, Math.floor((Math.min(W, 560) - 34 - gapX * (maxCols - 1)) / maxCols));
-    const topY = 128;
+    const topY = Math.max(128, soHudY + soHudH + 12);
     const availH = Math.max(210, maxBotY - topY);
     const rowGap = availH < 320 ? 30 : 46;
     const jh = Math.max(90, Math.min(146, Math.floor((availH - rowGap) / 2)));
@@ -1925,7 +1955,7 @@ const ToyChallenge = (() => {
   function getMergeJar() {
     const ultra = H < 460;
     const compact = H < 580;
-    const scoreY = ultra ? 54 : (compact ? 74 : 86);
+    const scoreY = getTopSafeY(ultra ? 50 : (compact ? 74 : 86));
     const scoreH = ultra ? 24 : (compact ? 30 : 36);
     const evoY = scoreY + scoreH + (ultra ? 3 : 4);
     const evoH = ultra ? 18 : (compact ? 22 : 28);
@@ -2113,8 +2143,8 @@ const ToyChallenge = (() => {
         if (brPhase !== 'dropHero' && brPhase !== 'lose') brHero.y = getBridgeGroundY();
         ensureBridgePlatforms();
       }
-      if (scBoards.length > 0) relayoutScrewEntities();
     }
+    if (scBoards.length > 0) relayoutScrewEntities();
   }
 
   function onDown(x, y) {
@@ -2240,6 +2270,7 @@ const ToyChallenge = (() => {
     const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#FFF8EE'); bg.addColorStop(1, '#EFE0CC');
     ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
+    if (scBoards.length > 0) relayoutScrewEntities();
     const L = getScrewLayout();
     const scLbl = `第 ${scLevel}/6 关 · 剩余工具箱 ${scBoxQueue.length + scBoxes.filter(Boolean).length} 个`;
     ctx.font = 'bold 11.5px sans-serif';
@@ -2285,21 +2316,16 @@ const ToyChallenge = (() => {
       if (scWait[i]) drawScrewHead(ctx, wp.x, wp.y, hr - 2, SCREW_COLS[scWait[i].colIdx], false, false);
     }
 
-    // 被困在立体亚克力锁板后的真实 3D 棚拍小鸭！（横屏右侧独立展示不重叠！）
+    // 被困在立体亚克力锁板后的真实 3D 棚拍小鸭（横屏与竖屏统一压在透明锁板正后方！）
     const dcx = L.duckX, dcy = L.duckY, dHalf = L.duckSz * 0.5;
     const hop = scState === 'win' ? -Math.abs(Math.sin(scDuckT * 8)) * (L.isLand ? 16 : 28) : Math.sin(scDuckT * 3) * 3;
     ctx.save(); ctx.translate(dcx, dcy + hop);
     const dIm = getDuckImg();
     if (dIm) { ctx.drawImage(dIm, -dHalf, -dHalf, L.duckSz, L.duckSz); }
     else { ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.arc(0, 6, dHalf * 0.8, 0, Math.PI * 2); ctx.fill(); }
-    const speech = scState === 'win' ? '嘎嘎！得救啦~ 🎉' : (scState === 'lose' ? '救命孔满啦! 😭' : '救救我嘎! 🥺');
-    const spY = -dHalf - (L.isLand ? 16 : Math.round(18 * (L.scScale || 1)));
-    ctx.fillStyle = 'rgba(255,255,255,0.96)'; ctx.beginPath(); ctx.roundRect(-54, spY - 11, 108, 22, 11); ctx.fill();
-    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#B45309'; ctx.font = 'bold 10.5px sans-serif'; ctx.fillText(speech, 0, spY);
     ctx.restore();
 
-    // 立体磨砂厚亚克力挡板（3D 厚度底边 + 玻璃光泽高光 + 阴影）
+    // 立体磨砂厚亚克力挡板（3D 厚度底边 + 玻璃光泽高光 + 阴影，真实覆盖并困住小鸭！）
     for (let bi = 0; bi < scBoards.length; bi++) {
       const b = scBoards[bi]; if (b.gone) continue;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
@@ -2320,6 +2346,27 @@ const ToyChallenge = (() => {
       for (const s of scScrews) { if (s.boardId === b.id && !s.removed) drawScrewHead(ctx, s.x, s.y, 13.5, SCREW_COLS[s.colIdx], isScrewBlocked(s), s.frozen); }
     }
     for (const f of scFlying) drawScrewHead(ctx, f.x, f.y, 13, SCREW_COLS[f.colIdx], false, false);
+
+    // 小鸭求救/获救气泡绘于挡板上层顶端，既保留小鸭被挡板困住的层次感，又绝不被挡板或顶栏遮挡！
+    const speech = scState === 'win' ? '嘎嘎！得救啦~ 🎉' : (scState === 'lose' ? '救命孔满啦! 😭' : '救救我嘎! 🥺');
+    const boardTopEdge = L.boardCy - Math.round(98 * (L.scScale || 1));
+    const spAbsY = scState === 'win'
+      ? Math.max(L.bubbleMinY, dcy + hop - dHalf - 16)
+      : Math.max(L.bubbleMinY, boardTopEdge - 14);
+    ctx.save();
+    ctx.font = 'bold 10.5px sans-serif';
+    const spW = Math.min(Math.round(W * 0.46), Math.max(104, Math.ceil(ctx.measureText(speech).width) + 22));
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.beginPath(); ctx.roundRect(dcx - spW * 0.5, spAbsY - 11, spW, 22, 11); ctx.fill();
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5; ctx.stroke();
+    // 气泡小尖角指向被困在挡板后的小鸭
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.beginPath(); ctx.moveTo(dcx - 5, spAbsY + 10); ctx.lineTo(dcx + 5, spAbsY + 10); ctx.lineTo(dcx, spAbsY + 16); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(dcx - 5, spAbsY + 10.5); ctx.lineTo(dcx, spAbsY + 16); ctx.lineTo(dcx + 5, spAbsY + 10.5); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#B45309'; ctx.fillText(speech, dcx, spAbsY);
+    ctx.restore();
   }
 
   function drawClean(ctx) {
@@ -2328,7 +2375,7 @@ const ToyChallenge = (() => {
     // 1. 写实清洗工坊瓷砖湿地台面（上延刘海下延底栏，0 留白断层！）
     const fl = getCleanFloorTex();
     ctx.drawImage(fl, 0, -CL_PAD_TOP, W, H + CL_PAD_TOP + CL_PAD_BOT);
-    const barW = Math.min(W - 64, 460), bx = (W - barW) * 0.5, by = H < 460 ? 44 : 92, barH = H < 460 ? 34 : 40;
+    const barW = Math.min(W - 64, 460), bx = (W - barW) * 0.5, by = getTopSafeY(H < 460 ? 44 : 92), barH = H < 460 ? 34 : 40;
     ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.roundRect(bx, by, barW, barH, 14); ctx.fill();
     ctx.strokeStyle = '#BAE6FD'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0369A1'; ctx.font = 'bold 12px sans-serif';
@@ -2581,7 +2628,7 @@ const ToyChallenge = (() => {
     const soHudMsg = `🍬 第 ${soLevel}/6 关 · 已走 ${soMoves} 步${soLevel >= 3 ? ' · 含金箔盲盒糖' : ''}`;
     ctx.font = 'bold 12px sans-serif';
     const soHudW = Math.min(W - 20, Math.max(230, ctx.measureText(soHudMsg).width + 30));
-    const soHudY = H < 460 ? 44 : 86;
+    const soHudY = getTopSafeY(H < 460 ? 44 : 86);
     const soHudH = H < 460 ? 28 : 32;
     ctx.fillStyle = 'rgba(255, 255, 255, 0.90)';
     ctx.beginPath(); ctx.roundRect(W * 0.5 - soHudW * 0.5, soHudY, soHudW, soHudH, soHudH * 0.5); ctx.fill();

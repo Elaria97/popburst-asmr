@@ -573,6 +573,7 @@
         if (cvRect) {
           const dr = ctrl.getBoundingClientRect();
           if (dr.height > 10 && dr.top > 120) window.__PLAY_DOCK_TOP_LOCAL = Math.max(160, dr.top - cvRect.top - 18) / stageScale;
+          if (typeof updatePlayTopSafe === 'function') updatePlayTopSafe();
         }
       });
       const rows = Array.from(ctrl.querySelectorAll('.sub-pills, .pill-row, .color-pills'));
@@ -612,7 +613,7 @@
       });
     }
   }
-  function setHint(text) { if (elHintBar) { elHintBar._rawHint = text || ''; elHintBar.textContent = (typeof PopI18n !== 'undefined' && PopI18n.trAuto) ? PopI18n.trAuto(text || '') : (text || ''); } }
+  function setHint(text) { if (elHintBar) { elHintBar._rawHint = text || ''; elHintBar.textContent = (typeof PopI18n !== 'undefined' && PopI18n.trAuto) ? PopI18n.trAuto(text || '') : (text || ''); } requestAnimationFrame(() => { if (typeof updatePlayTopSafe === 'function') updatePlayTopSafe(); }); }
   const host = { toast, burst, addScore, shake, refreshUI, setHint, showRewardAd: (opts) => PopGrowth.showRewardAd({ ...opts, onToast: toast }) };
 
   // ---------- 玩法单局差异化积分消耗（10 / 15 / 20 💎）----------
@@ -1039,6 +1040,23 @@
     return Math.max(1, Math.min(1.48, Math.min(W / 420, availH / 470)));
   }
   function updateCvRect() { cvRect = cv.getBoundingClientRect(); return cvRect; }
+  function updatePlayTopSafe() {
+    if (!cvRect) return;
+    let maxBottom = 46;
+    const hudEl = $('.play-hud');
+    if (hudEl) {
+      const hr = hudEl.getBoundingClientRect();
+      if (hr.height > 4) maxBottom = Math.max(maxBottom, hr.bottom - cvRect.top);
+    }
+    if (elHintBar && elHintBar.textContent && elHintBar.textContent.trim()) {
+      const st = getComputedStyle(elHintBar);
+      if (st.display !== 'none' && st.visibility !== 'hidden') {
+        const htr = elHintBar.getBoundingClientRect();
+        if (htr.height > 4) maxBottom = Math.max(maxBottom, htr.bottom - cvRect.top);
+      }
+    }
+    window.__PLAY_TOP_SAFE_LOCAL = Math.max(44, maxBottom + 8) / stageScale;
+  }
   function fit() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     W = wrap.clientWidth || 390;
@@ -1052,6 +1070,7 @@
       const dr = dockEl.getBoundingClientRect();
       window.__PLAY_DOCK_TOP_LOCAL = ((dr.height > 10 && dr.top > 120) ? Math.max(160, dr.top - cvRect.top - 18) : (H - 86)) / stageScale;
     }
+    updatePlayTopSafe();
     if (active && active.resize) active.resize(W / stageScale, (H - 64) / stageScale);
   }
   if (typeof ResizeObserver !== 'undefined') {

@@ -475,13 +475,13 @@ const ToyChallenge = (() => {
   function drawBridge(ctx) {
     const gy = getBridgeGroundY();
     if (brPhase !== 'dropHero' && brPhase !== 'lose') brHero.y = gy;
-    // 1. 阳光皮克斯暖天晴空（与 3D 封面视觉统一，顶部浅天空确保提示文字清晰高对比！）
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    // 1. 阳光皮克斯暖天晴空（向上向下全屏无缝延伸，消除顶栏与底栏 18px/46px 露底缝！）
+    const sky = ctx.createLinearGradient(0, -24, 0, H + 80);
     sky.addColorStop(0, '#E0F2FE');
     sky.addColorStop(0.32, '#BAE6FD');
     sky.addColorStop(0.68, '#FEF3C7');
     sky.addColorStop(1, '#FDBA74');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(0, -24, W, H + 104);
 
     // 温暖太阳光晕
     const sunG = ctx.createRadialGradient(W * 0.74, gy - 160, 10, W * 0.74, gy - 160, 76);
@@ -618,7 +618,7 @@ const ToyChallenge = (() => {
     if (brPhase === 'lose') {
       ctx.save();
       ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(0, -24, W, H + 104);
       const cw = Math.min(280, W - 44), ch = 130;
       const cx0 = (W - cw) * 0.5;
       const cy0 = Math.max(155, Math.min(gy - 142, H * 0.46 - ch * 0.5));
@@ -2095,9 +2095,9 @@ const ToyChallenge = (() => {
   }
 
   function drawScrew(ctx) {
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#FFF8EE'); bg.addColorStop(1, '#EFE0CC');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     const scLbl = `第 ${scLevel}/6 关 · 剩余工具箱 ${scBoxQueue.length + scBoxes.filter(Boolean).length} 个`;
     ctx.font = 'bold 11.5px sans-serif';
     const scLblW = ctx.measureText(scLbl).width + 22;
@@ -2418,12 +2418,12 @@ const ToyChallenge = (() => {
 
   function drawSort(ctx) {
     const now = performance.now() / 1000;
-    // 1. 温暖法式甜品糖果屋壁纸（柔粉奶油竖条纹 + 暖阳柔光散景！）
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    // 1. 温暖法式甜品糖果屋壁纸（柔粉奶油竖条纹 + 暖阳柔光散景，上下全屏无缝延伸！）
+    const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#FFF6F9'); bg.addColorStop(0.52, '#FCEBF2'); bg.addColorStop(1, '#F7DCE8');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
-    for (let sx = 0; sx < W; sx += 34) ctx.fillRect(sx, 0, 17, H);
+    for (let sx = 0; sx < W; sx += 34) ctx.fillRect(sx, -24, 17, H + 104);
     // 柔光氛围光斑
     [[W * 0.18, 160, 72], [W * 0.84, 210, 86], [W * 0.5, 420, 110]].forEach(([bx, by, br]) => {
       const bok = ctx.createRadialGradient(bx, by, 4, bx, by, br);
@@ -2594,12 +2594,12 @@ const ToyChallenge = (() => {
   }
 
   function drawMerge(ctx) {
-    // 1. 阳光夏日鲜果摊暖木背景（柔和斜纹奶油墙面 + 暖阳果园光晕）
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    // 1. 阳光夏日鲜果摊暖木背景（柔和斜纹奶油墙面 + 暖阳果园光晕，上下全屏无缝延伸！）
+    const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#FFFDF5'); bg.addColorStop(0.55, '#FEF1D6'); bg.addColorStop(1, '#F7D7A8');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-    for (let sx = 0; sx < W; sx += 38) ctx.fillRect(sx, 0, 19, H);
+    for (let sx = 0; sx < W; sx += 38) ctx.fillRect(sx, -24, 19, H + 104);
 
     const jar = getMergeJar();
     const scoreMidY = jar.scoreY + jar.scoreH * 0.5;

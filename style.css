@@ -2282,14 +2282,45 @@ body.dark .flat-ic.ic-fav.on svg path {
 }
 
 /* === Overseas EN/ZH Responsive Pill & Icon Polish === */
+.play-controls {
+  overflow: hidden;
+}
+.sub-pills:not([style*="grid"]) {
+  gap: 6px !important;
+  margin-left: -11px;
+  margin-right: -11px;
+  padding-left: 11px;
+  padding-right: 11px;
+  scroll-padding-inline: 11px;
+}
+.sub-pills:not([style*="grid"]) .pill {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
 .color-pills {
   display: flex !important;
   flex-wrap: nowrap !important;
   gap: 6px !important;
   overflow-x: auto !important;
   scrollbar-width: none;
-  padding: 2px 2px 3px;
+  margin-left: -11px;
+  margin-right: -11px;
+  padding: 2px 11px 3px;
+  scroll-padding-inline: 11px;
   -webkit-overflow-scrolling: touch;
+}
+.sub-pills.fade-r, .color-pills.fade-r {
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 22px), transparent 100%);
+}
+.sub-pills.fade-l, .color-pills.fade-l {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 100%);
+}
+.sub-pills.fade-lr, .color-pills.fade-lr {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
 }
 .color-pills::-webkit-scrollbar { display: none; }
 .color-chip {

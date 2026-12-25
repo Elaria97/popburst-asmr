@@ -1717,12 +1717,12 @@ const ToyExtra = (() => {
   // =========================================================================
   function drawPopcorn(ctx) {
     const fl = POP_FLAVORS[pcFlavor], cx = W * 0.5, cy = H * 0.49;
-    // 暖木灶台纹理底板
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    // 暖木灶台纹理底板（上下全屏无缝延伸）
+    const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#FDF4E7'); bg.addColorStop(0.55, '#F5DEC2'); bg.addColorStop(1, '#E6C29B');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     ctx.strokeStyle = 'rgba(138, 86, 38, 0.08)'; ctx.lineWidth = 1.4;
-    for (let y = 70; y < H; y += 34) {
+    for (let y = 70; y < H + 80; y += 34) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
 
@@ -2002,7 +2002,7 @@ const ToyExtra = (() => {
   function drawBubbleBlow(ctx) {
     const cx = W * 0.5;
     // 1. 晴空积云 + 暖阳丁达尔光束 + 大光圈花园散景底图（上下全屏无缝延伸！）
-    ctx.fillStyle = '#CFEFFF'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#CFEFFF'; ctx.fillRect(0, -24, W, H + 104);
     ctx.drawImage(getBubbleBg(), 0, -90, W, H + 260);
 
     // 2. 漂浮暖金微光粒子
@@ -2123,13 +2123,13 @@ const ToyExtra = (() => {
     const bw = 90, bh = 138;
     const now = performance.now() / 600;
 
-    // 1. 静谧天文馆深夜书房星空背景 + 细微星云辉光
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    // 1. 静谧天文馆深夜书房星空背景 + 细微星云辉光（上下全屏无缝延伸！）
+    const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#070B19'); bg.addColorStop(0.52, '#131630'); bg.addColorStop(1, '#100C1C');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     const neb = ctx.createRadialGradient(cx, cy - 28, 22, cx, cy - 28, 235);
     neb.addColorStop(0, s.glow); neb.addColorStop(0.55, 'rgba(30, 41, 82, 0.16)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = neb; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = neb; ctx.fillRect(0, -24, W, H + 104);
 
     for (const st of hgStars) {
       ctx.fillStyle = `rgba(255,255,255,${0.22 + 0.62 * (0.5 + 0.5 * Math.sin(now + st.ph))})`;
@@ -2138,14 +2138,14 @@ const ToyExtra = (() => {
 
     // 2. 写实深胡桃木观星书桌（带横向木纹 + 沙漏底座压影 + 玻璃折射色光）
     const deskY = cy + bh + 18;
-    const deskG = ctx.createLinearGradient(0, deskY - 6, 0, H);
+    const deskG = ctx.createLinearGradient(0, deskY - 6, 0, H + 80);
     deskG.addColorStop(0, '#3B2316'); deskG.addColorStop(0.16, '#2A180F'); deskG.addColorStop(1, '#140B07');
-    ctx.fillStyle = deskG; ctx.fillRect(0, deskY, W, H - deskY);
+    ctx.fillStyle = deskG; ctx.fillRect(0, deskY, W, H + 80 - deskY);
     // 桌沿高光折角
     ctx.fillStyle = 'rgba(253, 230, 138, 0.14)'; ctx.fillRect(0, deskY, W, 2.2);
     // 细腻胡桃木纹
     ctx.strokeStyle = 'rgba(255, 220, 180, 0.05)'; ctx.lineWidth = 1.4;
-    for (let y = deskY + 14; y < H; y += 18) {
+    for (let y = deskY + 14; y < H + 80; y += 18) {
       ctx.beginPath(); ctx.moveTo(0, y);
       ctx.bezierCurveTo(W * 0.33, y + Math.sin(y) * 3, W * 0.66, y - Math.sin(y) * 3, W, y);
       ctx.stroke();
@@ -2685,7 +2685,7 @@ const ToyExtra = (() => {
   function drawSnowDraw(ctx) {
     const t = SNOW_TINTS[snTint];
     // 1. 渲染法线光照真雪原 + 微晶雪粒 + 角落挂雪松枝底图（上下全屏无缝延伸！）
-    ctx.fillStyle = `rgb(${t.midRgb.join(',')})`; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgb(${t.midRgb.join(',')})`; ctx.fillRect(0, -24, W, H + 104);
     ctx.drawImage(getSnowTexture(), 0, -90, W, H + 260);
 
     // 2. 日光照射下的璀璨钻石雪晶微闪（四角星芒）
@@ -3045,7 +3045,7 @@ const ToyExtra = (() => {
     const mt = METALS[fgMetal], md = MOLDS[fgMold];
     const tm = performance.now() / 1000;
     // 1. 耐火砖 & 玄武岩锻造工坊实景工作台（上下全屏无缝延伸！）
-    ctx.fillStyle = '#120A08'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#120A08'; ctx.fillRect(0, -24, W, H + 104);
     ctx.drawImage(getForgeTexture(), 0, -90, W, H + 260);
 
     // 顶部进度与步骤提示胶囊
@@ -3896,10 +3896,10 @@ const ToyExtra = (() => {
     const topY = cy - eh * 0.5;
     const botY = cy + eh * 0.5;
 
-    // 1. 专业墨绿自愈切割垫（网格 + 厘米标尺刻度）
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    // 1. 专业墨绿自愈切割垫（网格 + 厘米标尺刻度，上下全屏无缝延伸！）
+    const bg = ctx.createLinearGradient(0, -24, 0, H + 80);
     bg.addColorStop(0, '#E1F0ED'); bg.addColorStop(1, '#C5DDD8');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = bg; ctx.fillRect(0, -24, W, H + 104);
     ctx.strokeStyle = 'rgba(15, 118, 110, 0.14)'; ctx.lineWidth = 1;
     for (let x = 20; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, 70); ctx.lineTo(x, H - 140); ctx.stroke(); }
     for (let y = 70; y < H - 140; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }

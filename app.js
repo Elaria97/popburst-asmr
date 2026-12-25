@@ -511,6 +511,29 @@
         else btn.prepend(img);
       });
       const rows = Array.from(ctrl.querySelectorAll('.sub-pills, .pill-row, .color-pills'));
+      const syncPillFade = (row) => {
+        const maxS = row.scrollWidth - row.clientWidth;
+        if (maxS <= 3) {
+          row.classList.remove('fade-l', 'fade-r', 'fade-lr');
+          return;
+        }
+        const hasL = row.scrollLeft > 4;
+        const hasR = row.scrollLeft < maxS - 4;
+        row.classList.toggle('fade-lr', hasL && hasR);
+        row.classList.toggle('fade-l', hasL && !hasR);
+        row.classList.toggle('fade-r', !hasL && hasR);
+      };
+      rows.forEach((row) => {
+        row.addEventListener('scroll', () => syncPillFade(row), { passive: true });
+        row.addEventListener('wheel', (we) => {
+          if (row.scrollWidth > row.clientWidth + 3 && Math.abs(we.deltaY) > Math.abs(we.deltaX)) {
+            we.preventDefault();
+            row.scrollLeft += we.deltaY;
+            syncPillFade(row);
+          }
+        }, { passive: false });
+      });
+      requestAnimationFrame(() => rows.forEach(syncPillFade));
       rows.forEach((row, i) => {
         const onP = row.querySelector('.pill.on');
         if (centerActive && onP) {

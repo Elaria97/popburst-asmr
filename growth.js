@@ -267,7 +267,7 @@ const PopGrowth = (() => {
               : `<button type="button" class="shop-btn buy" id="claimCheckinBtn">${tr(`打卡 +${DAILY_FREE_COINS}💎`, `Claim +${DAILY_FREE_COINS}💎`)}</button>`
             }
           </div>
-          <small>${tr(`首次体验送 ${INITIAL_FREE_COINS}💎 · 70 款常规玩法免费畅玩，积分用于解锁限定玩具与特效`, `Starter gift ${INITIAL_FREE_COINS}💎 · 70 toys Free to Play · Use Gems for Exclusive toys & FX props`)}</small>
+          <small>${tr(`首次体验送 ${INITIAL_FREE_COINS}💎 · 62 款常规玩法免费畅玩，积分用于解锁 16 款限定玩具与特效`, `Starter gift ${INITIAL_FREE_COINS}💎 · 62 Free toys · Use Gems for 16 Exclusive toys & FX props`)}</small>
         </div>
         <div class="earn-list">
           <div class="earn-card hot">
@@ -279,7 +279,7 @@ const PopGrowth = (() => {
             <button class="shop-btn buy" id="adFreeCoinsBtn">+${AD_COINS_REWARD}💎</button>
           </div>
         </div>
-        <div class="cost-rule-note">${tr('💡 70 款常规解压与闯关玩法全部免费畅玩！8 款「限定」玩法与工坊特效可用免费积分或看 1 次广告永久解锁。', '💡 70 regular toys are 100% Free to Play! Permanently unlock the 8 Exclusive toys & FX props with free Gems or 1 quick ad.')} <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" style="color:#E11D48;text-decoration:underline;margin-left:4px">${tr('隐私政策', 'Privacy Policy')}</a></div>`;
+        <div class="cost-rule-note">${tr('💡 62 款常规解压与闯关玩法全部免费畅玩！16 款「限定」玩法与工坊特效可用免费积分或看 1 次广告永久解锁。', '💡 62 regular toys are 100% Free to Play! Permanently unlock 16 Exclusive toys & FX props with free Gems or 1 quick ad.')} <a id="privacyLink" href="privacy.html" target="_blank" rel="noopener" style="color:#E11D48;text-decoration:underline;margin-left:4px">${tr('隐私政策', 'Privacy Policy')}</a></div>`;
     } else {
       const noticeHtml = shopNotice
         ? `<div class="shop-lack-tip"><span>💎 ${shopNotice}</span><button type="button" id="goEarnFromPropsBtn">去免费领 ›</button></div>`

@@ -7,75 +7,7 @@
  */
 const ToySquishy = (() => {
   const MODELS = [
-    // --- 高人气「冰晶脆壳」与「手作软糯拉丝/爆浆」新品（4 款！）---
-    { id: 'sq_icegem', name: '冰晶琥珀糖', phys: 'burst', mashStyle: 'shatter', shellFx: 'ice', fillFx: 'jelly', tag: '冰晶碎裂',
-      shard: '#C8F4FF', jamA: 'rgba(130, 232, 255, 0.72)', jamB: 'rgba(218, 160, 255, 0.80)',
-      strandA: 'rgba(182, 240, 255, 0.84)', strandB: 'rgba(255, 255, 255, 0.96)',
-      crustEdge: '#7AC4DB', lavaCore: '#8EEBFF', lavaHi: '#FFFFFF', lavaDeep: '#9B72CF',
-      jamName: '冰晶碎裂!', bagLabel: '冰晶琥珀糖脆壳', bagStamp: '琥珀糖', bagStampEn: 'KOHAKUTO',
-      hint: '捏碎霜白糖晶外壳触发冰晶裂纹与钻石星芒，拉出清透晶冻拉丝！' },
-    { id: 'sq_macaron', name: '冰晶马卡龙', phys: 'burst', mashStyle: 'shatter', shellFx: 'ice', fillFx: 'cream', tag: '硬脆霜壳',
-      shard: '#FFE3EC', jamA: 'rgba(255, 212, 224, 0.92)', jamB: 'rgba(244, 178, 198, 0.94)',
-      strandA: 'rgba(255, 238, 244, 0.92)', strandB: 'rgba(255, 255, 255, 0.96)',
-      crustEdge: '#D88AA5', lavaCore: '#FFC4D8', lavaHi: '#FFF5F8', lavaDeep: '#D97B9C',
-      jamName: '冰壳咔嚓!', bagLabel: '冰晶马卡龙脆片', bagStamp: '马卡龙', bagStampEn: 'MACARON',
-      hint: '硬脆冰晶霜壳代表：响亮咔嚓碎壳，内馅绵实奶油不稀烂！' },
-    { id: 'sq_boba', name: '黑糖珍珠捏', phys: 'burst', mashStyle: 'stretch', shellFx: 'soft', fillFx: 'boba', tag: 'Q弹珍珠',
-      shard: '#8D5524', jamA: 'rgba(164, 92, 34, 0.88)', jamB: 'rgba(72, 34, 12, 0.94)',
-      strandA: 'rgba(168, 96, 36, 0.88)', strandB: 'rgba(248, 224, 188, 0.95)',
-      crustEdge: '#B88450', lavaCore: '#7A3E12', lavaHi: '#E2A45B', lavaDeep: '#331606',
-      jamName: '珍珠啵噗!', bagLabel: '黑糖珍珠捏', bagStamp: '黑糖珍珠', bagStampEn: 'BOBA MOCHI',
-      hint: 'Q 弹软糯黑糖麻薯：一捏滚出满袋油亮黑糖珍珠，按住拖曳拉出浓稠焦糖拉丝！' },
-    { id: 'sq_taro', name: '芋泥奶酪球', phys: 'burst', mashStyle: 'stretch', shellFx: 'soft', fillFx: 'paste', tag: '绵密拉丝',
-      shard: '#D8B4E2', jamA: 'rgba(202, 168, 220, 0.94)', jamB: 'rgba(154, 114, 178, 0.95)',
-      strandA: 'rgba(242, 228, 252, 0.95)', strandB: 'rgba(255, 252, 255, 0.98)',
-      crustEdge: '#A982C2', lavaCore: '#C9A5DF', lavaHi: '#F4E8FC', lavaDeep: '#7C5199',
-      jamName: '绵密拉丝!', bagLabel: '手作芋泥奶酪软球', bagStamp: '芋泥球', bagStampEn: 'TARO BALL',
-      hint: '软绵芋泥夹心拉丝奶酪！用力揉扁涌出绵密紫芋泥，按住外拉出超长奶酪拉丝！' },
-
-    // --- 实拍手作爆浆 / 流心 / 酥皮类 ---
-    { id: 'sq_duckegg', name: '流油咸鸭蛋', phys: 'burst', mashStyle: 'shatter', shellFx: 'wax', fillFx: 'oil', tag: '红心流油',
-      shard: '#FF9E44', jamA: 'rgba(244, 108, 18, 0.90)', jamB: 'rgba(196, 44, 6, 0.94)',
-      strandA: 'rgba(255, 146, 36, 0.88)', strandB: 'rgba(255, 224, 150, 0.92)',
-      crustEdge: '#C2B39C', lavaCore: '#F5640C', lavaHi: '#FFBE42', lavaDeep: '#A62804',
-      jamName: '咸蛋流油!', bagLabel: '手作流油咸鸭蛋', bagStamp: '咸鸭蛋', bagStampEn: 'SALTED EGG',
-      hint: '手作凹凸蜡壳咸鸭蛋！捏碎蜡皮爆出浓稠红心咸蛋油并可拉丝！' },
-    { id: 'sq_friedegg', name: '流心荷包蛋', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'oil', tag: '软弹流心',
-      shard: '#FFD447', jamA: 'rgba(255, 188, 22, 0.90)', jamB: 'rgba(226, 118, 10, 0.94)',
-      strandA: 'rgba(255, 206, 56, 0.88)', strandB: 'rgba(255, 246, 200, 0.94)',
-      crustEdge: '#C48A3B', lavaCore: '#FFB414', lavaHi: '#FFF08A', lavaDeep: '#CC6806',
-      jamName: '蛋黄流心!', bagLabel: '软弹流心荷包蛋', bagStamp: '荷包蛋', bagStampEn: 'SUNNY EGG',
-      hint: 'Q 弹嫩蛋白 + 溏心太阳蛋黄！轻戳挤破蛋黄膜，金黄流心顺着蛋白满袋漫流！' },
-    { id: 'sq_orange', name: '爆汁砂糖橘', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'juice', tag: '软瓣爆汁',
-      shard: '#FFA93A', jamA: 'rgba(255, 148, 24, 0.84)', jamB: 'rgba(224, 86, 10, 0.90)',
-      strandA: 'rgba(255, 172, 64, 0.82)', strandB: 'rgba(255, 236, 188, 0.90)',
-      crustEdge: '#D17014', lavaCore: '#FF9118', lavaHi: '#FFD97A', lavaDeep: '#C84E06',
-      jamName: '橘汁四溅!', bagLabel: '爆汁鲜嫩砂糖橘', bagStamp: '砂糖橘', bagStampEn: 'TANGERINE',
-      hint: '饱满多汁鲜橘瓣！软压挤爆清透酸甜橘汁与晶莹果粒，绝不碎成硬渣！' },
-    { id: 'sq_corn', name: '爆浆糯玉米', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'cream', tag: '爆粒奶浆',
-      shard: '#FFE066', jamA: 'rgba(255, 224, 96, 0.92)', jamB: 'rgba(238, 172, 28, 0.95)',
-      strandA: 'rgba(255, 236, 142, 0.92)', strandB: 'rgba(255, 252, 228, 0.96)',
-      crustEdge: '#CFA024', lavaCore: '#FFE164', lavaHi: '#FFFBE0', lavaDeep: '#CC8B10',
-      jamName: '玉米奶浆!', bagLabel: '爆浆糯玉米软捏', bagStamp: '糯玉米', bagStampEn: 'SWEET CORN',
-      hint: '一捏崩出饱满甜玉米粒与浓稠玉米奶浆，拖曳拉出香甜玉米奶丝！' },
-    { id: 'sq_flower', name: '冰晶山茶花', phys: 'burst', mashStyle: 'shatter', shellFx: 'ice', fillFx: 'jelly', tag: '冰晶捏花',
-      shard: '#FFD6E6', jamA: 'rgba(255, 168, 200, 0.78)', jamB: 'rgba(226, 92, 142, 0.88)',
-      strandA: 'rgba(255, 184, 212, 0.86)', strandB: 'rgba(255, 242, 248, 0.96)',
-      crustEdge: '#D880A2', lavaCore: '#FF9EC2', lavaHi: '#FFF2F7', lavaDeep: '#C24676',
-      jamName: '冰晶花蜜!', bagLabel: '冰晶霜糖山茶花', bagStamp: '山茶花', bagStampEn: 'CAMELLIA',
-      hint: '裹满霜白冰糖结晶的手作山茶花！捏碎冰晶壳爆出晶莹玫瑰花蜜！' },
-    { id: 'sq_grape', name: '爆汁青提', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'juice', tag: 'Q弹爆汁',
-      shard: '#8BE872', jamA: 'rgba(138, 232, 102, 0.84)', jamB: 'rgba(54, 168, 48, 0.90)',
-      strandA: 'rgba(146, 236, 118, 0.84)', strandB: 'rgba(236, 255, 226, 0.92)',
-      crustEdge: '#58A642', lavaCore: '#96EB6E', lavaHi: '#E8FFD8', lavaDeep: '#2C8A28',
-      jamName: '青提爆汁!', bagLabel: 'Q弹爆汁鲜青提', bagStamp: '青提', bagStampEn: 'GREEN GRAPE',
-      hint: '薄皮多汁鲜青提！软弹捏爆 8 颗青提，翠绿果汁果胶满袋爆流拉丝！' },
-    { id: 'sq_blueberry', name: '爆浆蓝莓', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'juice', tag: '紫浆爆棚',
-      shard: '#9A88F2', jamA: 'rgba(128, 48, 184, 0.88)', jamB: 'rgba(64, 16, 108, 0.94)',
-      strandA: 'rgba(142, 72, 204, 0.88)', strandB: 'rgba(232, 202, 255, 0.92)',
-      crustEdge: '#543C8E', lavaCore: '#8834C8', lavaHi: '#DEC0FF', lavaDeep: '#3A0A68',
-      jamName: '爆浆啦!', bagLabel: '爆浆多汁蓝莓', bagStamp: '蓝莓', bagStampEn: 'BLUEBERRY',
-      hint: '软弹薄皮鲜蓝莓！揉挤爆出满袋浓郁紫蓝莓果酱，往外拉出果酱拉丝！' },
+    // --- 王牌热玩前置（与首页大厅一致：流心蛋黄酥 / 冰糖雪球 / 爆浆糯玉米 / 流油咸鸭蛋）---
     { id: 'sq_yolk', name: '流心蛋黄酥', phys: 'burst', mashStyle: 'shatter', shellFx: 'wax', fillFx: 'oil', tag: '金沙流心',
       shard: '#F5B041', jamA: 'rgba(255, 174, 18, 0.94)', jamB: 'rgba(226, 98, 6, 0.96)',
       strandA: 'rgba(255, 192, 48, 0.90)', strandB: 'rgba(255, 240, 185, 0.94)',
@@ -88,34 +20,94 @@ const ToySquishy = (() => {
       crustEdge: '#C22640', lavaCore: '#EC2E50', lavaHi: '#FFB8C6', lavaDeep: '#8E0A22',
       jamName: '冰糖咔嚓!', bagLabel: '冰糖雪球脆捏', bagStamp: '冰糖雪球', bagStampEn: 'TANGHULU',
       hint: '捏碎冰糖雪霜脆壳飞溅冰晶碎屑，拉出浓稠酸甜红山楂糖丝！' },
-
-    // --- 软糯拉丝类（2 款）---
-    { id: 'sq_mochi', name: '芝士烤年糕', phys: 'mochi', tag: '超长拉丝',
-      shard: '#D97706', strandA: 'rgba(255, 249, 234, 0.96)', strandB: 'rgba(255, 255, 255, 0.99)',
-      strandShadow: 'rgba(218, 194, 154, 0.36)',
-      bagLabel: '拉丝芝士烤年糕', bagStamp: '烤年糕', bagStampEn: 'CHEESE MOCHI',
-      hint: '按住往两边拉扯！两半焦香烤年糕缓缓拉开，中间拉出超逼真芝士瀑布拉丝！' },
+    { id: 'sq_corn', name: '爆浆糯玉米', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'cream', tag: '爆粒奶浆',
+      shard: '#FFE066', jamA: 'rgba(255, 224, 96, 0.92)', jamB: 'rgba(238, 172, 28, 0.95)',
+      strandA: 'rgba(255, 236, 142, 0.92)', strandB: 'rgba(255, 252, 228, 0.96)',
+      crustEdge: '#CFA024', lavaCore: '#FFE164', lavaHi: '#FFFBE0', lavaDeep: '#CC8B10',
+      jamName: '玉米奶浆!', bagLabel: '爆浆糯玉米软捏', bagStamp: '糯玉米', bagStampEn: 'SWEET CORN',
+      hint: '一捏崩出饱满甜玉米粒与浓稠玉米奶浆，拖曳拉出香甜玉米奶丝！' },
+    { id: 'sq_duckegg', name: '流油咸鸭蛋', phys: 'burst', mashStyle: 'shatter', shellFx: 'wax', fillFx: 'oil', tag: '红心流油',
+      shard: '#FF9E44', jamA: 'rgba(244, 108, 18, 0.90)', jamB: 'rgba(196, 44, 6, 0.94)',
+      strandA: 'rgba(255, 146, 36, 0.88)', strandB: 'rgba(255, 224, 150, 0.92)',
+      crustEdge: '#C2B39C', lavaCore: '#F5640C', lavaHi: '#FFBE42', lavaDeep: '#A62804',
+      jamName: '咸蛋流油!', bagLabel: '手作流油咸鸭蛋', bagStamp: '咸鸭蛋', bagStampEn: 'SALTED EGG',
+      hint: '手作凹凸蜡壳咸鸭蛋！捏碎蜡皮爆出浓稠红心咸蛋油并可拉丝！' },
+    { id: 'sq_boba', name: '黑糖珍珠捏', phys: 'burst', mashStyle: 'stretch', shellFx: 'soft', fillFx: 'boba', tag: 'Q弹珍珠',
+      shard: '#8D5524', jamA: 'rgba(164, 92, 34, 0.88)', jamB: 'rgba(72, 34, 12, 0.94)',
+      strandA: 'rgba(168, 96, 36, 0.88)', strandB: 'rgba(248, 224, 188, 0.95)',
+      crustEdge: '#B88450', lavaCore: '#7A3E12', lavaHi: '#E2A45B', lavaDeep: '#331606',
+      jamName: '珍珠啵噗!', bagLabel: '黑糖珍珠捏', bagStamp: '黑糖珍珠', bagStampEn: 'BOBA MOCHI',
+      hint: 'Q 弹软糯黑糖麻薯：一捏滚出满袋油亮黑糖珍珠，按住拖曳拉出浓稠焦糖拉丝！' },
+    { id: 'sq_orange', name: '爆汁砂糖橘', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'juice', tag: '软瓣爆汁',
+      shard: '#FFA93A', jamA: 'rgba(255, 148, 24, 0.84)', jamB: 'rgba(224, 86, 10, 0.90)',
+      strandA: 'rgba(255, 172, 64, 0.82)', strandB: 'rgba(255, 236, 188, 0.90)',
+      crustEdge: '#D17014', lavaCore: '#FF9118', lavaHi: '#FFD97A', lavaDeep: '#C84E06',
+      jamName: '橘汁四溅!', bagLabel: '爆汁鲜嫩砂糖橘', bagStamp: '砂糖橘', bagStampEn: 'TANGERINE',
+      hint: '饱满多汁鲜橘瓣！软压挤爆清透酸甜橘汁与晶莹果粒，绝不碎成硬渣！' },
+    { id: 'sq_flower', name: '冰晶山茶花', phys: 'burst', mashStyle: 'shatter', shellFx: 'ice', fillFx: 'jelly', tag: '冰晶捏花',
+      shard: '#FFD6E6', jamA: 'rgba(255, 168, 200, 0.78)', jamB: 'rgba(226, 92, 142, 0.88)',
+      strandA: 'rgba(255, 184, 212, 0.86)', strandB: 'rgba(255, 242, 248, 0.96)',
+      crustEdge: '#D880A2', lavaCore: '#FF9EC2', lavaHi: '#FFF2F7', lavaDeep: '#C24676',
+      jamName: '冰晶花蜜!', bagLabel: '冰晶霜糖山茶花', bagStamp: '山茶花', bagStampEn: 'CAMELLIA',
+      hint: '裹满霜白冰糖结晶的手作山茶花！捏碎冰晶壳爆出晶莹玫瑰花蜜！' },
+    { id: 'sq_bagel', name: '巧克力脆贝果', phys: 'cookie', tag: '多层掰块',
+      crumbA: '#5A321F', crumbB: '#EED4B7', edgeCol: '#3D1D10', innerCol: '#D4A574', innerDark: '#8A5630',
+      bagLabel: '脆皮巧克力贝果', bagStamp: '脆贝果', bagStampEn: 'CHOCO BAGEL',
+      hint: '外脆巧克力壳 + 蓬松气孔贝果芯！划过掰出不均匀层次断口，掉满脆屑！' },
+    { id: 'sq_grape', name: '爆汁青提', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'juice', tag: 'Q弹爆汁',
+      shard: '#8BE872', jamA: 'rgba(138, 232, 102, 0.84)', jamB: 'rgba(54, 168, 48, 0.90)',
+      strandA: 'rgba(146, 236, 118, 0.84)', strandB: 'rgba(236, 255, 226, 0.92)',
+      crustEdge: '#58A642', lavaCore: '#96EB6E', lavaHi: '#E8FFD8', lavaDeep: '#2C8A28',
+      jamName: '青提爆汁!', bagLabel: 'Q弹爆汁鲜青提', bagStamp: '青提', bagStampEn: 'GREEN GRAPE',
+      hint: '薄皮多汁鲜青提！软弹捏爆 8 颗青提，翠绿果汁果胶满袋爆流拉丝！' },
+    { id: 'sq_icegem', name: '冰晶琥珀糖', phys: 'burst', mashStyle: 'shatter', shellFx: 'ice', fillFx: 'jelly', tag: '冰晶碎裂',
+      shard: '#C8F4FF', jamA: 'rgba(130, 232, 255, 0.72)', jamB: 'rgba(218, 160, 255, 0.80)',
+      strandA: 'rgba(182, 240, 255, 0.84)', strandB: 'rgba(255, 255, 255, 0.96)',
+      crustEdge: '#7AC4DB', lavaCore: '#8EEBFF', lavaHi: '#FFFFFF', lavaDeep: '#9B72CF',
+      jamName: '冰晶碎裂!', bagLabel: '冰晶琥珀糖脆壳', bagStamp: '琥珀糖', bagStampEn: 'KOHAKUTO',
+      hint: '捏碎霜白糖晶外壳触发冰晶裂纹与钻石星芒，拉出清透晶冻拉丝！' },
+    { id: 'sq_friedegg', name: '流心荷包蛋', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'oil', tag: '软弹流心',
+      shard: '#FFD447', jamA: 'rgba(255, 188, 22, 0.90)', jamB: 'rgba(226, 118, 10, 0.94)',
+      strandA: 'rgba(255, 206, 56, 0.88)', strandB: 'rgba(255, 246, 200, 0.94)',
+      crustEdge: '#C48A3B', lavaCore: '#FFB414', lavaHi: '#FFF08A', lavaDeep: '#CC6806',
+      jamName: '蛋黄流心!', bagLabel: '软弹流心荷包蛋', bagStamp: '荷包蛋', bagStampEn: 'SUNNY EGG',
+      hint: 'Q 弹嫩蛋白 + 溏心太阳蛋黄！轻戳挤破蛋黄膜，金黄流心顺着蛋白满袋漫流！' },
+    { id: 'sq_blueberry', name: '爆浆蓝莓', phys: 'burst', mashStyle: 'juicy', shellFx: 'soft', fillFx: 'juice', tag: '紫浆爆棚',
+      shard: '#9A88F2', jamA: 'rgba(128, 48, 184, 0.88)', jamB: 'rgba(64, 16, 108, 0.94)',
+      strandA: 'rgba(142, 72, 204, 0.88)', strandB: 'rgba(232, 202, 255, 0.92)',
+      crustEdge: '#543C8E', lavaCore: '#8834C8', lavaHi: '#DEC0FF', lavaDeep: '#3A0A68',
+      jamName: '爆浆啦!', bagLabel: '爆浆多汁蓝莓', bagStamp: '蓝莓', bagStampEn: 'BLUEBERRY',
+      hint: '软弹薄皮鲜蓝莓！揉挤爆出满袋浓郁紫蓝莓果酱，往外拉出果酱拉丝！' },
+    { id: 'sq_cookie', name: '酥脆曲奇饼干', phys: 'cookie', tag: '咔嚓掰断',
+      crumbA: '#D4944E', crumbB: '#5B341D', edgeCol: '#C98A46', innerCol: '#E8BC7C', innerDark: '#7C4A22',
+      bagLabel: '黄油巧克力曲奇', bagStamp: '曲奇', bagStampEn: 'COOKIE',
+      hint: '轻点或划过饼干「咔嚓」掰出不均匀锯齿断口！可反复掰碎并拖拽每块饼干！' },
+    { id: 'sq_macaron', name: '冰晶马卡龙', phys: 'burst', mashStyle: 'shatter', shellFx: 'ice', fillFx: 'cream', tag: '硬脆霜壳',
+      shard: '#FFE3EC', jamA: 'rgba(255, 212, 224, 0.92)', jamB: 'rgba(244, 178, 198, 0.94)',
+      strandA: 'rgba(255, 238, 244, 0.92)', strandB: 'rgba(255, 255, 255, 0.96)',
+      crustEdge: '#D88AA5', lavaCore: '#FFC4D8', lavaHi: '#FFF5F8', lavaDeep: '#D97B9C',
+      jamName: '冰壳咔嚓!', bagLabel: '冰晶马卡龙脆片', bagStamp: '马卡龙', bagStampEn: 'MACARON',
+      hint: '硬脆冰晶霜壳代表：响亮咔嚓碎壳，内馅绵实奶油不稀烂！' },
     { id: 'sq_guava', name: '奶油芭乐', phys: 'mochi', tag: '软糯拉丝',
       shard: '#DB2777', strandA: 'rgba(255, 214, 228, 0.94)', strandB: 'rgba(255, 252, 254, 0.98)',
       strandShadow: 'rgba(222, 152, 178, 0.28)',
       bagLabel: '奶油芭乐拉丝捏', bagStamp: '奶油芭乐', bagStampEn: 'CREAM GUAVA',
       hint: '粉嫩奶油软糯拉丝：按住拉出绵密奶霜拉丝，或揉搓成 Q 弹立体软团！' },
-
-    // --- 松软凹陷慢回弹类（1 款）---
     { id: 'sq_bread', name: '蜂蜜小面包', phys: 'bread', tag: '凹陷回弹',
       shard: '#E6B26A', dentCol: 'rgba(122, 66, 20, 0.45)',
       bagLabel: '蜂蜜黄油小面包', bagStamp: '蜂蜜面包', bagStampEn: 'HONEY BUN',
       hint: '手指用力按压留下深深凹陷指印，看松软面包慢慢鼓起回弹！' },
-
-    // --- 酥脆断开类（2 款，带锯齿不均匀真实断口与 3D 多层夹心/面包气孔截面）---
-    { id: 'sq_cookie', name: '酥脆曲奇饼干', phys: 'cookie', tag: '咔嚓掰断',
-      crumbA: '#D4944E', crumbB: '#5B341D', edgeCol: '#C98A46', innerCol: '#E8BC7C', innerDark: '#7C4A22',
-      bagLabel: '黄油巧克力曲奇', bagStamp: '曲奇', bagStampEn: 'COOKIE',
-      hint: '轻点或划过饼干「咔嚓」掰出不均匀锯齿断口！可反复掰碎并拖拽每块饼干！' },
-    { id: 'sq_bagel', name: '巧克力脆贝果', phys: 'cookie', tag: '多层掰块',
-      crumbA: '#5A321F', crumbB: '#EED4B7', edgeCol: '#3D1D10', innerCol: '#D4A574', innerDark: '#8A5630',
-      bagLabel: '脆皮巧克力贝果', bagStamp: '脆贝果', bagStampEn: 'CHOCO BAGEL',
-      hint: '外脆巧克力壳 + 蓬松气孔贝果芯！划过掰出不均匀层次断口，掉满脆屑！' },
+    { id: 'sq_taro', name: '芋泥奶酪球', phys: 'burst', mashStyle: 'stretch', shellFx: 'soft', fillFx: 'paste', tag: '绵密拉丝',
+      shard: '#D8B4E2', jamA: 'rgba(202, 168, 220, 0.94)', jamB: 'rgba(154, 114, 178, 0.95)',
+      strandA: 'rgba(242, 228, 252, 0.95)', strandB: 'rgba(255, 252, 255, 0.98)',
+      crustEdge: '#A982C2', lavaCore: '#C9A5DF', lavaHi: '#F4E8FC', lavaDeep: '#7C5199',
+      jamName: '绵密拉丝!', bagLabel: '手作芋泥奶酪软球', bagStamp: '芋泥球', bagStampEn: 'TARO BALL',
+      hint: '软绵芋泥夹心拉丝奶酪！用力揉扁涌出绵密紫芋泥，按住外拉出超长奶酪拉丝！' },
+    { id: 'sq_mochi', name: '芝士烤年糕', phys: 'mochi', tag: '超长拉丝',
+      shard: '#D97706', strandA: 'rgba(255, 249, 234, 0.96)', strandB: 'rgba(255, 255, 255, 0.99)',
+      strandShadow: 'rgba(218, 194, 154, 0.36)',
+      bagLabel: '拉丝芝士烤年糕', bagStamp: '烤年糕', bagStampEn: 'CHEESE MOCHI',
+      hint: '按住往两边斜拉！两半焦香烤年糕弹力拉开，中间拉出超长芝士瀑布拉丝！' },
   ];
 
   const G = 10; // 10x10 高密软体网格（200 纹理三角形 + 实时 3D 折叠光影！）
@@ -132,7 +124,7 @@ const ToySquishy = (() => {
   let dents = [];
   let strands = [];   // 真实变宽悬链线拉丝 { ax, ay, tx, ty, wRoot, wMid, wTip, sag, seed, alpha, snapped }
   let snapDrops = []; // 拉丝崩断后弹回飞溅的小奶滴/糖浆珠
-  let mochiSplit = 0, mochiSplitTarget = 0, mochiSplitTilt = 0; // 芝士烤年糕两半真实分离拉丝间距与倾角！
+  let mochiSplit = 0, mochiSplitTarget = 0, mochiSplitVel = 0, mochiPullY = 0, mochiPullYTarget = 0, mochiMilestone = 0; // 芝士烤年糕全方向 2D 超长弹性拉丝 + 回弹震荡！
   let crumpled = false, crumpleLevel = 0, stretchAmt = 0;
   let bagRipAnim = 0; // 拆袋撕膜动效 1->0
   let vibOn = true;   // 手机高频微震动触觉反馈开关
@@ -317,7 +309,7 @@ const ToySquishy = (() => {
     mashChunks = []; mixSwirls = []; mashLevel = 0;
     cellDmg = Array.from({ length: G }, () => new Float32Array(G));
     dents = []; strands = []; snapDrops = []; crumbs = [];
-    mochiSplit = 0; mochiSplitTarget = 0; mochiSplitTilt = 0;
+    mochiSplit = 0; mochiSplitTarget = 0; mochiSplitVel = 0; mochiPullY = 0; mochiPullYTarget = 0; mochiMilestone = 0;
     dragPiece = null; swipePts = [];
     touches.clear(); touchRipples = [];
     prevTwoDist = 0; twoHandPullAcc = 0; twoHandCd = 0; autoTwoHand = null; press = null;
@@ -582,27 +574,30 @@ const ToySquishy = (() => {
 
   // ---------- V7.9 芝士烤年糕专属「真实两半拉裂 · 有机交错马苏里拉芝士瀑布拉丝」----------
   // 直接绑定左右两半实拍年糕内缝实时坐标并深嵌 28px（绝不断开留缝！），粗细交错 + 真实透底扯孔 + 柔润奶白 3D 体积感！
-  function drawMochiSplitCheeseBridge(ctx, splitPx, leftInnerX, rightInnerX) {
+  function drawMochiSplitCheeseBridge(ctx, splitPx, leftInnerX, rightInnerX, pullY = 0) {
     if (splitPx <= 1.5) return;
-    const t = Math.min(1, splitPx / 128);
-    // 深入左右两半实拍烤年糕内侧 28px，无论拉多长两头永远严丝合缝藏在焦香年糕边下！
+    const t = Math.min(1, splitPx / 170);
+    // 深入左右两半实拍烤年糕内侧 28px，并随上下 2D 拖拽同步斜向牵拉，无论拉多长两头永远严丝合缝！
     const xL = leftInnerX - 28;
     const xR = rightInnerX + 28;
+    const cyL = cy - pullY * 0.35;
+    const cyR = cy + pullY * 0.65;
+    const cyM = (cyL + cyR) * 0.5;
     const midX = (xL + xR) * 0.5;
     const span = Math.max(10, xR - xL);
-    const halfH = boxH * (0.37 - t * 0.045);
-    const waistH = halfH * Math.max(0.28, 0.76 - t * 0.46);
-    const sagAll = 3 + t * 14;
+    const halfH = boxH * (0.37 - t * 0.055);
+    const waistH = halfH * Math.max(0.24, 0.76 - t * 0.50);
+    const sagAll = 3 + t * 18;
 
     ctx.save();
     // 1. 夹心芝士下方极柔和的暖桌影
-    const shG = ctx.createRadialGradient(midX, cy + waistH + 16, 8, midX, cy + waistH + 16, span * 0.52);
+    const shG = ctx.createRadialGradient(midX, cyM + waistH + 16, 8, midX, cyM + waistH + 16, span * 0.52);
     shG.addColorStop(0, `rgba(148, 108, 66, ${0.14 * t})`);
     shG.addColorStop(1, 'rgba(148, 108, 66, 0)');
     ctx.fillStyle = shG;
-    ctx.beginPath(); ctx.ellipse(midX, cy + waistH + 16, span * 0.48, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(midX, cyM + waistH + 16, span * 0.48, 13, 0, 0, Math.PI * 2); ctx.fill();
 
-    // 2. 4 条粗细不均、有真实沙漏收腰与有机波浪的「主熔化马苏里拉厚奶带」（彻底告别均匀百叶窗平行线！）
+    // 2. 4 条粗细不均、有真实沙漏收腰与有机波浪的「主熔化马苏里拉厚奶带」
     const bands = [
       { yL: -0.64, yR: -0.52, yM: -0.46, wRoot: 24, wMid: 8.5,  sag: 0.45, tint: 0 },
       { yL: -0.14, yR: -0.26, yM: -0.10, wRoot: 30, wMid: 12.5, sag: 0.72, tint: 1 },
@@ -610,11 +605,11 @@ const ToySquishy = (() => {
       { yL:  0.66, yR:  0.56, yM:  0.58, wRoot: 22, wMid: 7.5,  sag: 1.12, tint: 1 },
     ];
     for (const b of bands) {
-      const y0 = cy + b.yL * halfH;
-      const y1 = cy + b.yR * halfH;
-      const ym = cy + b.yM * waistH + sagAll * b.sag;
+      const y0 = cyL + b.yL * halfH;
+      const y1 = cyR + b.yR * halfH;
+      const ym = cyM + b.yM * waistH + sagAll * b.sag;
       const wr = b.wRoot * (1 - t * 0.16);
-      const wm = Math.max(2.4, b.wMid * (1 - t * 0.54));
+      const wm = Math.max(2.2, b.wMid * (1 - t * 0.56));
 
       const traceBand = (oy = 0, scale = 1) => {
         ctx.beginPath();
@@ -633,12 +628,10 @@ const ToySquishy = (() => {
         ctx.closePath();
       };
 
-      // 立体柔奶影
       traceBand(2.2, 1.04);
       ctx.fillStyle = 'rgba(218, 184, 134, 0.26)';
       ctx.fill();
 
-      // 3D 圆柱熔化奶酪厚质感渐变（上沿乳白柔光 -> 中段浓香奶黄 -> 下沿微暖芝士影）
       traceBand(0, 1);
       const bg = ctx.createLinearGradient(midX, ym - wr, midX, ym + wr);
       bg.addColorStop(0, '#FFFFFF');
@@ -648,7 +641,6 @@ const ToySquishy = (() => {
       ctx.fillStyle = bg;
       ctx.fill();
 
-      // 丝滑顶部水润高光反光带
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.lineWidth = Math.max(1.0, wm * 0.34);
       ctx.lineCap = 'round';
@@ -662,7 +654,6 @@ const ToySquishy = (() => {
       ctx.stroke();
     }
 
-    // 3. 9 根斜向交错、粗细不一的细拉丝纤维（跨越相邻芝士带斜向牵拉，呈现真实芝士拉丝的杂乱自然张力！）
     const crossStrands = [
       [-0.78, -0.34, -0.52, 2.2, 0.55],
       [-0.42, -0.02, -0.24, 1.4, 0.68],
@@ -678,9 +669,9 @@ const ToySquishy = (() => {
     for (let i = 0; i < crossStrands.length; i++) {
       const [yLf, yRf, yMf, w0, sagM] = crossStrands[i];
       if (w0 < 1.35 && t > 0.80 + (i % 3) * 0.08) continue;
-      const y0 = cy + yLf * halfH;
-      const y1 = cy + yRf * halfH;
-      const ym = cy + yMf * waistH + sagAll * sagM;
+      const y0 = cyL + yLf * halfH;
+      const y1 = cyR + yRf * halfH;
+      const ym = cyM + yMf * waistH + sagAll * sagM;
       const w = Math.max(0.75, w0 * (1 - t * 0.42));
 
       ctx.strokeStyle = 'rgba(226, 194, 142, 0.34)';
@@ -1280,13 +1271,23 @@ const ToySquishy = (() => {
         const nextStretch = Math.min(100, Math.round((pullDist / (maxSplit * 0.95)) * 100));
         if (Math.abs(nextStretch - stretchAmt) >= 3) { stretchAmt = nextStretch; host.refreshUI(); }
         if (m.id === 'sq_mochi') {
-          // 烤年糕专属：将左右两半真实拉开，不扭曲畸变年糕表面，由两半中缝拉出奶白芝士瀑布！
-          if (pullDist > 10) {
-            crumpled = false; crumpleLevel = Math.max(0, crumpleLevel - 0.08);
-            mochiSplitTarget = Math.min(maxSplit, pullDist * 0.96);
-            mochiSplitTilt = Math.max(-0.14, Math.min(0.14, (pullDy / (pullDist + 20)) * 0.14));
-            strands = []; // 由真实中缝芝士桥接管，绝不在年糕表面叠贴假胶带！
-            if (spd > 2) ASMR.mochiStretch(spd, pan);
+          // 烤年糕 V8.4 超大行程 2D 全向弹力拉丝：默认裸手直接畅快大行程拉开（绝不被袋子卡住），套袋时严格留在袋腔内不破袋！
+          const mochiMax = bagged ? Math.min(72, W * 0.19) : Math.min(164, W * 0.42);
+          const pctStretch = Math.min(100, Math.round((pullDist / (mochiMax * 0.88)) * 100));
+          if (Math.abs(pctStretch - stretchAmt) >= 3) { stretchAmt = pctStretch; host.refreshUI(); }
+          if (pullDist > 8) {
+            crumpled = false; crumpleLevel = Math.max(0, crumpleLevel - 0.10);
+            mochiSplitTarget = Math.min(mochiMax, pullDist * 1.25);
+            mochiPullYTarget = Math.max(-48, Math.min(48, pullDy * 0.52));
+            strands = [];
+            if (spd > 1.8) ASMR.mochiStretch(spd, pan);
+            if (pctStretch >= 55 && mochiMilestone < 1) {
+              mochiMilestone = 1; vibrateTap('light');
+              host.addScore(6, cx, cy - 34, '超长拉丝!', '#D97706');
+            } else if (pctStretch >= 92 && mochiMilestone < 2) {
+              mochiMilestone = 2; vibrateTap('medium'); host.shake(2.2);
+              host.addScore(12, cx, cy - 38, '芝士瀑布!', '#C2410C');
+            }
           }
         } else if (pullDist > 16) {
           // 奶油芭乐：平滑 S 型渐变权重柔弹拉伸 + 柔润粉色奶霜拉丝！
@@ -1658,7 +1659,7 @@ const ToySquishy = (() => {
 
   function setModel(id) {
     const idx = MODELS.findIndex(m => m.id === id);
-    if (idx >= 0) { modelIdx = idx; bagged = M().phys !== 'cookie'; buildMesh(); }
+    if (idx >= 0) { modelIdx = idx; bagged = M().phys !== 'cookie' && M().id !== 'sq_mochi'; buildMesh(); }
   }
   function resize(w, h) { W = w; H = h; cx = w / 2; cy = h * 0.49; buildMesh(); }
 
@@ -1946,14 +1947,24 @@ const ToySquishy = (() => {
     if (dentRemoved && m.phys === 'bread') host.refreshUI();
 
     if (m.id === 'sq_mochi') {
-      // 松手后两半烤年糕在黏稠芝士拉力下缓慢弹回贴合，极具解压 Q 弹手感！
+      // 真实弹性阻尼弹簧回弹（松手后 Q 弹微微回震，拉得越长回弹手感越爽！）
       if (!press) {
-        mochiSplitTarget *= Math.pow(0.32, dt);
-        if (mochiSplitTarget < 0.8) mochiSplitTarget = 0;
-        mochiSplitTilt *= Math.pow(0.25, dt);
+        if (mochiSplitTarget > 20) {
+          mochiMilestone = 0;
+        }
+        mochiSplitTarget = 0;
+        mochiPullYTarget = 0;
+        const springF = (mochiSplitTarget - mochiSplit) * 28;
+        mochiSplitVel = (mochiSplitVel + springF * dt) * Math.pow(0.06, dt);
+        mochiSplit += mochiSplitVel * dt;
+        if (mochiSplit < 0) { mochiSplit = 0; mochiSplitVel *= -0.35; }
+        mochiPullY += (0 - mochiPullY) * Math.min(1, dt * 6);
+      } else {
+        mochiSplitVel = 0;
+        mochiSplit += (mochiSplitTarget - mochiSplit) * Math.min(1, dt * 15);
+        mochiPullY += (mochiPullYTarget - mochiPullY) * Math.min(1, dt * 12);
       }
-      mochiSplit += (mochiSplitTarget - mochiSplit) * Math.min(1, dt * (press ? 12 : 4.2));
-      if (mochiSplit < 0.4) mochiSplit = 0;
+      if (mochiSplit < 0.4 && !press) mochiSplit = 0;
     }
 
     if (!press && strands.length) {
@@ -2120,7 +2131,9 @@ const ToySquishy = (() => {
     // 实拍贴图本身含锯齿封口边与四周柔影（约占 15% 留白），因此外框按美食宽高的 1.48 倍包裹，内部可视袋腔刚好宽裕包住捏捏！
     const padX = Math.max(boxW * 0.44, 72);
     const padY = Math.max(boxH * 0.44, 78);
-    const texW = Math.min(W * 0.96, boxW + padX * 2 - shrink - pinchPull);
+    // 烤年糕套袋拉丝时袋身横向自然撑宽，严格包住两半不穿模！
+    const mochiBagExpand = (M().id === 'sq_mochi' && mochiSplit > 2) ? Math.min(W * 0.24, mochiSplit * 0.95) : 0;
+    const texW = Math.min(W * 0.99, boxW + padX * 2 - shrink - pinchPull + mochiBagExpand);
     const texH = Math.min(H * 0.80, boxH + padY * 2 - shrink + pinchPull * 0.4);
     const texX = cx - texW / 2;
     const texY = cy - texH / 2;
@@ -2662,41 +2675,39 @@ const ToySquishy = (() => {
       const iw = im.naturalWidth, ih = im.naturalHeight;
       if (m.id === 'sq_mochi' && mochiSplit > 1.5) {
         const halfSplit = mochiSplit * 0.5;
-        const tilt = mochiSplitTilt + Math.min(0.08, (mochiSplit / 145) * 0.07);
+        const tilt = Math.max(-0.14, Math.min(0.14, (mochiPullY / 110) * 0.12)) + Math.min(0.08, (mochiSplit / 170) * 0.07);
         const midCol = Math.floor(G / 2);
         const seamNode = mesh[Math.floor(G / 2)][midCol];
-        const seamShift = (seamNode ? seamNode.dx * 0.24 : 0);
+        const seamShift = (seamNode ? seamNode.dx * 0.16 : 0);
         const leftInnerX = cx - halfSplit + seamShift;
         const rightInnerX = cx + halfSplit + seamShift;
 
-        // (1) 先画两半中缝间的有机交错 3D 马苏里拉芝士拉丝瀑布（严丝合缝深嵌两半内缘，零断开！）
+        // (1) 先画两半中缝间的有机交错 3D 马苏里拉芝士拉丝瀑布（支持全向 2D 斜拉！）
         ctx.save();
-        if (bagged) { traceBagPouchPath(ctx, bx + 4, by + 4, bw - 8, bh - 8, 0); ctx.clip(); }
-        drawMochiSplitCheeseBridge(ctx, mochiSplit, leftInnerX, rightInnerX);
+        drawMochiSplitCheeseBridge(ctx, mochiSplit, leftInnerX, rightInnerX, mochiPullY);
         ctx.restore();
 
-        // (2) 左右两半实拍焦香烤年糕分别向两侧拉开并带微倾角，天然遮住芝士拉丝根部（100% 真拉丝零贴片感！）
-        const drawMochiHalf = (cStart, cEnd, shiftX, angRot) => {
+        // (2) 左右两半实拍焦香烤年糕分别向两侧+上下自由拉开，松手后 Q 弹震荡回缩！
+        const drawMochiHalf = (cStart, cEnd, shiftX, shiftY, angRot) => {
           ctx.save();
-          if (bagged) { traceBagPouchPath(ctx, bx + 4, by + 4, bw - 8, bh - 8, 0); ctx.clip(); }
-          ctx.translate(cx + shiftX, cy);
+          ctx.translate(cx + shiftX, cy + shiftY);
           ctx.rotate(angRot);
           ctx.translate(-cx, -cy);
           for (let r = 0; r < G; r++) {
             for (let c = cStart; c < cEnd; c++) {
               const p00 = mesh[r][c], p10 = mesh[r][c + 1], p01 = mesh[r + 1][c], p11 = mesh[r + 1][c + 1];
-              const x00 = p00.rx + p00.dx * 0.24, y00 = p00.ry + p00.dy * 0.24;
-              const x10 = p10.rx + p10.dx * 0.24, y10 = p10.ry + p10.dy * 0.24;
-              const x01 = p01.rx + p01.dx * 0.24, y01 = p01.ry + p01.dy * 0.24;
-              const x11 = p11.rx + p11.dx * 0.24, y11 = p11.ry + p11.dy * 0.24;
+              const x00 = p00.rx + p00.dx * 0.16, y00 = p00.ry + p00.dy * 0.16;
+              const x10 = p10.rx + p10.dx * 0.16, y10 = p10.ry + p10.dy * 0.16;
+              const x01 = p01.rx + p01.dx * 0.16, y01 = p01.ry + p01.dy * 0.16;
+              const x11 = p11.rx + p11.dx * 0.16, y11 = p11.ry + p11.dy * 0.16;
               drawTexturedTri(ctx, im, x00, y00, x10, y10, x11, y11, p00.u * iw, p00.v * ih, p10.u * iw, p10.v * ih, p11.u * iw, p11.v * ih);
               drawTexturedTri(ctx, im, x00, y00, x11, y11, x01, y01, p00.u * iw, p00.v * ih, p11.u * iw, p11.v * ih, p01.u * iw, p01.v * ih);
             }
           }
           ctx.restore();
         };
-        drawMochiHalf(0, midCol, -halfSplit, -tilt);
-        drawMochiHalf(midCol, G, halfSplit, tilt);
+        drawMochiHalf(0, midCol, -halfSplit, -mochiPullY * 0.35, -tilt);
+        drawMochiHalf(midCol, G, halfSplit, mochiPullY * 0.65, tilt);
       } else {
         for (let r = 0; r < G; r++) {
           for (let c = 0; c < G; c++) {

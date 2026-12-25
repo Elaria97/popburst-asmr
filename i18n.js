@@ -105,7 +105,7 @@ const PopI18n = (() => {
   };
 
   const CARDS_EN = {
-    ch_bridge:       { name: 'Cliff Bridge Duck', desc: 'Hold to grow bamboo bridge · cross the canyon', tag: '' },
+    ch_bridge:       { name: 'Cliff Bridge Duck', desc: 'Hold to grow bamboo bridge · cross the canyon', tag: 'Hot' },
     ch_screw:        { name: 'Screw Rescue Duck', desc: '3D acrylic layers · 6 brain-teasing levels', tag: 'Puzzle' },
     ch_clean:        { name: 'Deep Clean Repair', desc: 'Scrape, scrub & pressure wash 4 realistic items', tag: 'OCD' },
     ch_sort:         { name: 'Candy Jar Sort', desc: '6 levels · artisanal candies & mystery blind layer', tag: 'Sort' },

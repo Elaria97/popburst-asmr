@@ -7,37 +7,37 @@
 
   // 6 大分类 · 52+ 款解压玩具陈列目录（含高拟真脆皮捏捏 + 拟真史莱姆 + 100T 液压机 + 弹弓打瓶 + 激励解锁位）
   const CATALOG = [
-    // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 经典王牌高互动前置，史莱姆置本系列末尾）---
-    { id: 'sq_duckegg', cat: 'squishy', toy: 'squishy', sub: 'sq_duckegg', name: '流油咸鸭蛋', desc: '凹凸蜡壳 · 红心咸蛋流油', tag: '王牌', bg: 'linear-gradient(145deg,#FFF0E0,#FFD1A8)', img: 'assets/sq_duckegg.webp' },
-    { id: 'sq_boba', cat: 'squishy', toy: 'squishy', sub: 'sq_boba', name: '黑糖珍珠捏', desc: '薄蜡脆壳 · 满袋 Q 弹珍珠', tag: '珍珠', bg: 'linear-gradient(145deg,#FFF4E6,#EAD2B8)', img: 'assets/sq_boba.webp' },
-    { id: 'sq_mochi', cat: 'squishy', toy: 'squishy', sub: 'sq_mochi', name: '芝士烤年糕', desc: '糯叽叽超长拉丝 · 揉团', tag: '拉丝', bg: 'linear-gradient(145deg,#FFF7E8,#F0DCC0)', img: 'assets/sq_mochi.webp' },
-    { id: 'sq_orange', cat: 'squishy', toy: 'squishy', sub: 'sq_orange', name: '脆皮砂糖橘', desc: '真橘络糖蜡壳 · 酸甜爆汁', tag: '爆汁', bg: 'linear-gradient(145deg,#FFF1DB,#FFCC8A)', img: 'assets/sq_orange.webp' },
+    // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 蛋黄酥/冰糖雪球/糯玉米前三位，限定放第3/7/10位首屏曝光，烤年糕与史莱姆置后）---
+    { id: 'sq_yolk', cat: 'squishy', toy: 'squishy', sub: 'sq_yolk', name: '流心蛋黄酥', desc: '芝麻脆皮 · 金沙流心', tag: '王牌', bg: 'linear-gradient(145deg,#FFF3DA,#FFE0A8)', img: 'assets/sq_yolk.webp' },
+    { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
+    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 满袋嫩玉米粒', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'sq_duckegg', cat: 'squishy', toy: 'squishy', sub: 'sq_duckegg', name: '流油咸鸭蛋', desc: '凹凸蜡壳 · 红心咸蛋流油', tag: '爆款', bg: 'linear-gradient(145deg,#FFF0E0,#FFD1A8)', img: 'assets/sq_duckegg.webp' },
+    { id: 'sq_boba', cat: 'squishy', toy: 'squishy', sub: 'sq_boba', name: '黑糖珍珠捏', desc: 'Q弹软糯 · 满袋油亮黑珍珠', tag: '珍珠', bg: 'linear-gradient(145deg,#FFF4E6,#EAD2B8)', img: 'assets/sq_boba.webp' },
+    { id: 'sq_orange', cat: 'squishy', toy: 'squishy', sub: 'sq_orange', name: '脆皮砂糖橘', desc: '软瓣多汁 · 酸甜爆汁橘肉', tag: '爆汁', bg: 'linear-gradient(145deg,#FFF1DB,#FFCC8A)', img: 'assets/sq_orange.webp' },
+    { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'sq_bagel', cat: 'squishy', toy: 'squishy', sub: 'sq_bagel', name: '脆皮巧贝果', desc: '厚巧脆壳 · 锯齿分层掰块', tag: '掰断', bg: 'linear-gradient(145deg,#F6EAE0,#E5CEBC)', img: 'assets/sq_bagel.webp' },
-    { id: 'sq_grape', cat: 'squishy', toy: 'squishy', sub: 'sq_grape', name: '爆汁青提', desc: '一捏咔嚓 · 青提爆汁', tag: '爆款', bg: 'linear-gradient(145deg,#E6FAEC,#C9F2D4)', img: 'assets/sq_grape.webp' },
-    { id: 'sq_friedegg', cat: 'squishy', toy: 'squishy', sub: 'sq_friedegg', name: '流心荷包蛋', desc: '脆边流心蛋黄 · 薄蜡脆响', tag: '流心', bg: 'linear-gradient(145deg,#FFF9DB,#FFE499)', img: 'assets/sq_friedegg.webp' },
-    { id: 'sq_icegem', cat: 'squishy', toy: 'squishy', sub: 'sq_icegem', name: '冰晶琥珀糖', desc: '冰晶糖霜碎裂 · 晶冻拉丝', tag: '冰晶', bg: 'linear-gradient(145deg,#E0F7FF,#F3E5FF)', img: 'assets/sq_icegem.webp' },
+    { id: 'sq_grape', cat: 'squishy', toy: 'squishy', sub: 'sq_grape', name: '爆汁青提', desc: '薄皮多汁 · 8 颗青提爆汁', tag: '多汁', bg: 'linear-gradient(145deg,#E6FAEC,#C9F2D4)', img: 'assets/sq_grape.webp' },
+    { id: 'sq_icegem', cat: 'squishy', toy: 'squishy', sub: 'sq_icegem', name: '冰晶琥珀糖', desc: '冰晶糖霜碎裂 · 晶冻拉丝', tag: '限定', bg: 'linear-gradient(145deg,#E0F7FF,#F3E5FF)', img: 'assets/sq_icegem.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'sq_friedegg', cat: 'squishy', toy: 'squishy', sub: 'sq_friedegg', name: '流心荷包蛋', desc: 'Q弹蛋白 · 溏心太阳蛋黄', tag: '流心', bg: 'linear-gradient(145deg,#FFF9DB,#FFE499)', img: 'assets/sq_friedegg.webp' },
     { id: 'sq_blueberry', cat: 'squishy', toy: 'squishy', sub: 'sq_blueberry', name: '爆浆蓝莓', desc: '双排 8 颗 · 紫浆爆满袋', tag: '爆浆', bg: 'linear-gradient(145deg,#ECE8FF,#D6CDFF)', img: 'assets/sq_blueberry.webp' },
     { id: 'sq_cookie', cat: 'squishy', toy: 'squishy', sub: 'sq_cookie', name: '酥脆曲奇', desc: '咔嚓掰断成块 · 掉满脆渣', tag: '掰断', bg: 'linear-gradient(145deg,#FBEAD6,#E8C59B)', img: 'assets/sq_cookie.webp' },
     { id: 'sq_macaron', cat: 'squishy', toy: 'squishy', sub: 'sq_macaron', name: '冰晶马卡龙', desc: '杏仁酥壳咔嚓 · 绵实奶油', tag: '酥壳', bg: 'linear-gradient(145deg,#FFF0F5,#E8F9F0)', img: 'assets/sq_macaron.webp' },
     { id: 'sq_guava', cat: 'squishy', toy: 'squishy', sub: 'sq_guava', name: '奶油芭乐', desc: '粉绿渐变 · 拉丝慢回弹', tag: '拉丝', bg: 'linear-gradient(145deg,#FFEBF1,#E3F7D5)', img: 'assets/sq_guava.webp' },
     { id: 'sq_bread', cat: 'squishy', toy: 'squishy', sub: 'sq_bread', name: '蜂蜜小面包', desc: '深陷指印 · 松软慢回弹', tag: '凹陷', bg: 'linear-gradient(145deg,#FFF2DC,#F6D39B)', img: 'assets/sq_bread.webp' },
-    { id: 'sq_yolk', cat: 'squishy', toy: 'squishy', sub: 'sq_yolk', name: '流心蛋黄酥', desc: '芝麻脆皮 · 金沙流心', tag: '流心', bg: 'linear-gradient(145deg,#FFF3DA,#FFE0A8)', img: 'assets/sq_yolk.webp' },
-    { id: 'sq_taro', cat: 'squishy', toy: 'squishy', sub: 'sq_taro', name: '芋泥奶酪球', desc: '薄蜡起皮 · 绵密哑光芋泥', tag: '芋泥', bg: 'linear-gradient(145deg,#F5EEFA,#E6D6F2)', img: 'assets/sq_taro.webp' },
-    { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
-    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 脆蜡壳', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
-    { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'sq_taro', cat: 'squishy', toy: 'squishy', sub: 'sq_taro', name: '芋泥奶酪球', desc: '软糯绵密 · 超长奶酪拉丝', tag: '芋泥', bg: 'linear-gradient(145deg,#F5EEFA,#E6D6F2)', img: 'assets/sq_taro.webp' },
+    { id: 'sq_mochi', cat: 'squishy', toy: 'squishy', sub: 'sq_mochi', name: '芝士烤年糕', desc: '两半拉开 · 芝士瀑布拉丝', tag: '拉丝', bg: 'linear-gradient(145deg,#FFF7E8,#F0DCC0)', img: 'assets/sq_mochi.webp' },
     { id: 'slime', cat: 'squishy', toy: 'slime', name: '拟真史莱姆', desc: '冰淇淋厚膏 · 自由加珠子亮粉', tag: '5材质', bg: 'linear-gradient(145deg,#FFF5E0,#FFE8F0)', img: 'assets/cv_slime.webp', cover: true },
 
-    // --- 🌿 写实美食 & 强迫症馆（16 款 · 爆款口碑优先，新品自然融入）---
+    // --- 🌿 写实美食 & 强迫症馆（16 款 · 爆款前置，限定放第3/6/7位首屏高曝光）---
     { id: 'food_tanghulu', cat: 'ocd', toy: 'food', sub: 'tanghulu', name: '冰糖葫芦', desc: '铜锅熬糖 · 晶莹脆壳咔嚓咬', tag: '热门', bg: 'linear-gradient(145deg,#FFF1E6,#FFD2B8)', img: 'assets/cv_tanghulu.webp', cover: true, playCost: 15 },
     { id: 'food_corn_peel', cat: 'ocd', toy: 'food', sub: 'corn_peel', name: '手剥玉米粒', desc: '117粒啵嗒剥空 · 露蜂窝玉米芯', tag: '爆款', bg: 'linear-gradient(145deg,#FFF9D6,#FDE68A)', img: 'assets/cv_corn_peel.webp', cover: true, playCost: 15 },
+    { id: 'ex_wax_seal', cat: 'ocd', toy: 'extra', sub: 'wax_seal', name: '复古火漆印章', desc: '混色大理石蜡 · 精雕浮雕+24K描金', tag: '限定', bg: 'linear-gradient(145deg,#FDF2F8,#FDE6D8)', img: 'assets/cv_ex_wax.webp', cover: true, isNew: true, adLock: true, unlockCost: 120 },
     { id: 'craft_tape', cat: 'ocd', toy: 'craft', sub: 'tape', name: '撕封箱胶带', desc: '瓦楞快递箱 · 真开箱蹦3D盲盒', tag: '超爽', bg: 'linear-gradient(145deg,#F3E6D3,#DFC4A0)', img: 'assets/cv_tape.webp', cover: true, playCost: 10 },
     { id: 'kit_egg', cat: 'ocd', toy: 'kitchen', sub: 'egg', name: '碗沿敲鸡蛋', desc: '咔嗒磕裂蛋壳 · 滑出Q弹金蛋黄', tag: '磕蛋', bg: 'linear-gradient(145deg,#FFF7E6,#F2E1C9)', img: 'assets/cv_egg.webp', cover: true, playCost: 10 },
-    { id: 'kit_blender', cat: 'ocd', toy: 'kitchen', sub: 'blender', name: '破壁榨汁机', desc: '投鲜果冰块 · 高速旋涡打奶昔', tag: '榨汁', bg: 'linear-gradient(145deg,#FFF0F3,#FDE8D8)', img: 'assets/cv_blender.webp', cover: true, playCost: 15 },
-    { id: 'ex_popcorn', cat: 'ocd', toy: 'extra', sub: 'popcorn', name: '噼啪爆米花', desc: '黄油铜锅加热 · 4 口味满锅连爆', tag: '热爆', bg: 'linear-gradient(145deg,#FFF7ED,#FED7AA)', img: 'assets/cv_ex_popcorn.webp', cover: true, isNew: true, playCost: 10 },
+    { id: 'kit_blender', cat: 'ocd', toy: 'kitchen', sub: 'blender', name: '破壁榨汁机', desc: '投鲜果冰块 · 高速旋涡打奶昔', tag: '限定', bg: 'linear-gradient(145deg,#FFF0F3,#FDE8D8)', img: 'assets/cv_blender.webp', cover: true, adLock: true, unlockCost: 120, playCost: 15 },
+    { id: 'ex_popcorn', cat: 'ocd', toy: 'extra', sub: 'popcorn', name: '噼啪爆米花', desc: '黄油铜锅加热 · 4 口味满锅连爆', tag: '限定', bg: 'linear-gradient(145deg,#FFF7ED,#FED7AA)', img: 'assets/cv_ex_popcorn.webp', cover: true, isNew: true, adLock: true, unlockCost: 120, playCost: 10 },
     { id: 'ocd_chives', cat: 'ocd', toy: 'ocd', sub: 'chives', name: '镰刀割韭菜', desc: '湿土晨露 · 一茬接一茬', tag: '热门', bg: 'linear-gradient(145deg,#DCFCE7,#86EFAC)', img: 'assets/cv_chives.webp', cover: true },
     { id: 'craft_mochi_pound', cat: 'ocd', toy: 'craft', sub: 'mochi_pound', name: '木槌打麻糍', desc: '花岗岩臼咚噗叽 · 黄豆粉软糯', tag: '好评', bg: 'linear-gradient(145deg,#FFF4E0,#EED4AE)', img: 'assets/cv_mochi_pound.webp', cover: true, playCost: 15 },
-    { id: 'ex_wax_seal', cat: 'ocd', toy: 'extra', sub: 'wax_seal', name: '复古火漆印章', desc: '混色大理石蜡 · 精雕浮雕+24K描金', tag: '手作', bg: 'linear-gradient(145deg,#FDF2F8,#FDE6D8)', img: 'assets/cv_ex_wax.webp', cover: true, isNew: true, adLock: true, unlockCost: 120 },
     { id: 'kit_peel', cat: 'ocd', toy: 'kitchen', sub: 'peel', name: '削果皮/蔬菜', desc: '3D不锈钢刨刀 · 削出超长卷皮', tag: '刨皮', bg: 'linear-gradient(145deg,#FFF3E4,#F6DEC4)', img: 'assets/cv_peel.webp', cover: true, playCost: 15 },
     { id: 'veggie_prep', cat: 'ocd', toy: 'veggie_prep', name: '田园切择菜', desc: '4档切薄黄瓜/莲藕 · 撕豆筋掐银芽', tag: '切菜', bg: 'linear-gradient(145deg,#F3EDE6,#E2D5C5)', img: 'assets/cv_veggie.webp', cover: true, playCost: 15 },
     { id: 'craft_pencil', cat: 'ocd', toy: 'craft', sub: 'pencil', name: '削铅笔工坊', desc: '3D卷笔刀 · 小刀手削雪松屑', tag: '双模式', bg: 'linear-gradient(145deg,#E6F6F0,#B8E6D6)', img: 'assets/cv_pencil.webp', cover: true, playCost: 15 },
@@ -46,59 +46,59 @@
     { id: 'ocd_tangerine', cat: 'ocd', toy: 'ocd', sub: 'tangerine', name: '剥橘子白丝', desc: '撕净橘络 · 晶莹果肉', tag: '强迫症', bg: 'linear-gradient(145deg,#FFF3DB,#FFD8A8)', img: 'assets/cv_ocd_tangerine.webp', cover: true },
     { id: 'ocd_peas', cat: 'ocd', toy: 'ocd', sub: 'peas', name: '银叉串青豆', desc: '骨瓷滚豆 · 笔直串满', tag: '极舒适', bg: 'linear-gradient(145deg,#EEF6E6,#D5ECC2)', img: 'assets/cv_ocd_peas.webp', cover: true },
 
-    // --- 🔪 星球切面 & 3D鲜果（9 款 · 地球/肥皂人气王前置，3D 鲜果自由切置本系列末尾）---
+    // --- 🔪 星球切面 & 3D鲜果（9 款 · 限定水晶果第3位、月球第5位即见，3D 鲜果自由切置本系列末尾）---
     { id: 'sl_earth', cat: 'slice', toy: 'slice', sub: 'earth', name: '砍地球地核', desc: '3D 立体横截面 · 熔岩内核', tag: '横截面', bg: 'linear-gradient(145deg,#1D3557,#14213D)', img: 'assets/cv_earth.webp', cover: true, dark: true, playCost: 20 },
     { id: 'sl_soap', cat: 'slice', toy: 'slice', sub: 'soap', name: '彩虹刨肥皂', desc: '千层手工皂 · 3D 螺旋肥皂卷', tag: '肥皂卷', bg: 'linear-gradient(145deg,#FFE4EE,#D9F7EE)', img: 'assets/cv_soap.webp', cover: true },
-    { id: 'sl_glass_fruit', cat: 'slice', toy: 'slice', sub: 'glass_fruit', name: '水晶玻璃果', desc: '3D 冰晶棱镜 · 叮咔劈裂', tag: '3D水晶', bg: 'linear-gradient(145deg,#121A32,#272052)', img: 'assets/fr_crystal.webp', dark: true, playCost: 20 },
+    { id: 'sl_glass_fruit', cat: 'slice', toy: 'slice', sub: 'glass_fruit', name: '水晶玻璃果', desc: '3D 冰晶棱镜 · 叮咔劈裂', tag: '限定', bg: 'linear-gradient(145deg,#121A32,#272052)', img: 'assets/fr_crystal.webp', dark: true, adLock: true, unlockCost: 140, playCost: 20 },
     { id: 'ex_eraser', cat: 'slice', toy: 'extra', sub: 'eraser', name: '丝滑切橡皮', desc: '真实橡胶阻尼慢切 · 彩虹夹心卷片', tag: '阻尼切', bg: 'linear-gradient(145deg,#F1F5F9,#FCE7F3)', img: 'assets/cv_ex_eraser.webp', cover: true, isNew: true, playCost: 10 },
+    { id: 'sl_moon', cat: 'slice', toy: 'slice', sub: 'moon', name: '砍月球月核', desc: '立体地质切面 · 月壳直切月核', tag: '限定', bg: 'linear-gradient(145deg,#1F2937,#0F172A)', img: 'assets/cv_moon.webp', cover: true, dark: true, adLock: true, unlockCost: 150, playCost: 20 },
     { id: 'sl_animal', cat: 'slice', toy: 'slice', sub: 'animal', name: '软陶猜动物', desc: '越切越清晰 · 6 款图鉴', tag: '猜谜', bg: 'linear-gradient(145deg,#FFE8F0,#FFF3D6)', img: 'assets/cv_clay_animal.webp', cover: true },
     { id: 'sl_coconut', cat: 'slice', toy: 'slice', sub: 'coconut', name: '完美鲜椰子', desc: '硬壳白肉 · 椰汁飞溅', tag: '清脆', bg: 'linear-gradient(145deg,#F4E6D4,#E0C7A8)', img: 'assets/cv_coconut.webp', cover: true },
     { id: 'sl_glass', cat: 'slice', toy: 'slice', sub: 'glass', name: '琉璃玻璃块', desc: '折射棱镜 · 叮咔脆响', tag: '玻璃', bg: 'linear-gradient(145deg,#273142,#1B2230)', img: 'assets/cv_glass_block.webp', cover: true, dark: true },
-    { id: 'sl_moon', cat: 'slice', toy: 'slice', sub: 'moon', name: '砍月球月核', desc: '立体地质切面 · 月壳直切月核', tag: '限定', bg: 'linear-gradient(145deg,#1F2937,#0F172A)', img: 'assets/cv_moon.webp', cover: true, dark: true, adLock: true, unlockCost: 150, playCost: 20 },
     { id: 'sl_fruits', cat: 'slice', toy: 'slice', sub: 'watermelon', name: '3D 鲜果自由切', desc: '9 款鲜果二级分类 · 爆汁/拉丝/水晶', tag: '9款鲜果', bg: 'linear-gradient(145deg,#FFE4E9,#C8F5D4)', img: 'assets/fr_watermelon.webp', playCost: 15 },
 
-    // --- ⚡ 烧脑闯关 & 清洁合成馆（5 款 · 鸭子搭桥第1、合成大西瓜第2、拧螺丝救萌鸭第3）---
+    // --- ⚡ 烧脑闯关 & 清洁合成馆（5 款 · 鸭子搭桥第1、合成大西瓜第2、拧螺丝救萌鸭第3、限定深度清洁第4）---
     { id: 'ch_bridge', cat: 'challenge', toy: 'challenge', sub: 'bridge', name: '悬崖搭桥挑战', desc: '长按伸杆搭竹桥 · 侧视萌鸭无尽闯关', tag: '热门',   bg: 'linear-gradient(145deg,#E0F2FE,#FEF08A)', img: 'assets/cv_ch_bridge.webp', cover: true, isNew: true, playCost: 15 },
     { id: 'ch_merge',  cat: 'challenge', toy: 'challenge', sub: 'merge',  name: '合成大西瓜',   desc: '写实爆汁鲜果滚落 · 10 阶连合大瓜', tag: '上头',   bg: 'linear-gradient(145deg,#FEF9C3,#FDE68A)', img: 'assets/cv_ch_merge.webp',  cover: true, isNew: true, playCost: 10 },
     { id: 'ch_screw',  cat: 'challenge', toy: 'challenge', sub: 'screw',  name: '拧螺丝救萌鸭', desc: '3D 亚克力多层锁板 · 6 关烧脑救援', tag: '烧脑',   bg: 'linear-gradient(145deg,#FFF3DC,#FDE0A6)', img: 'assets/cv_ch_screw.webp',  cover: true, isNew: true, playCost: 15 },
-    { id: 'ch_clean',  cat: 'challenge', toy: 'challenge', sub: 'clean',  name: '深度清洁修复', desc: '刮泥/刷泡/高压水枪 · 4件写实好物翻新', tag: '强迫症', bg: 'linear-gradient(145deg,#E0F2FE,#BAE6FD)', img: 'assets/cv_ch_clean.webp',  cover: true, isNew: true, playCost: 15 },
+    { id: 'ch_clean',  cat: 'challenge', toy: 'challenge', sub: 'clean',  name: '深度清洁修复', desc: '刮泥/刷泡/高压水枪 · 4件写实好物翻新', tag: '限定', bg: 'linear-gradient(145deg,#E0F2FE,#BAE6FD)', img: 'assets/cv_ch_clean.webp',  cover: true, isNew: true, adLock: true, unlockCost: 100, playCost: 15 },
     { id: 'ch_sort',   cat: 'challenge', toy: 'challenge', sub: 'sort',   name: '糖果挑拣分类', desc: '法式玻璃罐手作糖 · 6关盲层挑战',   tag: '益智',   bg: 'linear-gradient(145deg,#FCE7F3,#E9D5FF)', img: 'assets/cv_ch_sort.webp',   cover: true, isNew: true, playCost: 10 },
 
-    // --- 💥 液压 · 泡泡 · 弹弓（10 款 · 免费解压神作前置，限定置后）---
+    // --- 💥 液压 · 泡泡 · 弹弓（10 款 · 限定100T液压机第3位、巨型气球第5位、弹弓第7位高曝光！）---
     { id: 'bubble', cat: 'press', toy: 'bubble', name: '无限泡泡纸', desc: '透明泡泡膜 & 彩虹按按乐', tag: '啪啪', bg: 'linear-gradient(145deg,#E6F4FF,#FCE7F3)', img: 'assets/cv_bubble.webp', cover: true, playCost: 10 },
-    { id: 'balloon_giant', cat: 'press', toy: 'balloon', sub: 'giant', name: '巨型黄气球', desc: '超大气球 · 吹到饱满一针炸彩带', tag: '巨球爆', bg: 'linear-gradient(145deg,#FFF8B8,#FFE066)', img: 'assets/cv_balloon_giant.webp', cover: true, playCost: 20 },
     { id: 'balloon_water', cat: 'press', toy: 'balloon', sub: 'waterball', name: '扎爆大水球', desc: '水波荡漾 · 扎破炸满屏清凉水花', tag: '炸水球', bg: 'linear-gradient(145deg,#D8F3FF,#9BE4FF)', img: 'assets/cv_balloon_water.webp', cover: true, playCost: 15 },
+    { id: 'press', cat: 'press', toy: 'press', name: '100T 液压机', desc: '汽水罐/水晶球/口红/粉笔/花泥', tag: '限定', bg: 'linear-gradient(145deg,#E4F3E7,#D9C2A7)', img: 'assets/cv_press.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
     { id: 'ex_bubble_blow', cat: 'press', toy: 'extra', sub: 'bubble_blow', name: '梦幻吹泡泡', desc: '晶透虹彩肥皂泡 · 3款珠光棒连戳', tag: '彩虹泡', bg: 'linear-gradient(145deg,#E0F2FE,#FCE7F3)', img: 'assets/cv_ex_bubble.webp', cover: true, isNew: true, playCost: 10 },
+    { id: 'balloon_giant', cat: 'press', toy: 'balloon', sub: 'giant', name: '巨型黄气球', desc: '超大气球 · 吹到饱满一针炸彩带', tag: '限定', bg: 'linear-gradient(145deg,#FFF8B8,#FFE066)', img: 'assets/cv_balloon_giant.webp', cover: true, adLock: true, unlockCost: 120, playCost: 20 },
     { id: 'balloon', cat: 'press', toy: 'balloon', sub: 'beads', name: '气球水宝宝', desc: '68 颗水宝宝 · 打气扎针满屏爆', tag: '水宝宝', bg: 'linear-gradient(145deg,#FFE8F0,#D8F3FF)', img: 'assets/cv_orbeez.webp', cover: true, playCost: 10 },
+    { id: 'slingshot', cat: 'press', toy: 'slingshot', sub: 'mix', name: '弹弓打瓶子', desc: '弹珠/钢珠打彩沙罐·空瓶·锡罐·陶罐', tag: '限定', bg: 'linear-gradient(145deg,#FAF3EA,#EFE6D8)', img: 'assets/cv_slingshot.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
     { id: 'grapes', cat: 'press', toy: 'grapes', name: '翡翠海葡萄', desc: '压板一压一放 · 脆爆连响', tag: '脆响', bg: 'linear-gradient(145deg,#E2F8E9,#BCECD0)', img: 'assets/cv_grapes.webp', cover: true, playCost: 10 },
     { id: 'snap_sticks', cat: 'press', toy: 'snap_sticks', name: '掰粉笔 & 树枝', desc: '脆白/彩粉笔 · 枯枝竹节咔嚓断', tag: '咔嚓', bg: 'linear-gradient(145deg,#F7F1E8,#E6D8C5)', img: 'assets/cv_snap.webp', cover: true, playCost: 10 },
     { id: 'sen_nuts', cat: 'press', toy: 'sensory', sub: 'nuts', name: '捏碎干果壳', desc: '核桃/开心果/板栗 · 嘎嘣爆壳出仁', tag: '爆壳', bg: 'linear-gradient(145deg,#F6ECE0,#E8D6C0)', img: 'assets/cv_nuts.webp', cover: true, playCost: 15 },
-    { id: 'press', cat: 'press', toy: 'press', name: '100T 液压机', desc: '汽水罐/水晶球/口红/粉笔/花泥', tag: '限定', bg: 'linear-gradient(145deg,#E4F3E7,#D9C2A7)', img: 'assets/cv_press.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
-    { id: 'slingshot', cat: 'press', toy: 'slingshot', sub: 'mix', name: '弹弓打瓶子', desc: '弹珠/钢珠打彩沙罐·空瓶·锡罐·陶罐', tag: '限定', bg: 'linear-gradient(145deg,#FAF3EA,#EFE6D8)', img: 'assets/cv_slingshot.webp', cover: true, adLock: true, unlockCost: 150, playCost: 20 },
 
-    // --- 🎨 调色 · 敲冰 · 彩妆（7 款 · 口红/调色前置，刮眼影置本系列末尾）---
+    // --- 🎨 调色 · 敲冰 · 彩妆（7 款 · 限定敲蓝冰第3位即见，刮眼影置本系列末尾）---
     { id: 'mk_lipstick', cat: 'ice', toy: 'makeup', sub: 'lipstick', name: '丝滑切口红', desc: '奢华金管口红 · 丝绒膏体切片', tag: '切口红', bg: 'linear-gradient(145deg,#FFE4E6,#FECDD3)', img: 'assets/cv_lipstick.webp', cover: true, playCost: 15 },
     { id: 'paint_palette', cat: 'ice', toy: 'paint_palette', name: '治愈调色盘', desc: '水彩晕染 · 奶油膏刮刀 · 矿石研粉', tag: '调色', bg: 'linear-gradient(145deg,#F7F1E8,#EAE0D2)', img: 'assets/cv_palette.webp', cover: true, playCost: 15 },
+    { id: 'ice_block', cat: 'ice', toy: 'ice', sub: 'block', name: '敲蓝冰取宝', desc: '砸裂晶莹大冰 · 解冻蓝钻玫瑰', tag: '限定', bg: 'linear-gradient(145deg,#E0F7FF,#BAE6FD)', img: 'assets/cv_ice_block.webp', cover: true, adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'ex_snow_draw', cat: 'ice', toy: 'extra', sub: 'snow_draw', name: '雪地写字画画', desc: '法线真雪原 · 枯枝刻字与6瓣雪花', tag: '踩雪', bg: 'linear-gradient(145deg,#F0F9FF,#DBEAFE)', img: 'assets/cv_ex_snow.webp', cover: true, isNew: true, playCost: 10 },
     { id: 'ice_cup', cat: 'ice', toy: 'ice', sub: 'cup', name: '摇晃脆冰杯', desc: '26 颗冰块叮叮当当碰杯清凉', tag: '冰杯', bg: 'linear-gradient(145deg,#E0F2FE,#C7D2FE)', img: 'assets/cv_ice_cup.webp', cover: true, playCost: 10 },
     { id: 'ice_sheet', cat: 'ice', toy: 'ice', sub: 'sheet', name: '踩碎薄冰面', desc: '咔嚓踩裂冰湖薄冰 · 落水涟漪', tag: '薄冰', bg: 'linear-gradient(145deg,#DBEAFE,#BFDBFE)', img: 'assets/cv_ice_sheet.webp', cover: true, playCost: 10 },
-    { id: 'ice_block', cat: 'ice', toy: 'ice', sub: 'block', name: '敲蓝冰取宝', desc: '砸裂晶莹大冰 · 解冻蓝钻玫瑰', tag: '限定', bg: 'linear-gradient(145deg,#E0F7FF,#BAE6FD)', img: 'assets/cv_ice_block.webp', cover: true, adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'mk_palette', cat: 'ice', toy: 'makeup', sub: 'palette', name: '刮珠光眼影', desc: '金属刮刀刮穿露铁皮 · 珠光粉', tag: '刮彩妆', bg: 'linear-gradient(145deg,#FCE7F3,#F5D0C5)', img: 'assets/cv_mk_palette.webp', cover: true, playCost: 15 },
 
-    // --- 🔥 篝火 · 烛火 · 自然（8 款 · 听火/听雨助眠前置，沙漏与熔金保持末两位）---
+    // --- 🔥 篝火 · 烛火 · 自然（8 款 · 限定熔金第3位、多巴胺键盘第5位即见！）---
     { id: 'campfire', cat: 'cyber', toy: 'fire', name: '炉火噼啪听火', desc: '5种纯柴火噼啪 · 可开粉噪音', tag: '助眠', bg: 'linear-gradient(145deg,#221510,#120B08)', img: 'assets/cv_campfire.webp', cover: true, dark: true, playCost: 10 },
     { id: 'nature_env', cat: 'cyber', toy: 'nature_env', name: '自然白噪音', desc: '雨窗开关 · 花田/雪夜/小溪/海浪', tag: '6景助眠', bg: 'linear-gradient(145deg,#18283B,#0E1826)', img: 'assets/cv_nature.webp', cover: true, dark: true, playCost: 10 },
+    { id: 'ex_forge', cat: 'cyber', toy: 'extra', sub: 'forge', name: '熔金锻银烧璃', desc: '蓝焰熔金倒模 · 精雕招财猫/金条', tag: '限定', bg: 'linear-gradient(145deg,#1C1917,#451A03)', img: 'assets/cv_ex_forge.webp', cover: true, dark: true, isNew: true, adLock: true, unlockCost: 150 },
     { id: 'candle_asmr', cat: 'cyber', toy: 'candle_asmr', name: '划火柴点烛', desc: '划燃木火柴 · 竹片芯噼啪火星', tag: '助眠', bg: 'linear-gradient(145deg,#241710,#120B08)', img: 'assets/cv_candle.webp', cover: true, dark: true, playCost: 10 },
-    { id: 'cyber', cat: 'cyber', toy: 'cyber', name: '多巴胺键盘', desc: '麻将音轴 · 磁吸推牌旋钮', tag: '多巴胺', bg: 'linear-gradient(145deg,#181D2C,#0E121E)', img: 'assets/cv_cyber.webp', cover: true, dark: true, playCost: 20 },
+    { id: 'cyber', cat: 'cyber', toy: 'cyber', name: '多巴胺键盘', desc: '麻将音轴 · 磁吸推牌旋钮', tag: '限定', bg: 'linear-gradient(145deg,#181D2C,#0E121E)', img: 'assets/cv_cyber.webp', cover: true, dark: true, adLock: true, unlockCost: 140, playCost: 20 },
     { id: 'muyu', cat: 'cyber', toy: 'muyu', name: '禅意手作木鱼', desc: '6 材质拟音 · 功德 +1 静心', tag: '静心', bg: 'linear-gradient(145deg,#F5EFE6,#E6DAC8)', img: 'assets/cv_muyu.webp', cover: true, playCost: 10 },
     { id: 'sen_bell', cat: 'cyber', toy: 'sensory', sub: 'bell', name: '清脆立体摇铃', desc: '果壳摇铃/贝壳风铃/樱花风铃/铜铃', tag: '7款铃', bg: 'linear-gradient(145deg,#F7EFE4,#E8DBC8)', img: 'assets/cv_bell.webp', cover: true, playCost: 10 },
     { id: 'ex_hourglass', cat: 'cyber', toy: 'extra', sub: 'hourglass', name: '星辰流沙漏', desc: '4 材质慢流音效 · 倾斜/磁铁控沙', tag: '助眠', bg: 'linear-gradient(145deg,#1E1B4B,#312E81)', img: 'assets/cv_ex_hourglass.webp', cover: true, dark: true, isNew: true, playCost: 10 },
-    { id: 'ex_forge', cat: 'cyber', toy: 'extra', sub: 'forge', name: '熔金锻银烧璃', desc: '蓝焰熔金倒模 · 精雕招财猫/金条', tag: '淬火', bg: 'linear-gradient(145deg,#1C1917,#451A03)', img: 'assets/cv_ex_forge.webp', cover: true, dark: true, isNew: true, adLock: true, unlockCost: 150 },
 
-    // --- 🌹 仿真鲜花碾碎馆（4 款）---
+    // --- 🌹 仿真鲜花碾碎馆（4 款 · 蓝紫绣球花第3位限定即见！）---
     { id: 'fl_rose', cat: 'flower', toy: 'flower', sub: 'rose', name: '红丝绒玫瑰', desc: '实拍鲜玫瑰 · 榨出红汁', tag: '实拍花', bg: 'linear-gradient(145deg,#FFE4E9,#F8C2CE)', img: 'assets/fl_rose.webp' },
     { id: 'fl_peony', cat: 'flower', toy: 'flower', sub: 'peony', name: '重瓣鲜牡丹', desc: '实拍重瓣花 · 石杵碾花膏', tag: '实拍花', bg: 'linear-gradient(145deg,#FFF0F5,#FFD6E6)', img: 'assets/fl_peony.webp' },
-    { id: 'fl_hydrangea', cat: 'flower', toy: 'flower', sub: 'hydrangea', name: '蓝紫绣球花', desc: '实拍绣球团 · 爆星空紫汁', tag: '实拍花', bg: 'linear-gradient(145deg,#E6ECFF,#D7CCFF)', img: 'assets/fl_hydrangea.webp' },
+    { id: 'fl_hydrangea', cat: 'flower', toy: 'flower', sub: 'hydrangea', name: '蓝紫绣球花', desc: '实拍绣球团 · 爆星空紫汁', tag: '限定', bg: 'linear-gradient(145deg,#E6ECFF,#D7CCFF)', img: 'assets/fl_hydrangea.webp', adLock: true, unlockCost: 100 },
     { id: 'fl_sunflower', cat: 'flower', toy: 'flower', sub: 'sunflower', name: '灿烂向日葵', desc: '实拍向日葵 · 碾出金粉蜜', tag: '实拍花', bg: 'linear-gradient(145deg,#FFF6CC,#FFE082)', img: 'assets/fl_sunflower.webp' },
   ];
 

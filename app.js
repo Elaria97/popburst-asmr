@@ -1113,6 +1113,13 @@
     setHint(toy.hint || '');
     syncScore(true);
     syncFavUI();
+    window._sdkToyOpenTs = Date.now();
+    window._sdkToyEnded = false;
+    if (typeof window.PopOverseasSDK !== 'undefined') {
+      window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + card.id);
+      window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
+      if (card.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(card.cat || 'toy', card.id);
+    }
     requestAnimationFrame(() => { fit(); refreshUI(true); });
   }
 

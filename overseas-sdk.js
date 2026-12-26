@@ -6,7 +6,7 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.20';
+  const BUILD_VERSION = '9.0.21';
   if (typeof window !== 'undefined' && window.bridge) {
     try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
   }

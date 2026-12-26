@@ -6,7 +6,10 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.19';
+  const BUILD_VERSION = '9.0.20';
+  if (typeof window !== 'undefined' && window.bridge) {
+    try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
+  }
   const platform = (window.POP_OVERSEAS_PLATFORM || 'web').toLowerCase();
   const bootTs = Date.now();
   const FIRST_AD_GRACE_MS = 60 * 1000;   // Gentle grace period for non-Bridge portals
@@ -33,6 +36,7 @@ window.PopOverseasSDK = (() => {
   let adBusy = false;
   let ytReadySent = false, cgInited = false, pgInited = false, pgReady = false, pokiInited = false;
   let inGameplay = false;
+  let gamePaused = false;
   let lobbyReadyTracked = false;
   let firstToyTracked = false;
   let firstInteractionTracked = false;
@@ -68,9 +72,11 @@ window.PopOverseasSDK = (() => {
     window.addEventListener('touchstart', safeFocusIframe, { passive: true, capture: true });
   }
   const safeGamePause = () => {
+    gamePaused = true;
     try { if (typeof window.__POP_SET_PAUSED === 'function') window.__POP_SET_PAUSED(true); } catch (_) {}
   };
   const safeGameResume = () => {
+    gamePaused = false;
     try { if (typeof window.__POP_SET_PAUSED === 'function') window.__POP_SET_PAUSED(false); } catch (_) {}
   };
   const safeAudioPause = () => { safeGamePause(); try { if (typeof ASMR !== 'undefined' && ASMR.suspendForBg) ASMR.suspendForBg(); } catch (_) {} };
@@ -189,48 +195,99 @@ window.PopOverseasSDK = (() => {
     });
   }
 
+  // Single adapter transport for performance_sample (swap here when Bridge exposes system-events API)
+  function emitPerformanceSample(sample) {
+    trackEvent('performance_sample', sample);
+  }
+
   // Canonical 30s aggregated performance_sample collector (Playgama Telemetry Guide v1.2.0)
   let perfStarted = false;
   function startPerfSampler() {
     if (perfStarted || typeof requestAnimationFrame !== 'function') return;
     perfStarted = true;
+    const TARGET_FPS = 60;
+    const round1 = (v) => Math.round(v * 10) / 10;
+    const pct = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1))];
+    const isActiveGameplay = () => !document.hidden && !gamePaused && !adBusy && inGameplay && activeScene !== 'lobby';
     let lastTs = 0;
-    let winStart = performance.now();
+    let winStart = 0;
     let frames = [];
-    let totalMs = 0;
-    let slow50 = 0;
+    let activeMs = 0;
+    let over50 = 0, over100 = 0, over250 = 0, over500 = 0, over1000 = 0;
+    let jsErrCnt = 0, rejErrCnt = 0;
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => { lastTs = 0; });
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('error', () => { if (winStart > 0) jsErrCnt += 1; });
+      window.addEventListener('unhandledrejection', () => { if (winStart > 0) rejErrCnt += 1; });
+    }
     const tick = (now) => {
-      if (document.hidden) {
+      const active = isActiveGameplay();
+      if (!active) {
         lastTs = 0;
-      } else if (lastTs > 0) {
-        const dt = now - lastTs;
-        if (dt > 0 && dt < 1000) {
-          if (frames.length < 2400) frames.push(dt);
-          totalMs += dt;
-          if (dt > 50) slow50 += 1;
+      } else {
+        if (winStart === 0) winStart = now;
+        if (lastTs > 0) {
+          const dt = now - lastTs;
+          if (dt > 0 && dt < 10000) {
+            if (frames.length < 2400) frames.push(dt);
+            activeMs += dt;
+            if (dt > 50) over50 += 1;
+            if (dt > 100) over100 += 1;
+            if (dt > 250) over250 += 1;
+            if (dt > 500) over500 += 1;
+            if (dt > 1000) over1000 += 1;
+          }
         }
+        lastTs = now;
       }
-      if (!document.hidden) lastTs = now;
-      if (now - winStart >= 30000) {
+      if (winStart > 0 && now - winStart >= 30000) {
         const n = frames.length;
-        if (n >= 15 && totalMs > 0) {
+        if (n >= 15 && activeMs > 0) {
           frames.sort((a, b) => a - b);
-          const p95 = frames[Math.min(n - 1, Math.floor(n * 0.95))];
-          const avgFps = Math.round((1000 / (totalMs / n)) * 10) / 10;
-          trackEvent('performance_sample', {
-            avg_fps: avgFps,
-            p95_frame_ms: Math.round(p95 * 10) / 10,
-            slow_frames_gt_50ms: slow50,
-            sample_frames: n,
+          const p50 = pct(frames, 0.50);
+          const p90 = pct(frames, 0.90);
+          const p95 = pct(frames, 0.95);
+          const p99 = pct(frames, 0.99);
+          const maxMs = frames[n - 1];
+          const sample = {
+            target_fps: TARGET_FPS,
+            window_ms: Math.round(now - winStart),
+            active_ms: Math.round(activeMs),
+            frame_count: n,
+            fps_avg: round1((n * 1000) / activeMs),
+            fps_p10: round1(1000 / Math.max(1, p90)),
+            frame_time_p50_ms: round1(p50),
+            frame_time_p95_ms: round1(p95),
+            frame_time_p99_ms: round1(p99),
+            frame_time_max_ms: round1(maxMs),
+            frames_over_50ms: over50,
+            frames_over_100ms: over100,
+            frames_over_250ms: over250,
+            frames_over_500ms: over500,
+            frames_over_1000ms: over1000,
+            game_version: BUILD_VERSION,
+            js_error_count: jsErrCnt,
+            unhandled_rejection_count: rejErrCnt,
             scene: activeScene,
             viewport_w: window.innerWidth || 0,
             viewport_h: window.innerHeight || 0,
-          });
+          };
+          if (typeof performance !== 'undefined' && performance.memory && typeof performance.memory.usedJSHeapSize === 'number') {
+            sample.memory_used_mb = round1(performance.memory.usedJSHeapSize / 1048576);
+            sample.memory_measurement_supported = true;
+            sample.memory_measurement_type = 'js_heap';
+          } else {
+            sample.memory_measurement_supported = false;
+          }
+          emitPerformanceSample(sample);
         }
-        winStart = now;
+        winStart = active ? now : 0;
         frames = [];
-        totalMs = 0;
-        slow50 = 0;
+        activeMs = 0;
+        over50 = 0; over100 = 0; over250 = 0; over500 = 0; over1000 = 0;
+        jsErrCnt = 0; rejErrCnt = 0;
       }
       requestAnimationFrame(tick);
     };
@@ -484,6 +541,7 @@ window.PopOverseasSDK = (() => {
     if (pgInited || typeof window.bridge === 'undefined' || !window.bridge) return;
     pgInited = true;
     try {
+      try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       if (window.bridge.initialize) await window.bridge.initialize();
       try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       pgReady = true;

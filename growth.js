@@ -148,7 +148,7 @@ const PopGrowth = (() => {
       saveDailyState(st);
       addCoins(DAILY_FREE_COINS);
       safeAsmr('chime', 0);
-      onToast && onToast(`🎁 今日打卡成功！+${DAILY_FREE_COINS}💎 已到账`);
+      onToast && onToast(tr(`🎁 今日打卡成功！+${DAILY_FREE_COINS}💎 已到账`, `🎁 Daily Check-in claimed! +${DAILY_FREE_COINS}💎`));
       return true;
     }
     return false;
@@ -532,7 +532,7 @@ const PopGrowth = (() => {
         rewardName: `${AD_COINS_REWARD} 解压积分`,
         onReward: () => {
           addCoins(AD_COINS_REWARD);
-          onToast && onToast(`🎁 +${AD_COINS_REWARD}💎 已到账，继续畅玩！`);
+          onToast && onToast(tr(`🎁 +${AD_COINS_REWARD}💎 已到账，继续畅玩！`, `🎁 +${AD_COINS_REWARD}💎 added! Enjoy playing!`));
           if (coins >= cost) onReady && onReady();
         },
         onToast,

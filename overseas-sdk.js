@@ -6,7 +6,7 @@
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.21';
+  const BUILD_VERSION = '9.0.22';
   if (typeof window !== 'undefined' && window.bridge) {
     try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
   }
@@ -155,7 +155,10 @@ window.PopOverseasSDK = (() => {
   }
 
   function setScene(scene) {
-    if (scene) activeScene = String(scene);
+    if (scene) {
+      activeScene = String(scene);
+      if (activeScene.indexOf('play:') === 0) lastToyEnterTs = Date.now();
+    }
   }
 
   function lobbyReady(totalToys) {
@@ -211,6 +214,7 @@ window.PopOverseasSDK = (() => {
     const isActiveGameplay = () => !document.hidden && !gamePaused && !adBusy && inGameplay && activeScene !== 'lobby';
     let lastTs = 0;
     let winStart = 0;
+    let lastGameplayScene = '';
     let frames = [];
     let activeMs = 0;
     let over50 = 0, over100 = 0, over250 = 0, over500 = 0, over1000 = 0;
@@ -228,6 +232,7 @@ window.PopOverseasSDK = (() => {
         lastTs = 0;
       } else {
         if (winStart === 0) winStart = now;
+        lastGameplayScene = activeScene;
         if (lastTs > 0) {
           const dt = now - lastTs;
           if (dt > 0 && dt < 10000) {
@@ -244,7 +249,7 @@ window.PopOverseasSDK = (() => {
       }
       if (winStart > 0 && now - winStart >= 30000) {
         const n = frames.length;
-        if (n >= 15 && activeMs > 0) {
+        if (n >= 15 && activeMs >= 5000) {
           frames.sort((a, b) => a - b);
           const p50 = pct(frames, 0.50);
           const p90 = pct(frames, 0.90);
@@ -270,7 +275,7 @@ window.PopOverseasSDK = (() => {
             game_version: BUILD_VERSION,
             js_error_count: jsErrCnt,
             unhandled_rejection_count: rejErrCnt,
-            scene: activeScene,
+            scene: lastGameplayScene || activeScene,
             viewport_w: window.innerWidth || 0,
             viewport_h: window.innerHeight || 0,
           };
@@ -284,6 +289,7 @@ window.PopOverseasSDK = (() => {
           emitPerformanceSample(sample);
         }
         winStart = active ? now : 0;
+        lastGameplayScene = active ? activeScene : '';
         frames = [];
         activeMs = 0;
         over50 = 0; over100 = 0; over250 = 0; over500 = 0; over1000 = 0;
@@ -540,13 +546,23 @@ window.PopOverseasSDK = (() => {
   async function initPlaygama() {
     if (pgInited || typeof window.bridge === 'undefined' || !window.bridge) return;
     pgInited = true;
+    let pgGameReadySent = false;
+    const sendPgGameReady = () => {
+      if (pgGameReadySent) return;
+      pgGameReadySent = true;
+      try {
+        reportLoadProgress(100);
+        if (window.bridge && window.bridge.platform && window.bridge.platform.sendMessage) {
+          window.bridge.platform.sendMessage('game_ready');
+        }
+      } catch (_) {}
+    };
     try {
       try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       if (window.bridge.initialize) await window.bridge.initialize();
       try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
       pgReady = true;
       reportLoadProgress(60);
-      flushPendingEvents();
       // Read platform language per Playgama Bridge SDK checklist
       try {
         if (window.bridge.platform && window.bridge.platform.language) {
@@ -573,28 +589,36 @@ window.PopOverseasSDK = (() => {
       if (window.bridge.advertisement && window.bridge.advertisement.interstitialState === 'opened') {
         safeAudioPause();
       }
-      // Restore cloud save via Playgama Bridge Storage (SDK Mandatory 3.2) before signaling ready
+      // Restore cloud save via Playgama Bridge Storage with 1.5s cap so slow storage never traps the player behind Playgama's loading overlay
       if (window.bridge.storage && window.bridge.storage.get) {
         try {
-          const data = await window.bridge.storage.get([CLOUD_KEY]);
-          const cloudVal = Array.isArray(data) ? data[0] : data;
-          if (cloudVal) {
-            applyCloudSnapshot(cloudVal);
-          } else {
-            syncStorage(true);
-          }
+          const TIMEOUT_SENTINEL = Symbol('storage_timeout');
+          const storagePromise = Promise.resolve(window.bridge.storage.get([CLOUD_KEY]))
+            .then(data => {
+              const cloudVal = Array.isArray(data) ? data[0] : data;
+              if (cloudVal) {
+                applyCloudSnapshot(cloudVal);
+              } else {
+                syncStorage(true);
+              }
+              return data;
+            })
+            .catch(() => null);
+          await Promise.race([
+            storagePromise,
+            new Promise(resolve => setTimeout(() => resolve(TIMEOUT_SENTINEL), 1500)),
+          ]);
         } catch (_) {}
       }
       if (window.bridge.platform && typeof window.bridge.platform.isAudioEnabled === 'boolean') {
         safeAudioMute(!window.bridge.platform.isAudioEnabled);
       }
-      if (window.bridge.platform && window.bridge.platform.sendMessage) {
-        reportLoadProgress(100);
-        window.bridge.platform.sendMessage('game_ready');
-      }
+      sendPgGameReady();
+      flushPendingEvents();
       try { window.dispatchEvent(new CustomEvent('popasmr:sdksync')); } catch (_) {}
     } catch (_) {
       pgReady = true;
+      sendPgGameReady();
       flushPendingEvents();
       try { window.dispatchEvent(new CustomEvent('popasmr:sdksync')); } catch (_) {}
     }
@@ -662,7 +686,6 @@ window.PopOverseasSDK = (() => {
     try {
       cgEmitStart();
       if (window.PokiSDK && window.PokiSDK.gameplayStart) window.PokiSDK.gameplayStart();
-      sendPlatformMsg('gameplay_started');
     } catch (_) {}
   }
 
@@ -675,7 +698,6 @@ window.PopOverseasSDK = (() => {
     try {
       cgEmitStop(!!immediate);
       if (window.PokiSDK && window.PokiSDK.gameplayStop) window.PokiSDK.gameplayStop();
-      sendPlatformMsg('gameplay_stopped');
     } catch (_) {}
   }
 
@@ -683,10 +705,10 @@ window.PopOverseasSDK = (() => {
     if (adBusy) return false;
     const now = Date.now();
 
-    // 1. Playgama Bridge Interstitial — delegate cooldown timing to Bridge per Playgama Rule 2.1.2, with watchdog to prevent adBusy lockup
+    // 1. Playgama Bridge Interstitial — delegate cooldown timing to Bridge per Playgama Rule 2.1.2, with loading-aware watchdog
     if (pgReady && typeof window.bridge !== 'undefined' && window.bridge && window.bridge.advertisement && window.bridge.advertisement.showInterstitial) {
       if (window.bridge.advertisement.isInterstitialSupported === false) return false;
-      const isNaturalBreak = reason === 'puzzle_complete' || reason === 'toy_restart' || reason === 'back_to_lobby';
+      const isNaturalBreak = reason === 'puzzle_complete' || reason === 'toy_restart' || reason === 'back_to_lobby' || reason === 'toy_switch' || reason === 'level_completed';
       if (!isNaturalBreak) return false;
       adBusy = true;
       lastInterstitialTs = now;
@@ -694,6 +716,7 @@ window.PopOverseasSDK = (() => {
       gameplayStop(true);
       let opened = false;
       let done = false;
+      let watchdog = null;
       const finish = () => {
         if (done) return;
         done = true;
@@ -704,8 +727,12 @@ window.PopOverseasSDK = (() => {
         if (wasInGameplay && activeScene !== 'lobby') gameplayStart();
         try { window.bridge.advertisement.off && window.bridge.advertisement.off('interstitial_state_changed', onState); } catch (_) {}
       };
-      const watchdog = setTimeout(() => { if (!opened) finish(); }, 3500);
+      watchdog = setTimeout(() => { if (!opened) finish(); }, 4000);
       const onState = state => {
+        if (state === 'loading') {
+          clearTimeout(watchdog);
+          watchdog = setTimeout(() => { if (!opened) finish(); }, 12000);
+        }
         if (state === 'opened') { opened = true; clearTimeout(watchdog); safeAudioPause(); }
         if (state === 'closed' || state === 'failed') finish();
       };
@@ -814,9 +841,13 @@ window.PopOverseasSDK = (() => {
         if (st === 'failed' && !handled) onToast && onToast('Ad unavailable right now, please try again');
         else if (st === 'closed' && !handled) onToast && onToast('Watch the full ad to claim your reward 🎬');
       };
-      const watchdog = setTimeout(() => { if (!opened) finish('failed'); }, 4500);
+      let watchdog = setTimeout(() => { if (!opened) finish('failed'); }, 4500);
       const onState = state => {
-        if (state === 'loading' || state === 'opened') { opened = true; clearTimeout(watchdog); if (state === 'opened') safeAudioPause(); }
+        if (state === 'loading') {
+          clearTimeout(watchdog);
+          watchdog = setTimeout(() => { if (!opened) finish('failed'); }, 15000);
+        }
+        if (state === 'opened') { opened = true; clearTimeout(watchdog); safeAudioPause(); }
         if (state === 'rewarded') { handled = true; lastInterstitialTs = Date.now(); onReward && onReward(); syncStorage(true); }
         if (state === 'closed' || state === 'failed') finish(state);
       };

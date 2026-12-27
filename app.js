@@ -10,10 +10,10 @@
     // --- 🍓 脆皮捏捏 & 冰晶壳（19 款 · 咸鸭蛋#1、黑糖珍珠#2、糯玉米#3限定、蛋黄酥#4、冰糖雪球#5；烤年糕与史莱姆置后）---
     { id: 'sq_duckegg', cat: 'squishy', toy: 'squishy', sub: 'sq_duckegg', name: '流油咸鸭蛋', desc: '凹凸蜡壳 · 红心咸蛋流油', tag: '爆款', bg: 'linear-gradient(145deg,#FFF0E0,#FFD1A8)', img: 'assets/sq_duckegg.webp' },
     { id: 'sq_boba', cat: 'squishy', toy: 'squishy', sub: 'sq_boba', name: '黑糖珍珠捏', desc: 'Q弹软糯 · 满袋油亮黑珍珠', tag: '珍珠', bg: 'linear-gradient(145deg,#FFF4E6,#EAD2B8)', img: 'assets/sq_boba.webp' },
-    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 满袋嫩玉米粒', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'sq_yolk', cat: 'squishy', toy: 'squishy', sub: 'sq_yolk', name: '流心蛋黄酥', desc: '芝麻脆皮 · 金沙流心', tag: '王牌', bg: 'linear-gradient(145deg,#FFF3DA,#FFE0A8)', img: 'assets/sq_yolk.webp' },
     { id: 'sq_hawthorn', cat: 'squishy', toy: 'squishy', sub: 'sq_hawthorn', name: '冰糖雪球', desc: '糖霜晶粒 · 冰糖脆响', tag: '清脆', bg: 'linear-gradient(145deg,#FFE6EC,#FFC8D6)', img: 'assets/sq_hawthorn.webp' },
     { id: 'sq_orange', cat: 'squishy', toy: 'squishy', sub: 'sq_orange', name: '脆皮砂糖橘', desc: '软瓣多汁 · 酸甜爆汁橘肉', tag: '爆汁', bg: 'linear-gradient(145deg,#FFF1DB,#FFCC8A)', img: 'assets/sq_orange.webp' },
+    { id: 'sq_corn', cat: 'squishy', toy: 'squishy', sub: 'sq_corn', name: '爆浆糯玉米', desc: '玉米奶浆爆裂 · 满袋嫩玉米粒', tag: '限定', bg: 'linear-gradient(145deg,#FFF8D6,#FFE799)', img: 'assets/sq_corn.webp', adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'sq_flower', cat: 'squishy', toy: 'squishy', sub: 'sq_flower', name: '冰晶山茶花', desc: '霜白冰晶花瓣 · 花蜜拉丝', tag: '限定', bg: 'linear-gradient(145deg,#FFE8F0,#FFD1E3)', img: 'assets/sq_flower.webp', adLock: true, unlockCost: 120, playCost: 15 },
     { id: 'sq_bagel', cat: 'squishy', toy: 'squishy', sub: 'sq_bagel', name: '脆皮巧贝果', desc: '厚巧脆壳 · 锯齿分层掰块', tag: '掰断', bg: 'linear-gradient(145deg,#F6EAE0,#E5CEBC)', img: 'assets/sq_bagel.webp' },
     { id: 'sq_grape', cat: 'squishy', toy: 'squishy', sub: 'sq_grape', name: '爆汁青提', desc: '薄皮多汁 · 8 颗青提爆汁', tag: '多汁', bg: 'linear-gradient(145deg,#E6FAEC,#C9F2D4)', img: 'assets/sq_grape.webp' },
@@ -330,13 +330,15 @@
     const found = CATALOG_BY_TOY_SUB.get(`${toyId}:${subId}`);
     if (found && (!activeCard || activeCard.id !== found.id)) {
       if (typeof PopAnalytics !== 'undefined') PopAnalytics.endToySession('switch');
-      if (activeCard && !window._sdkToyEnded && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000, 'switch', activeCard.toy === 'challenge'); }
+      const _prevToyDur = (Date.now() - (window._sdkToyOpenTs || Date.now())) / 1000;
+      if (activeCard && !window._sdkToyEnded && typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.toySessionEnd) { window._sdkToyEnded = true; window.PopOverseasSDK.toySessionEnd(activeCard.id, activeCard.cat, _prevToyDur, 'switch', activeCard.toy === 'challenge'); }
       activeCard = found;
       window._sdkToyOpenTs = Date.now();
       window._sdkToyEnded = false;
       if (typeof window.PopOverseasSDK !== 'undefined') {
         window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + found.id);
         if (found.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(found.cat || 'toy', found.id);
+        if (_prevToyDur >= 15 && window.PopOverseasSDK.maybeShowInterstitial) window.PopOverseasSDK.maybeShowInterstitial('toy_switch');
       }
       syncFavUI();
       recordPlayOpen(found.id);
@@ -657,7 +659,7 @@
       <div class="toy-title-row"><h3>${tx.name}</h3>${costBadge}</div>
       <div class="toy-meta-row">
         <p>${tx.desc}</p>
-        <button type="button" class="card-fav-btn ${fav ? 'on' : ''}" data-fav="${c.id}" aria-label="${fav ? '取消收藏' : '收藏'}">${favSvg}</button>
+        <button type="button" class="card-fav-btn ${fav ? 'on' : ''}" data-fav="${c.id}" aria-label="${fav ? (typeof PopI18n !== 'undefined' && PopI18n.isEn() ? 'Remove Favorite' : '取消收藏') : (typeof PopI18n !== 'undefined' && PopI18n.isEn() ? 'Favorite' : '收藏')}">${favSvg}</button>
       </div>
     </div>`;
   }
@@ -902,7 +904,7 @@
       } else {
         $$(`[data-fav="${id}"]`).forEach(btn => {
           btn.classList.toggle('on', on);
-          btn.setAttribute('aria-label', on ? '取消收藏' : '收藏');
+          btn.setAttribute('aria-label', on ? (typeof PopI18n !== 'undefined' && PopI18n.isEn() ? 'Remove Favorite' : '取消收藏') : (typeof PopI18n !== 'undefined' && PopI18n.isEn() ? 'Favorite' : '收藏'));
         });
       }
       return;
@@ -1104,6 +1106,12 @@
     isDarkMode = !!toy.dark;
     document.body.classList.toggle('dark', isDarkMode);
 
+    window._sdkToyOpenTs = Date.now();
+    window._sdkToyEnded = false;
+    if (typeof window.PopOverseasSDK !== 'undefined') {
+      window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + card.id);
+      window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
+    }
     if (!toy._inited) { toy._inited = true; toy.init(host); }
     if (card.sub && toy.setModel) toy.setModel(card.sub);
     if (card.sub && toy.setMode) toy.setMode(card.sub);
@@ -1113,11 +1121,7 @@
     setHint(toy.hint || '');
     syncScore(true);
     syncFavUI();
-    window._sdkToyOpenTs = Date.now();
-    window._sdkToyEnded = false;
     if (typeof window.PopOverseasSDK !== 'undefined') {
-      window.PopOverseasSDK.setScene && window.PopOverseasSDK.setScene('play:' + card.id);
-      window.PopOverseasSDK.gameplayStart && window.PopOverseasSDK.gameplayStart();
       if (card.toy !== 'challenge' && window.PopOverseasSDK.levelStart) window.PopOverseasSDK.levelStart(card.cat || 'toy', card.id);
     }
     requestAnimationFrame(() => { fit(); refreshUI(true); });

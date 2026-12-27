@@ -1635,14 +1635,31 @@ const ToyChallenge = (() => {
   }
 
   function recalcCleanPct() {
-    let dirtySum = 0, maxSum = 0;
+    let dirtySum = 0, maxSum = 0, maskCnt = 0, mudSum = 0, stainSum = 0;
     for (let i = 0; i < GRID_N * GRID_N; i++) {
       if (clMask && clMask[i]) {
+        maskCnt++;
         maxSum += 1.62;
+        mudSum += clMud[i];
+        stainSum += clStain[i];
         dirtySum += clMud[i] * 0.72 + clStain[i] * 0.72 + clFoam[i] * 0.18;
       }
     }
     clPct = Math.max(0, Math.min(100, Math.round((1 - dirtySum / Math.max(1, maxSum)) * 100)));
+    if (clState === 'play' && !clTurbo && maskCnt > 0 && clPct < 95) {
+      const _enCl = typeof PopI18n !== 'undefined' && PopI18n.isEn();
+      if (clTool === 'scrape' && mudSum / maskCnt < 0.08) {
+        clTool = 'foam';
+        try { ASMR.chime(0); } catch (_) {}
+        host && host.toast && host.toast(_enCl ? '✨ Mud cleared! Switched to Soap Brush — scrub the stain!' : '✨ 泥巴刮净啦！已自动切换泡沫刷去污渍 🫧', 2200);
+        host && host.refreshUI && host.refreshUI();
+      } else if (clTool === 'foam' && stainSum / maskCnt < 0.10) {
+        clTool = 'rinse';
+        try { ASMR.chime(0); } catch (_) {}
+        host && host.toast && host.toast(_enCl ? '🫧 Stain lifted! Switched to Pressure Washer — rinse clean!' : '🫧 污渍瓦解啦！已自动切换高压水枪冲净 💦', 2200);
+        host && host.refreshUI && host.refreshUI();
+      }
+    }
     if (clPct >= 95 && clState === 'play') {
       clState = 'win'; clMud.fill(0); clStain.fill(0); clFoam.fill(0); clPct = 100;
       if (typeof window.PopOverseasSDK !== 'undefined' && window.PopOverseasSDK.levelComplete) window.PopOverseasSDK.levelComplete('challenge_clean', String(clIdx + 1), { puzzle: true, score: 100, achievement: true });

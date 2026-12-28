@@ -2716,3 +2716,41 @@ body:not(.dark) {
     font-size: 11px !important;
   }
 }
+/* === V9.0.28 Multi-Language Responsive Polish (RU/DE/FR/ES/PT/TR longer labels never clip!) === */
+html[lang="ru"] .back-toys-pill,
+html[lang="de"] .back-toys-pill,
+html[lang="fr"] .back-toys-pill,
+html[lang="es"] .back-toys-pill,
+html[lang="pt"] .back-toys-pill,
+html[lang="tr"] .back-toys-pill {
+  font-size: 10.5px !important;
+  padding: 0 8px 0 4px !important;
+}
+html[lang="ru"] .sub-actions .act-btn,
+html[lang="de"] .sub-actions .act-btn,
+html[lang="fr"] .sub-actions .act-btn,
+html[lang="es"] .sub-actions .act-btn,
+html[lang="pt"] .sub-actions .act-btn,
+html[lang="tr"] .sub-actions .act-btn {
+  font-size: 10.5px !important;
+  padding-left: 3px !important;
+  padding-right: 3px !important;
+}
+html[lang="ru"] .trial-bar,
+html[lang="de"] .trial-bar,
+html[lang="fr"] .trial-bar,
+html[lang="es"] .trial-bar,
+html[lang="pt"] .trial-bar,
+html[lang="tr"] .trial-bar {
+  font-size: 11px !important;
+  padding: 4px 11px !important;
+}
+.play-title-pill {
+  min-width: 0;
+  max-width: calc(100% - 172px);
+}
+.play-title-pill b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

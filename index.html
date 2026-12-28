@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <script>window.POP_OVERSEAS_PLATFORM = "web";</script>
-  <script>(function(){try{var q=new URLSearchParams(location.search).get("lang");var b=(window.bridge&&window.bridge.platform&&window.bridge.platform.language)||"";var nav=(navigator.languages&&navigator.languages[0])||navigator.language||"en";var raw=q||b||nav;var c=String(raw).toLowerCase().replace(/_/g,"-").split("-")[0];var ok={ru:1,es:1,pt:1,ja:1,ko:1,tr:1,de:1,fr:1};if(ok[c]){window.__POP_INIT_LOCALE=c;document.documentElement.lang=c;var s=document.createElement("script");s.src="langs/lang_"+c+".js?v=274";s.async=false;document.head.appendChild(s);}}catch(_){}})();</script>
+  <script>(function(){try{var q=new URLSearchParams(location.search).get("lang");var sv="";try{sv=localStorage.getItem("popasmr_locale_v1")||"";}catch(_){}var b=(window.bridge&&window.bridge.platform&&window.bridge.platform.language)||"";var nav=(navigator.languages&&navigator.languages[0])||navigator.language||"en";var raw=q||sv||b||nav;var c=String(raw).toLowerCase().replace(/_/g,"-").split("-")[0];var ok={ru:1,es:1,pt:1,ja:1,ko:1,tr:1,de:1,fr:1};if(ok[c]){window.__POP_INIT_LOCALE=c;document.documentElement.lang=c;var s=document.createElement("script");s.src="langs/lang_"+c+".js?v=275";s.async=false;document.head.appendChild(s);}}catch(_){}})();</script>
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#F7F0E6">
@@ -15,7 +15,7 @@
   <link rel="manifest" href="manifest.json?v=132">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=125">
   <link rel="apple-touch-icon" href="assets/icon-192.png?v=125">
-  <link rel="stylesheet" href="style.css?v=271">
+  <link rel="stylesheet" href="style.css?v=275">
 </head>
 <body translate="no" class="notranslate">
 <div id="app">
@@ -46,6 +46,10 @@
         </button>
         <button class="flat-ic ic-share" id="lobbyPosterBtn" title="Share Poster" aria-label="Share Poster">
           <svg viewBox="0 0 24 24" fill="none"><path d="M20.4 4.2 3.8 10.6c-.9.35-.88 1.62.03 1.94l5.3 1.85 2.02 5.25c.35.9 1.62.88 1.94-.04L20.4 4.2Z" fill="#DCEBFF" stroke="#3B82F6" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.1 14.4 15.2 9.2" stroke="#3B82F6" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <button class="flat-ic ic-lang" id="lobbyLangBtn" data-no-i18n="1" title="Language" aria-label="Language">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.8"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" stroke="#4F46E5" stroke-width="1.6"/></svg>
+          <em class="lang-code-dot" id="lobbyLangCode">EN</em>
         </button>
         <button class="flat-ic ic-stereo on" data-stereo title="3D Stereo Audio" aria-label="3D Stereo">
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 14v-1.5a7 7 0 0 1 14 0V14" stroke="#FF4D7B" stroke-width="2" stroke-linecap="round"/><path d="M6.4 8.2 5.4 5.2l2.9 1.3M17.6 8.2l1-3-2.9 1.3" stroke="#FF4D7B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="13" width="4.8" height="7" rx="2.4" fill="#FFD1E0" stroke="#FF4D7B" stroke-width="1.8"/><rect x="16.2" y="13" width="4.8" height="7" rx="2.4" fill="#FFD1E0" stroke="#FF4D7B" stroke-width="1.8"/></svg>
@@ -128,6 +132,11 @@
           <span class="pm-ic pm-stereo"><svg viewBox="0 0 24 24" fill="none"><path d="M5 14v-1.5a7 7 0 0 1 14 0V14" stroke="#FF4D7B" stroke-width="2" stroke-linecap="round"/><path d="M6.4 8.2 5.4 5.2l2.9 1.3M17.6 8.2l1-3-2.9 1.3" stroke="#FF4D7B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="13" width="4.8" height="7" rx="2.4" fill="#FFD1E0" stroke="#FF4D7B" stroke-width="1.8"/><rect x="16.2" y="13" width="4.8" height="7" rx="2.4" fill="#FFD1E0" stroke="#FF4D7B" stroke-width="1.8"/></svg></span>
           <b id="pmStereoLabel">3D Stereo Audio</b>
           <em class="pm-state" id="playStereoState">ON</em>
+        </button>
+        <button type="button" class="pm-item" id="playLangMenuBtn" data-no-i18n="1">
+          <span class="pm-ic pm-lang"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#4F46E5" stroke-width="1.8"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" stroke="#4F46E5" stroke-width="1.6"/></svg></span>
+          <b id="pmLangLabel">Language</b>
+          <em class="pm-state" id="playLangBadge">EN</em>
         </button>
       </div>
 
@@ -289,6 +298,26 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="core_bundle.js?v=273"></script>
+<script src="core_bundle.js?v=275"></script>
+
+<div class="modal-mask" id="langModal" data-no-i18n="1">
+  <div class="modal-card lang-card">
+    <div class="poster-head">
+      <b>🌐 <span id="langModalTitle">Language</span></b>
+      <button type="button" class="modal-x" id="langCloseBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="lang-grid">
+      <button type="button" class="lang-opt on" data-loc="en"><span class="l-code">EN</span><span class="l-name">English</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="ru"><span class="l-code">RU</span><span class="l-name">Русский</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="es"><span class="l-code">ES</span><span class="l-name">Español</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="pt"><span class="l-code">PT</span><span class="l-name">Português (BR)</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="ja"><span class="l-code">JA</span><span class="l-name">&#26085;&#26412;&#35486;</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="ko"><span class="l-code">KO</span><span class="l-name">한국어</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="tr"><span class="l-code">TR</span><span class="l-name">Türkçe</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="de"><span class="l-code">DE</span><span class="l-name">Deutsch</span><span class="l-chk">✓</span></button>
+      <button type="button" class="lang-opt" data-loc="fr"><span class="l-code">FR</span><span class="l-name">Français</span><span class="l-chk">✓</span></button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

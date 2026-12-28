@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Core Bundle (v9.0.28) */
+/* PopBurst ASMR Overseas Core Bundle (v9.0.29) */
 try { if (window.bridge && typeof window.bridge.setGameLoadingProgress === "function") window.bridge.setGameLoadingProgress(55); } catch (_) {}
 
 ;/*=== config.js ===*/
@@ -12,7 +12,7 @@ try { if (window.bridge && typeof window.bridge.setGameLoadingProgress === "func
 window.POP_CONFIG = {
   appName: '爽感爆爆屋',
   appNameEn: 'PopBurst ASMR',
-  version: '9.0.28',
+  version: '9.0.29',
 
   // 1. 微信小游戏多形态官方广告配置（已正式接入流量主真实广告位）
   ads: {
@@ -371,6 +371,7 @@ const PopI18n = (() => {
     setLang,
     toggleLang,
     onChange,
+    notify: () => listeners.forEach(fn => { try { fn(lang); } catch (_) {} }),
     t,
     cardText,
     secText,
@@ -402,12 +403,33 @@ const PopI18n = (() => {
   }
 
   const JA_KANA_RE = /[\u3040-\u30ff]/;
+  const LOCALE_KEY = 'popasmr_locale_v1';
+  const LANG_META = {
+    en: { code: 'EN', name: 'English', title: 'Language' },
+    ru: { code: 'RU', name: 'Русский', title: 'Язык' },
+    es: { code: 'ES', name: 'Español', title: 'Idioma' },
+    pt: { code: 'PT', name: 'Português (BR)', title: 'Idioma' },
+    ja: { code: 'JA', name: '日本語', title: '言語' },
+    ko: { code: 'KO', name: '한국어', title: '언어' },
+    tr: { code: 'TR', name: 'Türkçe', title: 'Dil' },
+    de: { code: 'DE', name: 'Deutsch', title: 'Sprache' },
+    fr: { code: 'FR', name: 'Français', title: 'Langue' },
+  };
   const SUPPORTED_LOCS = { en: 1, ru: 1, es: 1, pt: 1, ja: 1, ko: 1, tr: 1, de: 1, fr: 1 };
   const compiledPacks = {};
   const loadingPacks = {};
   const origNodeMap = new WeakMap();
+  const lastEmittedMap = new WeakMap();
   const origAttrMap = new WeakMap();
+  const lastAttrMap = new WeakMap();
   const emittedSet = new Set();
+
+  function getSavedLocale() {
+    try {
+      const s = localStorage.getItem(LOCALE_KEY);
+      return (s && SUPPORTED_LOCS[s]) ? s : null;
+    } catch (_) { return null; }
+  }
 
   function normalizeLocale(raw) {
     const s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
@@ -420,6 +442,8 @@ const PopI18n = (() => {
     try {
       const q = new URLSearchParams(location.search).get('lang');
       if (q) return q.toLowerCase() === 'zh' ? 'en' : normalizeLocale(q);
+      const sv = getSavedLocale();
+      if (sv) return sv;
       if (window.__POP_INIT_LOCALE && SUPPORTED_LOCS[window.__POP_INIT_LOCALE]) return window.__POP_INIT_LOCALE;
       const b = window.bridge && window.bridge.platform && window.bridge.platform.language;
       if (b) return normalizeLocale(b);
@@ -616,42 +640,67 @@ const PopI18n = (() => {
   function translateTextNode(node) {
     const p = node && node.parentElement;
     if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') return;
-    if (p.id === 'langToggleBtn' || p.id === 'playLangState') return;
+    if (p.id === 'langToggleBtn' || p.id === 'playLangState' || (p.closest && p.closest('[data-no-i18n]'))) return;
     const cur = node.nodeValue;
     if (!cur || !cur.trim()) return;
     if (!origNodeMap.has(node)) {
       if (emittedSet.has(cur)) return;
       origNodeMap.set(node, cur);
-    } else if (cur !== origNodeMap.get(node) && !emittedSet.has(cur)) {
+    } else if (cur !== origNodeMap.get(node) && cur !== lastEmittedMap.get(node) && !emittedSet.has(cur)) {
       // Dynamic app code updated this text node to a fresh source string -> record new original!
       origNodeMap.set(node, cur);
     }
     const base = origNodeMap.get(node);
     const next = translateOne(base);
+    lastEmittedMap.set(node, next);
     if (next !== cur) node.nodeValue = next;
   }
 
   // Translate DOM subtree text nodes cleanly in active overseas locale
   function translateDomSubtree(root) {
     if (!isEn() || !root) return;
+    if (root.nodeType === 1 && root.closest && root.closest('[data-no-i18n]')) return;
     const skipIds = new Set(['langToggleBtn', 'playLangState']);
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     let node;
     while ((node = walker.nextNode())) translateTextNode(node);
     if (root.querySelectorAll) {
       root.querySelectorAll('[title],[placeholder],[aria-label],[alt]').forEach(el => {
-        if (skipIds.has(el.id)) return;
+        if (skipIds.has(el.id) || (el.closest && el.closest('[data-no-i18n]'))) return;
         let am = origAttrMap.get(el);
         if (!am) { am = {}; origAttrMap.set(el, am); }
+        let lm = lastAttrMap.get(el);
+        if (!lm) { lm = {}; lastAttrMap.set(el, lm); }
         ['title', 'placeholder', 'aria-label', 'alt'].forEach(attr => {
           const cur = el.getAttribute(attr);
           if (!cur) return;
-          if (!(attr in am) || (cur !== am[attr] && !emittedSet.has(cur))) am[attr] = cur;
+          if (!(attr in am) || (cur !== am[attr] && cur !== lm[attr] && !emittedSet.has(cur))) am[attr] = cur;
           const next = translateOne(am[attr]);
+          lm[attr] = next;
           if (next !== cur) el.setAttribute(attr, next);
         });
       });
     }
+  }
+
+  function syncLangUI() {
+    if (typeof document === 'undefined') return;
+    const meta = LANG_META[activeLocale] || LANG_META.en;
+    const codeEl = document.getElementById('lobbyLangCode');
+    if (codeEl) codeEl.textContent = meta.code;
+    const playBadge = document.getElementById('playLangBadge');
+    if (playBadge) playBadge.textContent = meta.code;
+    const pmLabel = document.getElementById('pmLangLabel');
+    if (pmLabel) pmLabel.textContent = meta.title;
+    const modalTitle = document.getElementById('langModalTitle');
+    if (modalTitle) modalTitle.textContent = meta.title;
+    const lobbyBtn = document.getElementById('lobbyLangBtn');
+    if (lobbyBtn) { lobbyBtn.title = meta.title + ' (' + meta.name + ')'; lobbyBtn.setAttribute('aria-label', meta.title); }
+    document.querySelectorAll('.lang-opt[data-loc]').forEach(btn => {
+      const isOn = btn.dataset.loc === activeLocale;
+      btn.classList.toggle('on', isOn);
+      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    });
   }
 
   let obsLock = false;
@@ -661,13 +710,14 @@ const PopI18n = (() => {
     if (typeof document !== 'undefined' && document.documentElement && isEn()) {
       document.documentElement.lang = activeLocale;
     }
-    if (typeof PopI18n !== 'undefined' && PopI18n.setLang && isEn()) {
+    syncLangUI();
+    if (typeof PopI18n !== 'undefined' && isEn()) {
       obsLock = true;
       try {
         PopI18n.applyStaticDOM && PopI18n.applyStaticDOM();
+        PopI18n.notify && PopI18n.notify();
         if (document.body) translateDomSubtree(document.body);
       } finally { obsLock = false; }
-      PopI18n.setLang('en');
     } else if (typeof document !== 'undefined' && document.body && isEn()) {
       obsLock = true;
       try { translateDomSubtree(document.body); } finally { obsLock = false; }
@@ -679,7 +729,7 @@ const PopI18n = (() => {
     if (loadingPacks[loc]) return loadingPacks[loc];
     loadingPacks[loc] = new Promise((resolve) => {
       const sc = document.createElement('script');
-      sc.src = 'langs/lang_' + loc + '.js?v=274';
+      sc.src = 'langs/lang_' + loc + '.js?v=275';
       sc.async = true;
       sc.onload = () => resolve(true);
       sc.onerror = () => { delete loadingPacks[loc]; resolve(false); };
@@ -688,13 +738,17 @@ const PopI18n = (() => {
     return loadingPacks[loc];
   }
 
-  function setLocale(rawLoc) {
+  function setLocale(rawLoc, savePref) {
     const loc = normalizeLocale(rawLoc);
     const changed = loc !== activeLocale;
     activeLocale = loc;
+    if (savePref) {
+      try { localStorage.setItem(LOCALE_KEY, loc); } catch (_) {}
+    }
     if (typeof document !== 'undefined' && document.documentElement && isEn()) {
       document.documentElement.lang = loc;
     }
+    syncLangUI();
     if (loc === 'en') {
       if (changed) reapplyLocale();
       return Promise.resolve('en');
@@ -707,6 +761,38 @@ const PopI18n = (() => {
       if (activeLocale === loc) reapplyLocale();
       return activeLocale;
     });
+  }
+
+  function bindLangSwitcher() {
+    const modal = document.getElementById('langModal');
+    const lobbyBtn = document.getElementById('lobbyLangBtn');
+    const playBtn = document.getElementById('playLangMenuBtn');
+    const closeBtn = document.getElementById('langCloseBtn');
+    if (!modal) return;
+    const openModal = () => {
+      const moreMenu = document.getElementById('playMoreMenu');
+      if (moreMenu) moreMenu.classList.remove('open');
+      syncLangUI();
+      modal.classList.add('show');
+    };
+    const closeModal = () => modal.classList.remove('show');
+    if (lobbyBtn) lobbyBtn.addEventListener('click', (e) => { e.stopPropagation(); openModal(); });
+    if (playBtn) playBtn.addEventListener('click', (e) => { e.stopPropagation(); openModal(); });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) { closeModal(); return; }
+      const opt = e.target.closest('.lang-opt[data-loc]');
+      if (!opt) return;
+      const loc = opt.dataset.loc;
+      if (!loc || !SUPPORTED_LOCS[loc]) return;
+      if (typeof ASMR !== 'undefined' && ASMR.unlock) { try { ASMR.unlock(); ASMR.ratchetTick && ASMR.ratchetTick(1, 0); } catch (_) {} }
+      opt.classList.add('loading');
+      setLocale(loc, true).then(() => {
+        opt.classList.remove('loading');
+        closeModal();
+      });
+    });
+    syncLangUI();
   }
 
   if (typeof window !== 'undefined') {
@@ -736,6 +822,8 @@ const PopI18n = (() => {
     };
     PopI18n.getLocale = () => (isEn() ? activeLocale : 'zh');
     PopI18n.setLocale = setLocale;
+    PopI18n.hasSavedLocale = () => !!getSavedLocale();
+    PopI18n.LANG_META = LANG_META;
     PopI18n.trAuto = trAuto;
     PopI18n.trHtml = trHtml;
     PopI18n.translateDomSubtree = translateDomSubtree;
@@ -743,6 +831,7 @@ const PopI18n = (() => {
 
   // Auto-observe dynamic modals/controls in active overseas locale
   function startObserver() {
+    bindLangSwitcher();
     const mo = new MutationObserver((muts) => {
       if (!isEn() || obsLock) return;
       obsLock = true;
@@ -10558,7 +10647,7 @@ const ToyChallenge = (() => {
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.28';
+  const BUILD_VERSION = '9.0.29';
   if (typeof window !== 'undefined' && window.bridge) {
     try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
   }
@@ -11137,7 +11226,8 @@ window.PopOverseasSDK = (() => {
           pgPlatformLang = String(window.bridge.platform.language);
           if (typeof PopI18n !== 'undefined' && PopI18n.setLocale) {
             const urlLang = new URLSearchParams(location.search).get('lang');
-            if (!urlLang) PopI18n.setLocale(pgPlatformLang);
+            const hasSaved = PopI18n.hasSavedLocale && PopI18n.hasSavedLocale();
+            if (!urlLang && !hasSaved) PopI18n.setLocale(pgPlatformLang, false);
           }
         }
         if (window.bridge.platform && window.bridge.platform.isExternalLinksAllowed === false) {

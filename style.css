@@ -2373,6 +2373,70 @@ body.dark .flat-ic.ic-fav.on svg path {
   opacity: 0.86;
   border-style: dashed !important;
 }
+/* === V9.0.24: Clear "‹ 78 Toys" Horizontal Back Pill + Non-Overlapping Audio Tip + 15s Free Preview HUD === */
+.back-toys-pill {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  padding: 0 10px 0 5px !important;
+  gap: 2px !important;
+  font: 700 11.5px/1 -apple-system, BlinkMacSystemFont, sans-serif !important;
+  color: #2C2623 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+body.dark .back-toys-pill {
+  color: #F8FAFC !important;
+}
+.back-toys-pill svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+}
+.audio-tip {
+  top: auto !important;
+  bottom: 122px !important;
+}
+@media (max-height: 540px) {
+  .audio-tip { display: none !important; }
+}
+@media (max-width: 355px) {
+  .back-toys-pill span { display: none; }
+  .back-toys-pill { padding: 0 !important; width: 34px !important; }
+}
+.card-cost.is-trial {
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A) !important;
+  color: #B45309 !important;
+  border: 1px solid #F59E0B !important;
+  font-weight: 800 !important;
+}
+.trial-bar {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  border: 1px solid #FDE047;
+  border-radius: 999px;
+  padding: 5px 14px;
+  background: linear-gradient(135deg, #FF5C85, #F59E0B);
+  color: #FFFFFF;
+  font: 800 12px/1.15 -apple-system, BlinkMacSystemFont, sans-serif;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trial-bar.hide { display: none !important; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .trial-bar { top: 44px; padding: 3px 11px; font-size: 11px; }
+}
 /* === Overseas Platform Compliance: hide local social/wish/poster, external privacy link & ZH language switcher === */
 #lobbyWishBtn, #lobbyPosterBtn, #playPosterBtn, #needCoinsShareBtn, .profile-tabs, #profileIdChip, #langToggleBtn, #playLangBtn {
   display: none !important;

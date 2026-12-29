@@ -2373,6 +2373,22 @@ body.dark .flat-ic.ic-fav.on svg path {
   opacity: 0.86;
   border-style: dashed !important;
 }
+.guess-btn.wrong,
+.guess-btn:disabled {
+  background: #EFEAE4 !important;
+  color: #9E9388 !important;
+  border-color: #E2DBD2 !important;
+  box-shadow: 0 2px 0 #DDD6CE !important;
+  opacity: 0.68 !important;
+  cursor: not-allowed !important;
+}
+body.dark .guess-btn.wrong,
+body.dark .guess-btn:disabled {
+  background: #1B2033 !important;
+  color: #7A859E !important;
+  border-color: #2A314A !important;
+  box-shadow: 0 2px 0 #141826 !important;
+}
 /* === V9.0.24: Clear "‹ 78 Toys" Horizontal Back Pill + Non-Overlapping Audio Tip + 15s Free Preview HUD === */
 .back-toys-pill {
   display: inline-flex !important;

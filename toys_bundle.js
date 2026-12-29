@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Toys Bundle (v9.0.29) */
+/* PopBurst ASMR Overseas Toys Bundle (v9.0.32) */
 
 ;/*=== toys_squishy.js ===*/
 /* 玩法 1 · 超仿真脆皮捏捏 V6（实拍热封磨砂 OPP 袋 + 局部酥皮破壳流沙 + 真实变宽粘稠拉丝 + 一键撕袋直捏 + 微震动反馈）
@@ -11091,7 +11091,7 @@ const ToySlice = (() => {
   let soapCurls = [];    // 铲落堆积在木板上的高细节 3D 螺旋肥皂卷
   let soapFlakes = [];   // 细小半透明蜡质香皂碎屑
   let soapDrag = null;   // { x0, y0, prog, moved }
-  let animalIdx = 0, guessed = false, guessChoices = [], unlocked = new Set();
+  let animalIdx = 0, guessed = false, guessChoices = [], unlocked = new Set(), wrongGuesses = new Set();
   let earthInfo = { layer: '地表海洋与陆地', depth: 0, temp: 15, col: '#7DD3FC' };
   let moonInfo = { layer: '月表风化层与月海', depth: 0, temp: -20, col: '#E2E8F0' };
   let chopAngleIdx = 0;
@@ -11118,6 +11118,7 @@ const ToySlice = (() => {
   function pickAnimal(next = false) {
     animalIdx = next ? (animalIdx + 1) % ANIMALS.length : Math.floor(Math.random() * ANIMALS.length);
     guessed = false;
+    wrongGuesses.clear();
     const correct = ANIMALS[animalIdx];
     const others = ANIMALS.filter(a => a.id !== correct.id).sort(() => Math.random() - 0.5).slice(0, 3);
     guessChoices = [correct, ...others].sort(() => Math.random() - 0.5);
@@ -12280,7 +12281,8 @@ const ToySlice = (() => {
     if (m.id === 'animal') {
       const chips = guessChoices.map(a => {
         const isWin = guessed && a.id === ANIMALS[animalIdx].id;
-        return `<button class="guess-btn ${isWin ? 'win' : ''}" data-act="guess" data-v="${a.id}">${isWin ? '✓ ' : ''}${a.name}</button>`;
+        const isWrong = !guessed && wrongGuesses.has(a.id);
+        return `<button class="guess-btn ${isWin ? 'win' : ''}${isWrong ? ' wrong' : ''}"${isWrong ? ' disabled' : ''} data-act="guess" data-v="${a.id}">${isWin ? '✓ ' : (isWrong ? '✗ ' : '')}${a.name}</button>`;
       }).join('');
       const actRow = guessed
         ? `<div class="sub-actions"><button class="act-btn primary-press" data-act="reset">🐾 换下一只盲盒</button></div>`
@@ -12365,9 +12367,18 @@ const ToySlice = (() => {
       if (val === target.id) {
         guessed = true; unlocked.add(target.id); saveUnlocked(); cutCount = Math.max(cutCount, 5);
         ASMR.chime(0); host.burst(cx, cy - 20, '#FFD166', 22);
+        host.shake(2.2);
         host.toast(`猜中啦！是「${target.name}」（用了 ${cutCount} 刀）🎉`);
-        host.addScore(30, cx, cy - 70, `猜中 ${target.name}!`, '#FF9F1C'); host.refreshUI();
-      } else { ASMR.squish(0.8, 0); host.toast('不对哦，再切一刀仔细看看 👀'); }
+        host.addScore(30, cx, cy - 70, `猜中 ${target.name}!`, '#FF9F1C');
+        host.refreshUI();
+      } else {
+        wrongGuesses.add(val);
+        ASMR.squish(0.95, 0);
+        host.shake(2.8);
+        host.addScore(0, cx, cy - 52, '不对哦，再切一刀看看~', '#EF4444');
+        host.toast('不对哦，再切一刀仔细看看 👀');
+        host.refreshUI();
+      }
     }
   }
 
@@ -13755,6 +13766,7 @@ const ToyBalloon = (() => {
   let wobX = 0, wobY = 0, wobVx = 0, wobVy = 0, scaleY = 1, scaleVy = 0;
   let sloshPhase = 0, sloshAmp = 0.25;
   let flashAnim = 0, shockR = 0, shockLife = 0, pourAnim = 0;
+  let lastBeadSfxAt = 0;
   const MAX_BEADS = 160;
   let beads = [], shreds = [], confetti = [], waterDrops = [], waterPools = [], ripples = [];
   let pointer = null;
@@ -13778,12 +13790,16 @@ const ToyBalloon = (() => {
       for (let i = 0; i < 48; i++) {
         const a = Math.random() * Math.PI * 2;
         const rr = Math.sqrt(Math.random()) * (baseR * 0.72);
-        const r = 8.6 + Math.random() * 4.6;
+        const r = 7.6 + Math.random() * 5.6;
         const pal = cols[i % cols.length];
         beads.push({
           x: cx + Math.cos(a) * rr, y: cy + baseR * 0.14 + Math.sin(a) * rr * 0.8,
           vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4,
           r, pal, col: pal.mid, popped: false, popAnim: 0,
+          damp: 0.980 + Math.random() * 0.010,
+          rest: 0.64 + Math.random() * 0.16,
+          grav: 0.44 + Math.random() * 0.14,
+          asleep: false, bounces: 0,
         });
       }
     }
@@ -13802,13 +13818,17 @@ const ToyBalloon = (() => {
     const n = Math.min(count, room);
     for (let i = 0; i < n; i++) {
       const pal = cols[i % cols.length];
-      const r = 8.4 + Math.random() * 4.4;
+      const r = 7.6 + Math.random() * 5.6;
       beads.push({
         x: cx + wobX + (Math.random() - 0.5) * (R * 0.42),
         y: cy + wobY - R * 0.78 - Math.random() * 18,
         vx: (Math.random() - 0.5) * 2.8,
         vy: 1.8 + Math.random() * 3.2,
         r, pal, col: pal.mid, popped: false, popAnim: 0,
+        damp: 0.980 + Math.random() * 0.010,
+        rest: 0.64 + Math.random() * 0.16,
+        grav: 0.44 + Math.random() * 0.14,
+        asleep: false, bounces: 0,
       });
     }
     // 随装入水宝宝增多，气球饱满膨胀、微晃并响起清脆连串落珠声！
@@ -13914,9 +13934,11 @@ const ToyBalloon = (() => {
       for (const b of beads) {
         const dx = b.x - px, dy = b.y - py;
         const d = Math.hypot(dx, dy) || 1;
-        const spd = 4.5 + Math.random() * 8.5;
-        b.vx = (dx / d) * spd + (Math.random() - 0.5) * 3;
-        b.vy = (dy / d) * spd - 3.5;
+        const spd = (2.8 + Math.random() * 5.2) * 1.35;
+        b.vx = (dx / d) * spd + (Math.random() - 0.5) * 3.4;
+        b.vy = (dy / d) * spd - (1.6 + Math.random() * 2.6);
+        b.asleep = false;
+        b.bounces = 0;
       }
       host.toast('气球爆啦！滑动戳爆满屏水宝宝 ✨');
     }
@@ -13929,6 +13951,18 @@ const ToyBalloon = (() => {
       if (b.popped) continue;
       if (Math.hypot(b.x - x, b.y - y) < b.r + rad) {
         b.popped = true; b.popAnim = 1; n++;
+        // 唤醒并灵动弹开周边相邻水宝宝
+        for (const other of beads) {
+          if (other.popped) continue;
+          const odx = other.x - b.x, ody = other.y - b.y;
+          const od = Math.hypot(odx, ody);
+          if (od < 88 && od > 0.1) {
+            other.asleep = false;
+            const kick = (1 - od / 88) * 2.4;
+            other.vx += (odx / od) * kick;
+            other.vy += (ody / od) * kick - 0.9;
+          }
+        }
         ASMR.pop(b.r / 12, (b.x / W) * 2 - 1, true);
         host.burst(b.x, b.y, b.col, 8, { wet: true });
         host.addScore(3, b.x, b.y - 6, 'pop!', b.col);
@@ -14012,8 +14046,10 @@ const ToyBalloon = (() => {
       addMoreBeads(18);
     } else if (act === 'tool') {
       tool = val;
-      if (tool === 'needle' && intact && M().id !== 'beads') {
-        // 已经选定扎爆再点一次直接快速扎爆爽玩
+      if (tool === 'needle' && intact) {
+        // 点按底部「📍 扎爆」按钮立即在球心一针扎爆（无论满水大水球/巨型黄气球/水宝宝，一点即炸不卡手！）
+        popBalloon(cx + wobX, cy + wobY);
+        return;
       }
       host.refreshUI();
     } else if (act === 'pump') {
@@ -14135,40 +14171,90 @@ const ToyBalloon = (() => {
     const bx = cx + wobX, by = cy + wobY;
     const pad = 16;
     const floorY = getStageBottom() - 6;
+    const step = Math.min(1.5, Math.max(0.4, dt * 60));
+    const nowMs = Date.now();
 
     for (const b of beads) {
       if (b.popped) { if (b.popAnim > 0) b.popAnim = Math.max(0, b.popAnim - dt * 4); continue; }
-      b.vy += intact ? 0.18 : 0.36;
-      b.x += b.vx; b.y += b.vy;
       if (intact) {
-        b.vx *= 0.96; b.vy *= 0.96;
+        b.vy += 0.16 * step;
+        b.x += b.vx * step; b.y += b.vy * step;
+        const idamp = Math.pow(0.955, step);
+        b.vx *= idamp; b.vy *= idamp;
         const dx = b.x - bx, dy = b.y - by, maxR = R - b.r - 4, d = Math.hypot(dx, dy);
         if (d > maxR && d > 0.01) {
           const nx = dx / d, ny = dy / d;
           b.x = bx + nx * maxR; b.y = by + ny * maxR;
           const vn = b.vx * nx + b.vy * ny;
-          if (vn > 0) { b.vx -= 1.5 * vn * nx; b.vy -= 1.5 * vn * ny; if (vn > 2.2) ASMR.beadBounce(vn * 0.6, (b.x / W) * 2 - 1); }
+          if (vn > 0) {
+            b.vx -= 1.45 * vn * nx; b.vy -= 1.45 * vn * ny;
+            if (vn > 2.6 && nowMs - lastBeadSfxAt > 65) {
+              lastBeadSfxAt = nowMs;
+              ASMR.beadBounce(Math.min(1.0, vn * 0.45), (b.x / W) * 2 - 1);
+            }
+          }
         }
       } else {
-        b.vx *= 0.985; b.vy *= 0.985;
-        if (b.x < pad + b.r) { b.x = pad + b.r; b.vx = Math.abs(b.vx) * 0.68; }
-        if (b.x > W - pad - b.r) { b.x = W - pad - b.r; b.vx = -Math.abs(b.vx) * 0.68; }
-        if (b.y < 76 + b.r) { b.y = 76 + b.r; b.vy = Math.abs(b.vy) * 0.65; }
+        if (b.asleep) continue;
+        b.vy += (b.grav || 0.48) * step;
+        const damp = Math.pow(b.damp || 0.982, step);
+        b.vx *= damp; b.vy *= damp;
+        b.x += b.vx * step; b.y += b.vy * step;
+        const wallRest = (b.rest || 0.72) * 0.90;
+        if (b.x < pad + b.r) { b.x = pad + b.r; b.vx = Math.abs(b.vx) * wallRest; }
+        if (b.x > W - pad - b.r) { b.x = W - pad - b.r; b.vx = -Math.abs(b.vx) * wallRest; }
+        if (b.y < 76 + b.r) { b.y = 76 + b.r; b.vy = Math.abs(b.vy) * wallRest; }
         if (b.y > floorY - b.r) {
-          b.y = floorY - b.r; const spd = Math.abs(b.vy);
-          b.vy = -spd * 0.52; b.vx *= 0.92;
-          if (spd > 2.4) ASMR.beadBounce(spd, (b.x / W) * 2 - 1);
+          b.y = floorY - b.r;
+          const spd = Math.abs(b.vy);
+          if (spd < 0.85) {
+            b.vy = 0;
+            b.vx *= Math.pow(0.91, step);
+            if (Math.abs(b.vx) < 0.12) { b.vx = 0; b.asleep = true; }
+          } else {
+            b.bounces = (b.bounces || 0) + 1;
+            const effRest = (b.rest || 0.72) * Math.max(0.38, 1 - b.bounces * 0.12);
+            b.vy = -spd * effRest;
+            b.vx *= 0.95;
+            if (spd > 3.2 && b.bounces <= 4 && nowMs - lastBeadSfxAt > 62) {
+              lastBeadSfxAt = nowMs;
+              ASMR.beadBounce(Math.min(1.1, spd * 0.18), (b.x / W) * 2 - 1);
+            }
+          }
         }
       }
     }
     for (let i = 0; i < beads.length; i++) {
       const a = beads[i]; if (a.popped) continue;
+      let supported = (!intact && a.y >= floorY - a.r - 0.8);
       for (let j = i + 1; j < beads.length; j++) {
         const b = beads[j]; if (b.popped) continue;
         const dx = b.x - a.x, dy = b.y - a.y, minD = a.r + b.r, d2 = dx * dx + dy * dy;
         if (d2 < minD * minD && d2 > 0.01) {
-          const d = Math.sqrt(d2), ov = (minD - d) * 0.42, nx = dx / d, ny = dy / d;
-          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          const d = Math.sqrt(d2);
+          if (!intact && a.asleep && b.asleep && (minD - d) < 0.45) continue;
+          const ov = (minD - d) * (intact ? 0.42 : 0.34), nx = dx / d, ny = dy / d;
+          if (!intact) {
+            const aFixed = a.y >= floorY - a.r - 0.5 && ny < -0.3;
+            const bFixed = b.y >= floorY - b.r - 0.5 && ny > 0.3;
+            if (aFixed && !bFixed) { b.x += nx * ov * 1.4; b.y += ny * ov * 1.4; }
+            else if (bFixed && !aFixed) { a.x -= nx * ov * 1.4; a.y -= ny * ov * 1.4; }
+            else { a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov; }
+            if (ny > 0.45 && (b.asleep || b.y >= floorY - b.r - 1.5)) supported = true;
+            if (ny < -0.45 && (a.asleep || a.y >= floorY - a.r - 1.5)) {
+              if (Math.abs(b.vy) < 0.65 && Math.abs(b.vx) < 0.18) { b.vy *= 0.45; b.vx *= 0.72; }
+            }
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+            const rvn = rvx * nx + rvy * ny;
+            if (rvn < -0.22) {
+              const imp = -rvn * 0.42;
+              a.vx -= nx * imp; a.vy -= ny * imp;
+              b.vx += nx * imp; b.vy += ny * imp;
+              if (Math.abs(rvn) > 0.95) { a.asleep = false; b.asleep = false; }
+            }
+          } else {
+            a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          }
         }
       }
       if (!intact) {
@@ -14176,6 +14262,13 @@ const ToyBalloon = (() => {
         if (a.x > W - pad - a.r) a.x = W - pad - a.r;
         if (a.y < 76 + a.r) a.y = 76 + a.r;
         if (a.y > floorY - a.r) a.y = floorY - a.r;
+        if (!a.asleep && supported) {
+          if (Math.abs(a.vy) < 0.46) a.vy *= 0.62;
+          a.vx *= Math.pow(0.92, step);
+          if (Math.abs(a.vx) < 0.11 && Math.abs(a.vy) < 0.16) {
+            a.vx = 0; a.vy = 0; a.asleep = true;
+          }
+        }
       }
     }
 
@@ -14201,7 +14294,7 @@ const ToyBalloon = (() => {
     }
   }
 
-  // 超逼真晶莹高饱和水宝宝（真实凝胶透光折射：宝石本色渐变 + 底部透射焦散月牙光 + 双镜面窗光！）
+  // 晶莹半透水晶凝胶水宝宝（真实 Orbeez 吸水珠清透折光质感：半透水芯 + 底部聚焦焦散月牙 + 折射轮廓 + 湿润双高光！）
   function drawBead(ctx, b) {
     if (b.popped) {
       if (b.popAnim > 0) {
@@ -14215,36 +14308,54 @@ const ToyBalloon = (() => {
     const r = b.r;
     const p = b.pal || { hi: '#FFFFFF', mid: b.col, deep: b.col, glow: '#FFFFFF' };
     ctx.save();
-    // 1. 柔和彩色透光接触影（告别脏黑影！）
-    ctx.globalAlpha = 0.24;
+    // 1. 通透彩色焦散落地微影
+    ctx.globalAlpha = 0.16;
     ctx.fillStyle = p.deep;
-    ctx.beginPath(); ctx.ellipse(b.x + r * 0.14, b.y + r * 0.86, r * 0.78, r * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(b.x + r * 0.12, b.y + r * 0.85, r * 0.72, r * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.30;
+    ctx.fillStyle = p.hi;
+    ctx.beginPath(); ctx.ellipse(b.x + r * 0.16, b.y + r * 0.83, r * 0.32, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
 
-    // 2. 高饱和透亮水凝胶球体（纯正宝石色，零发灰暗边）
-    ctx.globalAlpha = 0.94;
-    const g = ctx.createRadialGradient(b.x - r * 0.28, b.y - r * 0.30, r * 0.08, b.x, b.y, r);
-    g.addColorStop(0, p.hi);
-    g.addColorStop(0.42, p.mid);
-    g.addColorStop(0.86, p.deep);
-    g.addColorStop(1, p.mid);
-    ctx.fillStyle = g;
+    // 2. 清透半透明水凝胶球体（叠加时相互透光显出晶莹水感！）
+    ctx.globalAlpha = 0.56;
+    ctx.fillStyle = p.mid;
     ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = p.hi;
+    ctx.beginPath(); ctx.arc(b.x - r * 0.08, b.y - r * 0.10, r * 0.70, 0, Math.PI * 2); ctx.fill();
 
-    // 3. 标志性透光水宝宝底部焦散折光月牙（光线穿透水珠聚焦在右下内壁！）
-    ctx.globalAlpha = 0.72;
-    const cg = ctx.createRadialGradient(b.x + r * 0.28, b.y + r * 0.36, r * 0.04, b.x + r * 0.24, b.y + r * 0.32, r * 0.62);
-    cg.addColorStop(0, '#FFFFFF');
-    cg.addColorStop(0.45, p.glow);
-    cg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = cg;
-    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.92, 0, Math.PI * 2); ctx.fill();
+    // 3. 右下内部璀璨折射焦散月牙
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = p.glow;
+    ctx.lineWidth = Math.max(1.8, r * 0.24);
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.68, 0.20, 1.36); ctx.stroke();
+    ctx.globalAlpha = 0.50;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(1.0, r * 0.11);
+    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.68, 0.36, 1.18); ctx.stroke();
+    ctx.globalAlpha = 0.32;
+    ctx.fillStyle = p.glow;
+    ctx.beginPath(); ctx.ellipse(b.x + r * 0.28, b.y + r * 0.31, r * 0.30, r * 0.18, -0.62, 0, Math.PI * 2); ctx.fill();
 
-    // 4. 锐利玻璃水珠镜面高光 + 细微反光星点
-    ctx.globalAlpha = 0.96;
+    // 4. 清晰折射染色外缘轮廓 + 左上玻璃内亮边
+    ctx.globalAlpha = 0.82;
+    ctx.strokeStyle = p.deep;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r - 0.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.62;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 0.95;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r - 1.35, -Math.PI * 0.92, -Math.PI * 0.18); ctx.stroke();
+
+    // 5. 锐利纯白湿润水滴主高光 + 副星点
     ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath(); ctx.ellipse(b.x - r * 0.33, b.y - r * 0.35, r * 0.30, r * 0.17, -0.58, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.75;
-    ctx.beginPath(); ctx.arc(b.x - r * 0.10, b.y - r * 0.56, r * 0.09, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.96;
+    ctx.beginPath(); ctx.ellipse(b.x - r * 0.33, b.y - r * 0.34, r * 0.27, r * 0.15, -0.60, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.88;
+    ctx.beginPath(); ctx.arc(b.x - r * 0.10, b.y - r * 0.54, Math.max(1.1, r * 0.10), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.66;
+    ctx.beginPath(); ctx.arc(b.x - r * 0.52, b.y - r * 0.12, Math.max(0.85, r * 0.075), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -17975,9 +18086,9 @@ const ToyCyber = (() => {
 const ToyMuyu = (() => {
   const PHRASES = ['功德 +1', '烦恼 -1', '暴富 +1', '好运 +1', '焦虑 -1', '心安 +1'];
   const TEMPOS = [
-    { name: '舒缓', interval: 0.78 },
-    { name: '禅定', interval: 0.54 },
-    { name: '疾敲', interval: 0.34 },
+    { name: '舒缓', interval: 0.82, pitchMul: 0.85, pattern: [0.85, 0.85, 0.85, 0.85] },
+    { name: '禅定', interval: 0.52, pitchMul: 1.00, pattern: [1.0, 0.85, 1.0, 1.0] },
+    { name: '疾敲', interval: 0.30, pitchMul: 1.18, pattern: [1.18, 1.0, 1.18, 1.18] },
   ];
 
   // 6 款高写实器物材质（全部统一在柔和暖光禅意手作桌景体系内，审美高度一致）
@@ -17995,9 +18106,9 @@ const ToyMuyu = (() => {
     {
       id: 'celadon', name: '🪷 冰裂青瓷', desc: '宋韵开片釉面 · 清润瓷鸣',
       bgTop: '#F3F7F4', bgBot: '#E2ECE6', halo: 'rgba(130, 185, 165, 0.24)',
-      bodyHi: '#E8F3EE', bodyMid: '#A5C7BA', bodyLo: '#648B7E', bodyRim: '#F4FBF8',
-      cavity: '#2B423B', innerLip: '#84A89B', relief: 'rgba(72, 108, 96, 0.26)',
-      accent: '#548C79', glow: '#65A892', floatCol: '#3A7260',
+      bodyHi: '#EDF7F2', bodyMid: '#8EBCA9', bodyLo: '#4A7A68', bodyRim: '#F7FDFA',
+      cavity: '#1F362E', innerLip: '#6F9F8D', relief: 'rgba(54, 92, 78, 0.30)',
+      accent: '#4A826E', glow: '#65A892', floatCol: '#346856',
       padTop: '#D9CBB8', padSide: '#A9967D', padTrim: '#8BB2A4',
       stickWood: '#B59B78', stickWoodHi: '#D8C3A3', stickHead: '#F7F4EE', stickHeadLo: '#D6CEC0',
       texture: 'crackle', pitch: 1.0,
@@ -18025,8 +18136,8 @@ const ToyMuyu = (() => {
     {
       id: 'crystal', name: '💎 剔透水晶', desc: '高透光学石英 · 灵动水晶音',
       bgTop: '#F4F7FC', bgBot: '#E3ECF7', halo: 'rgba(130, 184, 245, 0.26)',
-      bodyHi: '#FFFFFF', bodyMid: '#D8ECFF', bodyLo: '#8DB8E0', bodyRim: '#FFFFFF',
-      cavity: '#466A8E', innerLip: '#BFE0FA', relief: 'rgba(84, 128, 172, 0.22)',
+      bodyHi: '#FFFFFF', bodyMid: '#CDE6FF', bodyLo: '#6A9ED4', bodyRim: '#FFFFFF',
+      cavity: '#2B4E73', innerLip: '#A8D4FA', relief: 'rgba(72, 118, 168, 0.28)',
       accent: '#4F89C8', glow: '#6AA7E8', floatCol: '#386FA8',
       padTop: '#E5E8F0', padSide: '#B9C1D4', padTrim: '#8FB7E4',
       stickWood: '#C9D3E0', stickWoodHi: '#F0F5FC', stickHead: '#FFFFFF', stickHeadLo: '#CFDCEB',
@@ -18044,20 +18155,24 @@ const ToyMuyu = (() => {
     },
   ];
 
-  // 预生成确定性细节纹理点（木纹/冰裂/锤纹/矿点/漂浮尘光），零闪烁高帧率
+  // 预生成确定性细节纹理点（木纹/疏朗金丝铁线冰裂/柔和流金锤光/矿点/漂浮尘光），零闪烁高帧率
   const CRACKLE_LINES = [
-    [[-64, -22], [-34, -38], [-6, -24], [26, -42], [58, -20]],
-    [[-42, -52], [-22, -26], [-48, -4]],
-    [[14, -56], [4, -28], [32, -12], [68, -24]],
-    [[-16, -26], [6, -6], [-18, 34]],
-    [[34, -12], [54, 18], [26, 44]],
-    [[-56, 18], [-26, 38], [8, 48]],
+    [[-64, -18], [-28, -34], [14, -20], [54, -32]],
+    [[-30, -34], [-42, -4], [-60, 18]],
+    [[14, -20], [34, 12], [16, 44]],
   ];
-  const HAMMER_DIMPLES = Array.from({ length: 28 }, (_, i) => {
-    const a = i * 2.39996;
-    const rad = Math.sqrt((i + 0.5) / 28);
-    return { x: Math.cos(a) * rad * 82, y: Math.sin(a) * rad * 54 - 6, r: 6 + (i % 4) * 2.2 };
-  });
+  const CRACKLE_GOLD_VEINS = [
+    [[-28, -34], [-6, -46], [22, -38]],
+    [[34, 12], [62, 4]],
+  ];
+  const HAMMER_DIMPLES = [
+    { x: -42, y: -22, r: 9.5 },
+    { x: -12, y: -32, r: 10.5 },
+    { x: 26,  y: -26, r: 9.0 },
+    { x: 52,  y: -8,  r: 8.5 },
+    { x: -24, y: 18,  r: 10.0 },
+    { x: 18,  y: 24,  r: 9.2 },
+  ];
   const MINERAL_SPECKS = Array.from({ length: 48 }, (_, i) => {
     const a = i * 1.91;
     const rad = Math.sqrt((i + 0.4) / 48);
@@ -18071,8 +18186,8 @@ const ToyMuyu = (() => {
     ph: i * 1.3,
   }));
 
-  let W = 390, H = 560, cx = 195, cy = 310;
-  let skinIdx = 0, phraseIdx = 0, tempoIdx = 1, auto = false, autoT = 0;
+  let W = 390, H = 560, cx = 195, cy = 302;
+  let skinIdx = 0, phraseIdx = 0, tempoIdx = 1, auto = false, autoT = 0, beatIdx = 0;
   let count = (() => {
     try {
       const n = Number(localStorage.getItem('popasmr_merit') || 0);
@@ -18092,7 +18207,10 @@ const ToyMuyu = (() => {
     stickAnim = 1;
     glowPulse = 1;
     const sk = SK();
-    ASMR.woodenFish(sk.pitch, Math.max(-0.35, Math.min(0.35, (x - cx) / W)), sk.id);
+    const tp = TEMPOS[tempoIdx];
+    const pMul = tp.pattern[beatIdx % tp.pattern.length];
+    beatIdx++;
+    ASMR.woodenFish(sk.pitch * pMul, Math.max(-0.35, Math.min(0.35, (x - cx) / W)), sk.id);
     ripples.push({ r: 78, a: 0.85, w: 2.6 });
     ripples.push({ r: 62, a: 0.48, w: 1.4 });
     if (ripples.length > 28) ripples.splice(0, ripples.length - 28);
@@ -18143,8 +18261,10 @@ const ToyMuyu = (() => {
       host.refreshUI();
     } else if (act === 'tempo') {
       tempoIdx = (tempoIdx + 1) % TEMPOS.length;
+      beatIdx = 0;
+      autoT = 0;
       ASMR.ratchetTick(tempoIdx + 3, 0);
-      host.toast(`自动连敲节拍：${TEMPOS[tempoIdx].name}`);
+      host.toast(`节拍已切换为「${TEMPOS[tempoIdx].name}」`);
       host.refreshUI();
     } else if (act === 'auto') {
       auto = !auto;
@@ -18154,7 +18274,7 @@ const ToyMuyu = (() => {
     }
   }
 
-  function resize(w, h) { W = w; H = h; cx = w / 2; cy = h * 0.50; }
+  function resize(w, h) { W = w; H = h; cx = w / 2; cy = h * 0.54; }
   function onDown(x, y) { knock(x, y); }
   function onMove() {}
   function onUp() {}
@@ -18291,6 +18411,24 @@ const ToyMuyu = (() => {
         poly.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px + 0.8, py + 0.8) : ctx.lineTo(px + 0.8, py + 0.8));
         ctx.stroke();
       }
+      // 极轻盈的点缀金丝开片 + 宋瓷弯曲釉面反射亮带
+      for (const poly of CRACKLE_GOLD_VEINS) {
+        ctx.strokeStyle = 'rgba(176, 134, 68, 0.28)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        poly.forEach(([px, py], idx) => idx === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+        ctx.stroke();
+      }
+      const glazeArc = ctx.createLinearGradient(-76, -54, 18, -14);
+      glazeArc.addColorStop(0, 'rgba(255, 255, 255, 0.74)');
+      glazeArc.addColorStop(0.55, 'rgba(232, 250, 242, 0.34)');
+      glazeArc.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.strokeStyle = glazeArc;
+      ctx.lineWidth = 8.5;
+      ctx.beginPath();
+      ctx.moveTo(-78, -22);
+      ctx.bezierCurveTo(-68, -54, -22, -64, 24, -56);
+      ctx.stroke();
     } else if (sk.texture === 'jade') {
       // 冰种翡翠：内部通透阳绿莹光 + 柔和棉絮雾纹
       const inner = ctx.createRadialGradient(20, 22, 8, 10, 14, 78);
@@ -18304,29 +18442,75 @@ const ToyMuyu = (() => {
         ctx.beginPath(); ctx.ellipse(x, y, rx, ry, r, 0, Math.PI * 2); ctx.fill();
       });
     } else if (sk.texture === 'hammer') {
-      // 古法鎏金铜：手工锤揲微凹反光面
+      // 古法鎏金铜：清澈润泽的流金金属缎面光泽 + 寥寥数点轻柔锤光（彻底去除暗斑污渍感！）
+      const satin = ctx.createLinearGradient(-86, -54, 78, 52);
+      satin.addColorStop(0.00, 'rgba(255, 248, 212, 0.24)');
+      satin.addColorStop(0.45, 'rgba(255, 232, 168, 0.08)');
+      satin.addColorStop(0.80, 'rgba(255, 244, 198, 0.14)');
+      satin.addColorStop(1.00, 'rgba(120, 74, 16, 0.04)');
+      ctx.fillStyle = satin;
+      ctx.fillRect(-115, -80, 230, 160);
       for (const dm of HAMMER_DIMPLES) {
-        const dg = ctx.createRadialGradient(dm.x - 2, dm.y - 2, 0.5, dm.x, dm.y, dm.r);
-        dg.addColorStop(0, 'rgba(255, 248, 214, 0.24)');
-        dg.addColorStop(0.7, 'rgba(120, 74, 16, 0.08)');
-        dg.addColorStop(1, 'rgba(120, 74, 16, 0)');
+        const dg = ctx.createRadialGradient(dm.x - 1.5, dm.y - 1.5, 0.5, dm.x, dm.y, dm.r);
+        dg.addColorStop(0, 'rgba(255, 250, 224, 0.18)');
+        dg.addColorStop(0.65, 'rgba(255, 236, 178, 0.05)');
+        dg.addColorStop(1, 'rgba(255, 236, 178, 0)');
         ctx.fillStyle = dg;
         ctx.beginPath(); ctx.arc(dm.x, dm.y, dm.r, 0, Math.PI * 2); ctx.fill();
       }
     } else if (sk.texture === 'crystal') {
-      // 剔透水晶：内部折射光带 + 彩虹色散棱光
-      const prism = ctx.createLinearGradient(-85, -55, 80, 60);
-      prism.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
-      prism.addColorStop(0.32, 'rgba(186, 230, 255, 0.22)');
-      prism.addColorStop(0.58, 'rgba(236, 200, 255, 0.22)');
-      prism.addColorStop(0.82, 'rgba(185, 250, 238, 0.24)');
-      prism.addColorStop(1, 'rgba(255, 255, 255, 0.45)');
+      // 剔透光学钻石水晶：深邃内部折射暗环 + 锐利几何切面 + 彩虹棱镜焦散 + 星芒高光
+      const depthRim = ctx.createRadialGradient(-16, -18, 38, 0, 8, 112);
+      depthRim.addColorStop(0, 'rgba(255, 255, 255, 0.18)');
+      depthRim.addColorStop(0.62, 'rgba(130, 185, 240, 0.16)');
+      depthRim.addColorStop(0.86, 'rgba(42, 84, 146, 0.44)');
+      depthRim.addColorStop(1, 'rgba(26, 56, 108, 0.58)');
+      ctx.fillStyle = depthRim;
+      ctx.fillRect(-115, -80, 230, 160);
+
+      const prism = ctx.createLinearGradient(-92, -58, 90, 66);
+      prism.addColorStop(0.00, 'rgba(255, 255, 255, 0.58)');
+      prism.addColorStop(0.24, 'rgba(132, 224, 255, 0.34)');
+      prism.addColorStop(0.46, 'rgba(224, 152, 255, 0.32)');
+      prism.addColorStop(0.68, 'rgba(255, 228, 150, 0.30)');
+      prism.addColorStop(0.86, 'rgba(124, 246, 224, 0.38)');
+      prism.addColorStop(1.00, 'rgba(255, 255, 255, 0.46)');
       ctx.fillStyle = prism;
       ctx.fillRect(-115, -80, 230, 160);
-      // 透视可见的内腔虚影
-      ctx.strokeStyle = 'rgba(110, 155, 200, 0.28)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(0, 6, 72, 34, 0, 0, Math.PI * 2); ctx.stroke();
+
+      const facets = [
+        { pts: [[-74, -44], [-22, -68], [18, -56], [-18, -26], [-62, -18]], col: 'rgba(255,255,255,0.42)' },
+        { pts: [[18, -56], [68, -42], [94, -8], [46, -16], [-18, -26]], col: 'rgba(184,224,255,0.28)' },
+        { pts: [[-96, 6], [-62, -18], [-18, -26], [-32, 28], [-82, 40]], col: 'rgba(72,126,184,0.22)' },
+        { pts: [[46, -16], [94, -8], [88, 36], [34, 48], [14, 18]], col: 'rgba(59,109,166,0.26)' },
+        { pts: [[-32, 28], [14, 18], [34, 48], [-10, 68], [-58, 56]], col: 'rgba(232,247,255,0.34)' },
+      ];
+      for (const fc of facets) {
+        ctx.fillStyle = fc.col;
+        ctx.beginPath();
+        fc.pts.forEach(([fx, fy], idx) => idx === 0 ? ctx.moveTo(fx, fy) : ctx.lineTo(fx, fy));
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.56)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(54, 102, 158, 0.42)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(0, 8, 70, 32, 0, 0, Math.PI * 2); ctx.stroke();
+      const causticG = ctx.createRadialGradient(14, 54, 4, 10, 52, 62);
+      causticG.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      causticG.addColorStop(0.4, 'rgba(130, 232, 255, 0.42)');
+      causticG.addColorStop(0.72, 'rgba(232, 168, 255, 0.24)');
+      causticG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = causticG;
+      ctx.beginPath(); ctx.ellipse(10, 52, 62, 18, -0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      const sx0 = -48, sy0 = -46, sr = 9.5;
+      ctx.beginPath();
+      ctx.moveTo(sx0, sy0 - sr); ctx.lineTo(sx0 + 2.2, sy0 - 2.2); ctx.lineTo(sx0 + sr, sy0);
+      ctx.lineTo(sx0 + 2.2, sy0 + 2.2); ctx.lineTo(sx0, sy0 + sr); ctx.lineTo(sx0 - 2.2, sy0 + 2.2);
+      ctx.lineTo(sx0 - sr, sy0); ctx.lineTo(sx0 - 2.2, sy0 - 2.2); ctx.closePath(); ctx.fill();
     } else if (sk.texture === 'obsidian') {
       // 黑曜粗陶：矿物颗粒质感 + 雅致金缮描痕
       for (const sp of MINERAL_SPECKS) {
@@ -18612,20 +18796,21 @@ const ToyMuyu = (() => {
     }
     ctx.restore();
 
-    // 3. 顶部雅致静心铭牌（下移避开顶部 Toast 浮窗，与整个 App 暖白圆角美学高度统一）
+    // 3. 顶部雅致静心铭牌（紧贴顶部提示条下方留宽裕间距，绝不与木鱼或敲槌重叠）
     ctx.save();
-    const cardW = 166, cardH = 44, cardX = cx - cardW / 2, cardY = 132;
-    ctx.fillStyle = 'rgba(255, 253, 249, 0.76)';
-    ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 22); ctx.fill();
+    const topSafeRaw = (typeof GameGlobal !== 'undefined' && typeof GameGlobal.__PLAY_TOP_SAFE_LOCAL === 'number') ? GameGlobal.__PLAY_TOP_SAFE_LOCAL : 0;
+    const cardW = 162, cardH = 38, cardX = cx - cardW / 2, cardY = topSafeRaw > 36 ? Math.max(84, topSafeRaw) : 92;
+    ctx.fillStyle = 'rgba(255, 253, 249, 0.82)';
+    ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 19); ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
     ctx.lineWidth = 1.5; ctx.stroke();
     ctx.fillStyle = '#8C7A6B';
-    ctx.font = '600 10.5px -apple-system, "PingFang SC", sans-serif';
+    ctx.font = '600 10px -apple-system, "PingFang SC", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(`今日静心 · ${sk.name.replace(/^[^\s]+\s*/, '')}`, cx, cardY + 14);
+    ctx.fillText(`今日静心 · ${sk.name.replace(/^[^\s]+\s*/, '')}`, cx, cardY + 12);
     ctx.fillStyle = '#2B2523';
-    ctx.font = '800 14.5px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`累计功德 ${count}`, cx, cardY + 31);
+    ctx.font = '800 13.5px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`累计功德 ${count}`, cx, cardY + 27);
     ctx.restore();
 
     // 4. 敲击声波涟漪（优雅双环禅波）

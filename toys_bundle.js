@@ -160,46 +160,47 @@ const ToySquishy = (() => {
     const existing = burstPits.find(p => Math.hypot(p.u - u, p.v - v) < 0.12);
     if (existing) {
       existing.stage = Math.max(existing.stage, stage);
-      existing.targetR = Math.min(54, existing.targetR + (stage >= 2 ? 14 : 7));
+      existing.targetR = Math.min(44, existing.targetR + (stage >= 2 ? 11 : 5));
       existing.ooze = Math.min(1, existing.ooze + (stage >= 2 ? 0.55 : 0.30));
-      existing.oozeLen = Math.min(54, existing.oozeLen + (stage >= 2 ? 12 : 5));
+      existing.oozeLen = Math.min(46, existing.oozeLen + (stage >= 2 ? 10 : 4));
       return existing;
     }
     const seed = Math.random() * 40;
     const lobes = [];
-    const N = 18;
+    const N = 12;
     for (let i = 0; i < N; i++) {
       const a = (i / N) * Math.PI * 2;
-      lobes.push(0.68 + Math.sin(a * 3 + seed) * 0.20 + Math.cos(a * 5 - seed * 1.3) * 0.14 + Math.sin(a * 9 + seed * 2.1) * 0.10);
+      // 平滑自然液面轮廓（张力圆润有机，告别尖刺星形与糊雾！）
+      lobes.push(0.84 + Math.sin(a * 2 + seed) * 0.12 + Math.cos(a * 3 - seed * 1.2) * 0.09 + Math.sin(a * 5 + seed * 1.7) * 0.04);
     }
     const flakes = [];
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
-      flakes.push({ a, w: 0.32 + Math.random() * 0.24, h: 0.24 + Math.random() * 0.22, tilt: (Math.random() - 0.5) * 0.45 });
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+      flakes.push({ a, w: 0.28 + Math.random() * 0.20, h: 0.22 + Math.random() * 0.18, tilt: (Math.random() - 0.5) * 0.4 });
     }
     const grains = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 14; i++) {
       const a = Math.random() * Math.PI * 2;
-      const dist = Math.random() * 0.88;
-      grains.push({ x: Math.cos(a) * dist, y: Math.sin(a) * dist, sz: 0.9 + Math.random() * 1.6, bright: Math.random() < 0.55 });
+      const dist = Math.random() * 0.78;
+      grains.push({ x: Math.cos(a) * dist, y: Math.sin(a) * dist, sz: 0.75 + Math.random() * 1.25, bright: Math.random() < 0.5 });
     }
     const bubbles = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       const a = Math.random() * Math.PI * 2;
-      const dist = 0.14 + Math.random() * 0.62;
-      bubbles.push({ x: Math.cos(a) * dist, y: Math.sin(a) * dist, r: 1.8 + Math.random() * 3.0 });
+      const dist = 0.18 + Math.random() * 0.52;
+      bubbles.push({ x: Math.cos(a) * dist, y: Math.sin(a) * dist, r: 1.4 + Math.random() * 2.0 });
     }
     const pit = {
       u, v, stage, seed, lobes, flakes, grains, bubbles,
-      r: stage >= 2 ? 15 : 9,
-      targetR: stage >= 2 ? (32 + Math.random() * 12) : (18 + Math.random() * 7),
-      ooze: stage >= 2 ? 0.88 : 0.42,
-      oozeAng: Math.PI * 0.5 + (Math.random() - 0.5) * 1.8,
-      oozeLen: stage >= 2 ? (24 + Math.random() * 24) : (10 + Math.random() * 9),
+      r: stage >= 2 ? 12 : 7,
+      targetR: stage >= 2 ? (24 + Math.random() * 10) : (13 + Math.random() * 5),
+      ooze: stage >= 2 ? 0.85 : 0.35,
+      oozeAng: Math.PI * 0.5 + (Math.random() - 0.5) * 1.5,
+      oozeLen: stage >= 2 ? (18 + Math.random() * 20) : (8 + Math.random() * 6),
       rot: Math.random() * Math.PI * 2,
     };
     burstPits.push(pit);
-    if (burstPits.length > 15) burstPits.shift();
+    if (burstPits.length > 14) burstPits.shift();
     return pit;
   }
 
@@ -433,82 +434,79 @@ const ToySquishy = (() => {
     ];
   }
 
-  // ---------- V8 小红书绵密多束 3D 立体拉丝引擎（厚实奶油/流心主丝 + 绵密蛛网细丝 + 挂丝水润微珠！）----------
-  function updateViscousStrands(anchorX, anchorY, tipX, tipY, count = 6) {
+  // ---------- V9 有机粘稠液桥拉丝引擎（4~6 束不规则弯曲液桥 + 自然重力下垂 + 融化宽根，彻底告别直棍扫帚感！）----------
+  function updateViscousStrands(anchorX, anchorY, tipX, tipY, count = 4) {
     const m = M();
     const isElastic = m.phys === 'mochi' || m.mashStyle === 'stretch';
     const dist = Math.hypot(tipX - anchorX, tipY - anchorY);
-    if (dist < (isElastic ? 12 : 18)) { strands = []; return; }
+    if (dist < (isElastic ? 16 : 26)) { strands = []; return; }
     const ang = Math.atan2(tipY - anchorY, tipX - anchorX);
     const cosA = Math.cos(ang), sinA = Math.sin(ang);
     const perpX = -sinA, perpY = cosA;
-    const tension = Math.min(1, dist / (isElastic ? 195 : 185));
-    // 绵密多束：3~4 根饱满立体的主奶/糖浆厚丝 + 5 根中丝 + 5~7 根细腻挂珠蛛网丝！
-    const nStrands = isElastic ? 15 : Math.min(12, Math.max(9, count + 5));
+    const tension = Math.min(1, dist / (isElastic ? 185 : 170));
+    // 精简克制更真实：仅 2 根主融化厚液带 + 2~4 根错落自然弯垂细丝（杜绝放射状激光扇/扫帚感！）
+    const nStrands = isElastic ? 6 : 4;
     const next = [];
     for (let k = 0; k < nStrands; k++) {
-      // 稳定伪随机种子（保证拖动过程中每根细丝连贯不闪烁！）
-      const h1 = Math.sin(k * 12.9898 + 1.7) * 43758.5453;
-      const r1 = h1 - Math.floor(h1); // 0..1
-      const h2 = Math.sin(k * 78.233 + 3.1) * 43758.5453;
-      const r2 = h2 - Math.floor(h2); // 0..1
-      const h3 = Math.sin(k * 39.425 + 5.3) * 43758.5453;
-      const r3 = h3 - Math.floor(h3); // 0..1
+      const h1 = Math.sin(k * 17.31 + 2.1) * 43758.5453;
+      const r1 = h1 - Math.floor(h1);
+      const h2 = Math.sin(k * 53.77 + 4.3) * 43758.5453;
+      const r2 = h2 - Math.floor(h2);
+      const h3 = Math.sin(k * 89.13 + 6.7) * 43758.5453;
+      const r3 = h3 - Math.floor(h3);
 
-      const f = nStrands === 1 ? 0 : (k / (nStrands - 1)) - 0.5; // -0.5 .. +0.5
-      // 外侧最细的蛛网丝在拉得很长时会自然绷断消失，更有真实拉丝张力！
-      const isMain = k === 3 || k === 6 || k === 8 || (isElastic && k === 10);
-      const isMed = !isMain && (k % 2 === 0);
-      if (!isMain && !isMed && tension > 0.78 + r3 * 0.22) continue;
+      const isMain = k === 1 || k === 3;
+      const isMed = !isMain && (k === 0 || k === 2);
+      if (!isMain && !isMed && tension > 0.72 + r3 * 0.20) continue;
 
-      const spreadRoot = (isElastic ? 72 : 54) * (0.85 + r1 * 0.32);
-      const spreadTip = (isElastic ? 36 : 26) * (0.80 + r2 * 0.36);
-      // 关键：每根丝的起止点沿拉伸方向大幅错落（彻底消灭“整齐竖直切口胶带感”！）
-      const alongRoot = (r1 - 0.5) * (isElastic ? 32 : 22) - Math.abs(f) * 16;
-      const alongTip = (r2 - 0.5) * (isElastic ? 20 : 14) - Math.abs(f) * 10;
-      const perpOffRoot = (f + (r3 - 0.5) * 0.16) * spreadRoot;
-      const perpOffTip = (f * 0.86 + (r1 - 0.5) * 0.18) * spreadTip;
+      const f = nStrands === 1 ? 0 : (k / (nStrands - 1)) - 0.5;
+      // 宽自然起止散布（两头并不收拢成一个死板尖点，而是错落粘连在流心表面和指腹弧面上！）
+      const spreadRoot = (isElastic ? 42 : 30) * (0.85 + r1 * 0.35);
+      const spreadTip = (isElastic ? 28 : 20) * (0.82 + r2 * 0.36);
+      const alongRoot = (r1 - 0.5) * 24 - Math.abs(f) * 12;
+      const alongTip = (r2 - 0.5) * 18 - Math.abs(f) * 10;
+      const perpOffRoot = (f + (r3 - 0.5) * 0.22) * spreadRoot;
+      const perpOffTip = (f * 0.92 + (r1 - 0.5) * 0.24) * spreadTip;
 
       const ax = anchorX + perpX * perpOffRoot + cosA * alongRoot;
       const ay = anchorY + perpY * perpOffRoot + sinA * alongRoot;
       const tx = tipX + perpX * perpOffTip + cosA * alongTip;
       const ty = tipY + perpY * perpOffTip + sinA * alongTip;
 
-      // 强烈真实沙漏收腰（丰厚根部融进内馅 -> 中段收细拉紧成绵密丝线 -> 丝间透光拉丝感！）
-      const neck = Math.max(0.26, 1 - tension * (isElastic ? 0.56 : 0.66));
+      // 强烈液体张力细腰收颈（厚融根 -> 细弯中段 -> 微收指尖黏附）
+      const neck = Math.max(0.18, 1 - tension * (isElastic ? 0.66 : 0.76));
       const baseW = isElastic
-        ? (isMain ? (6.4 + r1 * 2.4) : isMed ? (3.2 + r2 * 1.4) : (1.15 + r3 * 0.95))
-        : (isMain ? (4.6 + r1 * 1.8) : isMed ? (2.3 + r2 * 1.1) : (0.95 + r3 * 0.85));
+        ? (isMain ? (5.2 + r1 * 2.0) : isMed ? (2.4 + r2 * 1.1) : (1.1 + r3 * 0.7))
+        : (isMain ? (3.6 + r1 * 1.4) : (1.4 + r2 * 0.9));
 
       next.push({
         ax, ay, tx, ty,
-        wRoot: baseW * (isMain ? 2.85 : 2.35) * (0.85 + r2 * 0.3),
-        wMid: Math.max(0.75, baseW * neck * (isMain ? 0.94 : 0.68)),
-        wTip: baseW * (isMain ? 2.10 : 1.75) * (0.8 + r1 * 0.3),
-        sag: (5 + tension * 17) * (0.65 + r3 * 0.85) + (f * 12),
-        sway: (r2 - 0.5) * (isElastic ? 16 : 11) * (0.5 + tension * 0.65),
+        wRoot: baseW * (isMain ? 2.6 : 2.0) * (0.88 + r2 * 0.24),
+        wMid: Math.max(0.65, baseW * neck * (isMain ? 0.76 : 0.54)),
+        wTip: baseW * (isMain ? 1.55 : 1.25) * (0.85 + r1 * 0.25),
+        // 自然重力悬垂 + 有机 S 型偏移，绝不笔直僵硬！
+        sag: (10 + tension * 24) * (0.7 + r3 * 0.75) + f * 8,
+        sway: (r2 - 0.5) * (isElastic ? 24 : 18) * (0.6 + tension * 0.5),
         alpha: isElastic
-          ? (isMain ? 0.98 : isMed ? 0.90 : 0.74)
-          : (isMain ? 0.92 : isMed ? 0.82 : 0.64),
+          ? (isMain ? 0.90 : isMed ? 0.78 : 0.58)
+          : (isMain ? 0.80 : 0.58),
         isMain,
         isHair: !isMain && !isMed,
-        beadT: 0.22 + r1 * 0.56,
-        beadT2: 0.32 + r2 * 0.44,
-        hasBead: isMain || isMed || r3 > 0.35,
+        beadT: 0.28 + r1 * 0.44,
+        beadT2: 0.36 + r2 * 0.32,
+        hasBead: isMain && r3 > 0.35,
       });
     }
     strands = next;
 
-    if (dist > 115 && Math.random() < 0.26) {
-      const mx = (anchorX + tipX) * 0.5 + (Math.random() - 0.5) * 26;
-      const my = (anchorY + tipY) * 0.5 + (Math.random() - 0.5) * 26;
-      for (let d = 0; d < 3; d++) {
-        snapDrops.push({
-          x: mx, y: my,
-          vx: (Math.random() - 0.5) * 4.2, vy: -1.4 - Math.random() * 2.6,
-          r: 2.2 + Math.random() * 2.6, life: 1,
-        });
-      }
+    if (dist > 125 && Math.random() < 0.20) {
+      const mx = (anchorX + tipX) * 0.5 + (Math.random() - 0.5) * 20;
+      const my = (anchorY + tipY) * 0.5 + (Math.random() - 0.5) * 20;
+      snapDrops.push({
+        x: mx, y: my,
+        vx: (Math.random() - 0.5) * 3.2, vy: -1.0 - Math.random() * 2.0,
+        r: 1.6 + Math.random() * 2.0, life: 1,
+      });
     }
   }
 
@@ -577,40 +575,42 @@ const ToySquishy = (() => {
     ctx.globalAlpha = s.alpha * 0.42;
     ctx.fill();
 
-    // 2. 丝滑两端渐隐本色纤维体（从两端柔润溶出，绝无贴片硬切边！）
+    // 2. 丝滑本色有机粘稠液桥（严格贴合内馅真实色泽 + 柔润半透收颈，彻底告别白色塑料激光条！）
     ctx.globalAlpha = s.alpha;
     traceFilament(0, 0, 1);
     const bodyG = ctx.createLinearGradient(s.ax, s.ay, s.tx, s.ty);
-    bodyG.addColorStop(0, 'rgba(255,252,246,0)');
-    bodyG.addColorStop(0.16, colBody);
-    bodyG.addColorStop(0.50, colSpec || colBody);
-    bodyG.addColorStop(0.84, colBody);
-    bodyG.addColorStop(1, 'rgba(255,252,246,0)');
+    bodyG.addColorStop(0, 'rgba(255,255,255,0)');
+    bodyG.addColorStop(0.14, colBody);
+    bodyG.addColorStop(0.50, colBody);
+    bodyG.addColorStop(0.86, colBody);
+    bodyG.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = bodyG;
     ctx.fill();
 
-    // 3. 极细水润柔光丝脊 + 挂丝晶莹绵密小奶珠/果浆珠（小红书真实拉丝挂珠质感！）
-    ctx.strokeStyle = 'rgba(255, 255, 254, 0.72)';
-    ctx.lineWidth = Math.max(0.75, s.wMid * 0.34);
+    // 3. 单侧克制湿亮镜面细脊（只在光滑受光一侧给一道自然湿反光，绝不把整根丝刷成死白！）
+    ctx.strokeStyle = colSpec || 'rgba(255, 255, 254, 0.45)';
+    ctx.globalAlpha = s.alpha * 0.52;
+    ctx.lineWidth = Math.max(0.55, s.wMid * 0.24);
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(s.ax + nx * s.wRoot * 0.22, s.ay + ny * s.wRoot * 0.22);
+    ctx.moveTo(s.ax + nx * s.wRoot * 0.24, s.ay + ny * s.wRoot * 0.24);
     ctx.bezierCurveTo(
-      p1x + nx * s.wMid * 0.32, p1y + ny * s.wMid * 0.32,
-      p2x + nx * s.wMid * 0.32, p2y + ny * s.wMid * 0.32,
-      s.tx + nx * s.wTip * 0.22, s.ty + ny * s.wTip * 0.22
+      p1x + nx * s.wMid * 0.30, p1y + ny * s.wMid * 0.30,
+      p2x + nx * s.wMid * 0.30, p2y + ny * s.wMid * 0.30,
+      s.tx + nx * s.wTip * 0.24, s.ty + ny * s.wTip * 0.24
     );
     ctx.stroke();
 
     if (s.hasBead) {
-      const t = s.beadT2 || 0.45;
+      const t = s.beadT2 || 0.46;
       const bx = (1 - t) * (1 - t) * s.ax + 2 * (1 - t) * t * mx + t * t * s.tx;
       const by = (1 - t) * (1 - t) * s.ay + 2 * (1 - t) * t * my + t * t * s.ty;
-      const br = Math.max(1.8, s.wMid * 0.92);
-      ctx.fillStyle = colSpec || colBody;
-      ctx.beginPath(); ctx.ellipse(bx, by, br * 1.45, br * 0.88, ang, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
-      ctx.beginPath(); ctx.arc(bx - br * 0.3, by - br * 0.25, Math.max(0.7, br * 0.36), 0, Math.PI * 2); ctx.fill();
+      const br = Math.max(1.5, s.wMid * 0.85);
+      ctx.globalAlpha = s.alpha * 0.9;
+      ctx.fillStyle = colBody;
+      ctx.beginPath(); ctx.ellipse(bx, by, br * 1.4, br * 0.82, ang, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      ctx.beginPath(); ctx.arc(bx - br * 0.28, by - br * 0.22, Math.max(0.55, br * 0.32), 0, Math.PI * 2); ctx.fill();
     }
 
     ctx.restore();
@@ -742,26 +742,26 @@ const ToySquishy = (() => {
     const sx = (fill === 'oil' || m.id === 'sq_friedegg') ? (coreX * 0.65 + originX * 0.35) : originX;
     const sy = (fill === 'oil' || m.id === 'sq_friedegg') ? (coreY * 0.65 + originY * 0.35) : originY;
 
-    const nStreams = big ? 5 : 3;
+    const nStreams = big ? 3 : 2;
     const baseAng = (Math.hypot(dirX, dirY) > 2) ? Math.atan2(dirY, dirX) : Math.atan2(originY - coreY, originX - coreX);
     for (let i = 0; i < nStreams; i++) {
-      const ang = baseAng + (i - (nStreams - 1) * 0.5) * 0.92 + (Math.random() - 0.5) * 0.72;
-      const dist = (big ? 44 : 26) + Math.random() * (big ? 42 : 30);
+      const ang = baseAng + (i - (nStreams - 1) * 0.5) * 0.95 + (Math.random() - 0.5) * 0.65;
+      const dist = (big ? 24 : 14) + Math.random() * (big ? 22 : 16);
       const ex = sx + Math.cos(ang) * dist;
-      const ey = sy + Math.sin(ang) * dist + (fill === 'oil' ? 12 : 5);
+      const ey = sy + Math.sin(ang) * dist + (fill === 'oil' ? 8 : 3);
       coreStreams.push({
         sx, sy, ex, ey,
-        rx: (big ? 26 : 16) + Math.random() * 16,
-        ry: (big ? 16 : 10) + Math.random() * 10,
+        rx: (big ? 16 : 11) + Math.random() * 9,
+        ry: (big ? 11 : 7) + Math.random() * 6,
         rot: ang,
         seed: Math.random() * 20,
-        prog: 0.24,
-        speed: fill === 'paste' || fill === 'cream' ? 1.5 : fill === 'oil' ? 2.1 : 2.6,
+        prog: 0.25,
+        speed: fill === 'paste' || fill === 'cream' ? 1.6 : fill === 'oil' ? 2.2 : 2.6,
         colA: m.jamA, colB: m.jamB,
         matte: fill === 'paste' || fill === 'cream',
       });
     }
-    if (coreStreams.length > 46) coreStreams.splice(0, coreStreams.length - 46);
+    if (coreStreams.length > 26) coreStreams.splice(0, coreStreams.length - 26);
 
     // 细腻咸蛋黄起沙粒 / 蓝莓果籽 / 芋泥微粒（精细写实微粒，绝不做粗糙大块泥点！）
     const grainN = fill === 'oil' ? (big ? 24 : 12) : (fill === 'boba' ? (big ? 6 : 3) : (big ? 12 : 6));
@@ -816,32 +816,22 @@ const ToySquishy = (() => {
   }
 
   function spawnJamBlob(x, y, vx = 0, vy = 0, big = false) {
-    const bw = bagged ? boxW + 64 : boxW * 1.28;
-    const bh = bagged ? boxH + 72 : boxH * 1.22;
-    const clampedX = Math.max(cx - bw * 0.46, Math.min(cx + bw * 0.46, x));
-    const clampedY = Math.max(cy - bh * 0.46, Math.min(cy + bh * 0.46, y));
+    const bw = bagged ? boxW + 34 : boxW * 1.04;
+    const bh = bagged ? boxH + 40 : boxH * 1.02;
+    const clampedX = Math.max(cx - bw * 0.42, Math.min(cx + bw * 0.42, x));
+    const clampedY = Math.max(cy - bh * 0.42, Math.min(cy + bh * 0.42, y));
     jams.push({
       x: clampedX, y: clampedY,
-      vx: vx * 0.22 + (Math.random() - 0.5) * 3.0,
-      vy: vy * 0.22 + (Math.random() - 0.5) * 3.0,
-      r: big ? 26 : 16,
-      targetR: (big ? 42 : 28) + Math.random() * 18,
-      ax: 0.80 + Math.random() * 0.46,
-      ay: 0.74 + Math.random() * 0.42,
+      vx: vx * 0.14 + (Math.random() - 0.5) * 1.6,
+      vy: vy * 0.14 + (Math.random() - 0.5) * 1.6,
+      r: big ? 18 : 12,
+      targetR: (big ? 27 : 18) + Math.random() * 10,
+      ax: 0.84 + Math.random() * 0.34,
+      ay: 0.78 + Math.random() * 0.32,
       rot: Math.random() * Math.PI,
       seed: Math.random() * 18,
     });
-    if (jams.length > 52) jams.shift();
-    if (bagged && bagSmears.length < 40) {
-      bagSmears.push({
-        x: clampedX + (Math.random() - 0.5) * 42,
-        y: clampedY + (Math.random() - 0.5) * 42,
-        rx: (big ? 30 : 20) + Math.random() * 22,
-        ry: (big ? 20 : 14) + Math.random() * 16,
-        rot: Math.random() * Math.PI,
-        alpha: (big ? 0.42 : 0.30) + Math.random() * 0.16,
-      });
-    }
+    if (jams.length > 30) jams.shift();
   }
 
   // ---------- 真实立体「揉成一团」（多褶皱扭曲聚拢 + 3D 暗槽阴影 + 袋壁收紧）----------
@@ -961,7 +951,6 @@ const ToySquishy = (() => {
       }
       ASMR.breadSqueeze(1.25, 0);
       host.addScore(10, cx, cy - 28, '压扁慢回弹~', '#D98A3C');
-      host.triggerSurprise && host.triggerSurprise('squishy', cx, cy - 24, { chance: 0.16 });
       host.toast('整块小面包被压扁啦，看着它慢慢松软鼓起 🥐');
       host.refreshUI();
       return;
@@ -1056,7 +1045,6 @@ const ToySquishy = (() => {
       if (!bagged) host.burst(cx, cy, m.shard, 14, { wet: m.fillFx !== 'paste' && m.fillFx !== 'cream' });
       const label = style === 'stretch' ? '揉扁拉丝爆浆!' : style === 'juicy' ? '整颗挤爆多汁!' : '揉碎混合爆浆!';
       host.addScore(18, cx, cy - 30, label, m.shard);
-      host.triggerSurprise && host.triggerSurprise('squishy', cx, cy - 26, { chance: 0.22 });
       host.shake(style === 'shatter' ? 4.8 : 3.4);
     } else if (m.phys === 'mochi') {
       const a0 = Math.random() * Math.PI * 2;
@@ -1064,7 +1052,6 @@ const ToySquishy = (() => {
       ASMR.mochiStretch(6, 0); ASMR.squish(1.15, 0);
       if (bagged) ASMR.bagCrinkle(1.0, 0);
       host.addScore(12, cx, cy - 26, '揉成褶皱年糕团!', '#E07A5F');
-      host.triggerSurprise && host.triggerSurprise('squishy', cx, cy - 24, { chance: 0.18 });
       host.shake(2.8);
     }
     host.refreshUI();
@@ -1385,70 +1372,71 @@ const ToySquishy = (() => {
       if (!n.cracked) {
         n.cracked = true; cracked++;
         const isIce = m.shellFx === 'ice';
-        // V8 脆皮裂纹全系升级：酥皮/蜡壳/冰晶款生成多分支高反差渗馅裂网；蓝莓/芋泥/果皮款同样裂出脆表皮撕裂缝与回卷表皮碎屑！
-        const branches = isShatter ? (isIce ? 5 : 4) : 3;
+        // V9 自然有机渐细折裂纹（严格限定在食物实体轮廓内，多折点真实蛋壳/脆皮裂痕，绝不伸出透明空气中！）
+        const clampInBody = (u, v) => {
+          const du = u - 0.5, dv = v - 0.5;
+          const r2 = du * du + dv * dv;
+          const maxR = 0.40;
+          if (r2 > maxR * maxR) {
+            const sc = maxR / Math.sqrt(r2);
+            return [0.5 + du * sc, 0.5 + dv * sc];
+          }
+          return [u, v];
+        };
+        const buildJaggedCrack = (su, sv, baseAng, totalLen, segs) => {
+          const pts = [[su, sv]];
+          let cu = su, cv = sv, a = baseAng;
+          for (let s = 1; s <= segs; s++) {
+            a += (Math.random() - 0.5) * 0.62;
+            const step = (totalLen / segs) * (0.75 + Math.random() * 0.5);
+            [cu, cv] = clampInBody(cu + Math.cos(a) * step, cv + Math.sin(a) * step);
+            pts.push([cu, cv]);
+          }
+          return pts;
+        };
+        const branches = isShatter ? (isIce ? 4 : 3) : 2;
         for (let b = 0; b < branches; b++) {
-          const ang = (b / branches) * Math.PI * 2 + (Math.random() - 0.5) * 0.55;
-          const len = (isShatter ? (isIce ? 0.145 : 0.125) : 0.105) + Math.random() * 0.085;
-          const u1 = n.u + Math.cos(ang + 0.26) * len * 0.52;
-          const v1 = n.v + Math.sin(ang + 0.26) * len * 0.52;
-          const u2 = n.u + Math.cos(ang) * len;
-          const v2 = n.v + Math.sin(ang) * len;
-          cracks.push({
-            u0: n.u, v0: n.v, u1, v1, u2, v2,
-            ice: isIce,
-            seep: true,
-            node: n,
-            alpha: 1,
-          });
-          // 分叉次级咔嚓碎裂支纹（小红书真脆皮大片蜘蛛网碎裂感！）
-          if (isShatter && b < 3) {
-            const subAng = ang + (b % 2 === 0 ? 0.62 : -0.62);
-            const subLen = len * (0.48 + Math.random() * 0.25);
-            cracks.push({
-              u0: u1, v0: v1,
-              u1: u1 + Math.cos(subAng + 0.15) * subLen * 0.5, v1: v1 + Math.sin(subAng + 0.15) * subLen * 0.5,
-              u2: u1 + Math.cos(subAng) * subLen, v2: v1 + Math.sin(subAng) * subLen,
-              ice: isIce, seep: false, node: n, alpha: 0.92,
-            });
+          const ang = (b / branches) * Math.PI * 2 + (Math.random() - 0.5) * 0.65;
+          const len = (isShatter ? 0.12 : 0.085) + Math.random() * 0.06;
+          const pts = buildJaggedCrack(n.u, n.v, ang, len, 5);
+          cracks.push({ pts, ice: isIce, seep: true, node: n, alpha: 1 });
+          if (isShatter && b < 2 && pts.length >= 3) {
+            const fork = buildJaggedCrack(pts[2][0], pts[2][1], ang + (b % 2 ? 0.68 : -0.68), len * 0.52, 3);
+            cracks.push({ pts: fork, ice: isIce, seep: false, node: n, alpha: 0.85 });
           }
         }
         if (isShatter) {
-          const shCnt = isIce ? 10 : 8;
+          const shCnt = isIce ? 7 : 5;
           for (let k = 0; k < shCnt; k++) {
-            const a = Math.random() * Math.PI * 2, spd = (bagged ? 1.5 : 2.8) + Math.random() * (bagged ? 3.2 : 5.2);
+            const a = Math.random() * Math.PI * 2, spd = (bagged ? 1.4 : 2.6) + Math.random() * (bagged ? 2.8 : 4.6);
             shards.push({
-              x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - (bagged ? 1.2 : 2.4),
-              rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.28,
-              sz: (isIce ? 4.4 : 3.8) + Math.random() * 4.4,
+              x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - (bagged ? 1.0 : 2.0),
+              rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.24,
+              sz: (isIce ? 3.8 : 3.2) + Math.random() * 3.4,
               col: isIce ? (k % 2 === 0 ? 'rgba(240, 253, 255, 0.94)' : m.shard) : (k % 2 === 0 ? (m.crustEdge || '#A45A18') : '#F2CFA0'),
               kind: isIce ? 'ice' : 'wax',
-              life: 1.15,
-            });
-          }
-        } else {
-          // 软弹爆汁/拉丝款：冒出饱满晶莹液滴 + 2 片卷起脆表皮小片！
-          for (let k = 0; k < 7; k++) {
-            const a = Math.random() * Math.PI * 2, spd = (bagged ? 1.4 : 2.4) + Math.random() * 3.0;
-            shards.push({
-              x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.1,
-              rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2,
-              sz: 2.8 + Math.random() * 3.0,
-              col: k < 2 ? (m.crustEdge || m.shard) : (k % 2 === 0 ? (m.lavaCore || m.shard) : (m.lavaHi || '#FFF6D8')),
-              kind: k < 2 ? 'wax' : 'drop',
               life: 1.05,
             });
           }
+        } else {
+          for (let k = 0; k < 5; k++) {
+            const a = Math.random() * Math.PI * 2, spd = (bagged ? 1.2 : 2.2) + Math.random() * 2.6;
+            shards.push({
+              x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.9,
+              rot: 0, vr: 0,
+              sz: 2.2 + Math.random() * 2.4,
+              col: k % 2 === 0 ? (m.lavaCore || m.shard) : (m.lavaHi || '#FFF6D8'),
+              kind: 'drop',
+              life: 0.95,
+            });
+          }
         }
-        // 首按即出现饱满渗馅裂口 + 初始流心涌出（不再干瘪无馅！）
         const pitU = m.id === 'sq_friedegg' ? (0.52 + (n.u - 0.52) * 0.42) : n.u;
         const pitV = m.id === 'sq_friedegg' ? (0.48 + (n.v - 0.48) * 0.42) : n.v;
         spawnBurstPit(pitU, pitV, isShatter ? 1 : 2);
-        spawnCoreSpill(nx, ny, vx * 0.4, vy * 0.4, !isShatter);
-        spawnJamBlob(nx, ny, vx * 0.35, vy * 0.35, false);
+        if (!isShatter) spawnCoreSpill(nx, ny, vx * 0.35, vy * 0.35, false);
         if (m.fillFx === 'boba') spawnBagBobas(nx, ny, 6, bagged ? 0 : 2);
         else if (m.id === 'sq_corn') spawnBagBobas(nx, ny, 5, 0);
-        // 真实局部弹性冲击微震波（软弹/拉丝款弹性波动更柔和Q弹！）
         for (let r = 0; r <= G; r++) for (let c = 0; c <= G; c++) {
           const mp = mesh[r][c], mx0 = mp.rx + mp.dx, my0 = mp.ry + mp.dy;
           const dd = Math.hypot(mx0 - nx, my0 - ny);
@@ -1464,50 +1452,32 @@ const ToySquishy = (() => {
         const pitU = m.id === 'sq_friedegg' ? (0.52 + (n.u - 0.52) * 0.46) : n.u;
         const pitV = m.id === 'sq_friedegg' ? (0.48 + (n.v - 0.48) * 0.46) : n.v;
         spawnBurstPit(pitU, pitV, 2);
-        // V8 火山级大爆浆：单次爆开同时涌出 2 团丰沛内馅 + 放射状流心主脉 + 漩涡混合 + 飞溅脆片！
-        spawnCoreSpill(nx, ny, vx * 0.55, vy * 0.55, true);
-        spawnJamBlob(nx, ny, vx * 0.48, vy * 0.48, true);
-        spawnJamBlob(nx + (Math.random() - 0.5) * 30, ny + (Math.random() - 0.5) * 30, vx * 0.35 + (Math.random() - 0.5) * 5, vy * 0.35 + (Math.random() - 0.5) * 5, true);
-        spawnMixSwirl(nx, ny, vx, vy, true);
-        const burstShards = isShatter ? 6 : 5;
-        for (let k = 0; k < burstShards; k++) {
-          const a = Math.random() * Math.PI * 2, spd = 2.0 + Math.random() * 4.4;
-          shards.push({
-            x: nx, y: ny, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.6,
-            rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.28,
-            sz: 3.2 + Math.random() * 3.8,
-            col: k % 2 === 0 ? (m.lavaCore || m.shard) : (isShatter ? (m.crustEdge || '#E4B06C') : (m.lavaHi || '#FFF6D8')),
-            kind: (isShatter && k % 2 === 1) ? (m.shellFx === 'ice' ? 'ice' : 'wax') : 'drop',
-            life: 1.15,
-          });
-        }
+        spawnCoreSpill(nx, ny, vx * 0.5, vy * 0.5, true);
+        spawnJamBlob(nx, ny, vx * 0.45, vy * 0.45, true);
         if (fillFx === 'boba') {
           spawnBagBobas(nx, ny, 9, bagged ? 0 : 5);
         } else if (m.id === 'sq_corn') {
           spawnBagBobas(nx, ny, 7, 0);
         }
-        // 爆开瞬间给软体网格施加真实弹性鼓胀回弹波！
         for (let r = 0; r <= G; r++) for (let c = 0; c <= G; c++) {
           const mp = mesh[r][c], mx0 = mp.rx + mp.dx, my0 = mp.ry + mp.dy;
           const dd = Math.hypot(mx0 - nx, my0 - ny);
-          if (dd < 108 && dd > 1) {
-            const ff = (1 - dd / 108) * (isShatter ? 6.2 : 7.4);
+          if (dd < 104 && dd > 1) {
+            const ff = (1 - dd / 104) * (isShatter ? 5.8 : 7.0);
             mp.vx += ((mx0 - nx) / dd) * ff;
             mp.vy += ((my0 - ny) / dd) * ff;
           }
         }
-        // 仅酥皮/冰晶款超过 40% 切入揉碎碎块；软弹爆汁/拉丝款改为漫溢漩涡混合与滚珠，绝不切碎！
         const burstRatio = nodes.filter(nd => nd.burst).length / (nodes.length || 1);
-        if (isShatter && burstRatio >= 0.40) {
-          mashAt(nx, ny, vx, vy, 0.95);
+        if (isShatter && burstRatio >= 0.45) {
+          mashAt(nx, ny, vx, vy, 0.90);
         } else if (!isShatter) {
-          spawnMixSwirl(nx, ny, vx, vy, true);
-          mashLevel = Math.min(0.76, Math.max(mashLevel, burstRatio * 0.68));
+          mashLevel = Math.min(0.68, Math.max(mashLevel, burstRatio * 0.58));
         }
         ASMR.squishySound(m.id, 'burst', pan);
-        if (bagged) ASMR.bagCrinkle(1.05, pan);
+        if (bagged) ASMR.bagCrinkle(1.0, pan);
         vibrateTap('medium');
-        if (!bagged) host.burst(nx, ny, m.shard, 12, { wet: fillFx !== 'cream' && fillFx !== 'paste' });
+        if (!bagged) host.burst(nx, ny, m.shard, 10, { wet: fillFx !== 'cream' && fillFx !== 'paste' });
       }
     }
     if (cracked === 0 && bursted === 0 && (isDown || Math.hypot(vx, vy) > 6)) {
@@ -1531,13 +1501,11 @@ const ToySquishy = (() => {
       vibrateTap('light');
       const crackWord = isShatter ? '咔嚓!' : (style === 'stretch' ? '软糯Q弹!' : '啵叽爆汁!');
       host.addScore(cracked * 3, cx + (px - cx) * 0.35, cy - boxH * 0.56, crackWord, m.shard);
-      host.triggerSurprise && host.triggerSurprise('squishy', px, py - 20, { chance: 0.12 });
       host.shake(Math.min(3.2, 1.2 + cracked * 0.7));
       host.refreshUI();
     }
     if (bursted > 0) {
       host.addScore(bursted * 6, cx + (px - cx) * 0.3, cy - boxH * 0.62, m.jamName, m.shard);
-      host.triggerSurprise && host.triggerSurprise('squishy', px, py - 24, { chance: 0.18 });
       host.shake(2.6);
       host.refreshUI();
     }
@@ -2173,23 +2141,19 @@ const ToySquishy = (() => {
   function drawTouchOverlay(ctx) {
     for (const rp of touchRipples) {
       ctx.save();
-      ctx.globalAlpha = Math.max(0, rp.life * 0.72);
-      ctx.strokeStyle = rp.dual ? '#FF5C85' : 'rgba(255, 138, 168, 0.85)';
-      ctx.lineWidth = rp.dual ? 2.6 : 1.8;
+      ctx.globalAlpha = Math.max(0, rp.life * 0.42);
+      ctx.strokeStyle = rp.dual ? '#FF5C85' : 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = rp.dual ? 2.0 : 1.4;
       ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
-    if (touches.size) {
+    // 仅双指模式展示柔和双指落点环，单指拖曳拉丝时不遮挡拉丝指尖细节！
+    if (touches.size >= 2) {
       for (const t of touches.values()) {
         ctx.save();
-        const rg = ctx.createRadialGradient(t.x, t.y, 4, t.x, t.y, 26);
-        rg.addColorStop(0, touches.size >= 2 ? 'rgba(255, 92, 133, 0.30)' : 'rgba(255, 255, 255, 0.36)');
-        rg.addColorStop(1, 'rgba(255, 92, 133, 0)');
-        ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(t.x, t.y, 26, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = touches.size >= 2 ? 'rgba(255, 92, 133, 0.78)' : 'rgba(255, 255, 255, 0.75)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(t.x, t.y, 17, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 92, 133, 0.65)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(t.x, t.y, 14, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
     }
@@ -2360,12 +2324,11 @@ const ToySquishy = (() => {
     }
   }
 
-  // ---------- V8 小红书火山爆浆 & 绵密厚馅融合器（融合 burstPits + jams + coreStreams + mixSwirls + 立体鼓包高光 + 翻卷脆壳瓣！）----------
+  // ---------- V9 高清表面张力液面爆浆引擎（彻底消灭喷枪糊雾！锐利晶莹 3D 液滴边界 + 紧贴底影 + 镜面高光弧，100% 保留实拍酥皮与食物细节！）----------
   function drawUnifiedLavaLayer(ctx, m, bx, by, bw, bh) {
-    if (m.phys !== 'burst' || (!burstPits.length && !jams.length && !coreStreams.length && !mixSwirls.length)) return;
+    if (m.phys !== 'burst' || (!burstPits.length && !jams.length && !coreStreams.length)) return;
     const tex = ensureLavaTexture(m);
-    const pad = 84;
-    // 拆袋裸捏时离屏画布扩展至整个舞台全画幅 (W × H)，彻底消灭左右/上下隐形矩形切边，让果汁自然自由溢出！
+    const pad = 64;
     const ox0 = bagged ? (bx - pad) : 0;
     const oy0 = bagged ? (by - pad) : 0;
     const lw = bagged ? Math.max(64, Math.ceil(bw + pad * 2)) : Math.max(64, Math.ceil(W));
@@ -2379,26 +2342,24 @@ const ToySquishy = (() => {
     const wc = lavaWorkCanvas.getContext('2d');
     const isMatte = m.fillFx === 'paste' || m.fillFx === 'cream';
     const isOil = m.fillFx === 'oil';
-    const isSoftFluid = (m.mashStyle || 'shatter') !== 'shatter';
 
-    // Helper: 丰盈饱满的有机流沙/奶泥蒙版（融合破口池 + 漫溢流脉 + 揉推爆浆 + 混合漩涡，边界丰厚立体！）
-    const paintFeatheredMask = (scaleMul = 1, edgeSoft = 0.68) => {
+    // Helper: 锐利高清 100% 实心液面轮廓（物理液体表面张力边界清晰饱满，零模糊糊雾遮挡！）
+    const paintCrispLiquidMask = (scaleMul = 1) => {
+      wc.fillStyle = '#000000';
       for (const pit of burstPits) {
         const [px, py] = uvToScreen(pit.u, pit.v);
         const R = pit.r * scaleMul;
-        if (R < 2) continue;
+        if (R < 2.5) continue;
         const lx = px - ox0, ly = py - oy0;
-        const maxR = R * (pit.stage >= 2 ? 1.45 : 1.16);
-        wc.save();
-        wc.beginPath();
+        const maxR = R * (pit.stage >= 2 ? 1.15 : 0.92);
         const N = pit.lobes.length;
         const pts = [];
         for (let i = 0; i < N; i++) {
           const a = (i / N) * Math.PI * 2 + pit.rot;
-          const lobeVal = isSoftFluid ? (0.84 + (pit.lobes[i] - 0.68) * 0.45) : pit.lobes[i];
-          const rr = maxR * lobeVal;
+          const rr = maxR * pit.lobes[i];
           pts.push([lx + Math.cos(a) * rr, ly + Math.sin(a) * rr * 0.92]);
         }
+        wc.beginPath();
         for (let i = 0; i < N; i++) {
           const cur = pts[i], nxt = pts[(i + 1) % N];
           const mx = (cur[0] + nxt[0]) * 0.5, my = (cur[1] + nxt[1]) * 0.5;
@@ -2409,70 +2370,64 @@ const ToySquishy = (() => {
           wc.quadraticCurveTo(cur[0], cur[1], mx, my);
         }
         wc.closePath();
-        const mg = wc.createRadialGradient(lx, ly, maxR * 0.20, lx, ly, maxR * 1.08);
-        mg.addColorStop(0, 'rgba(0,0,0,1)');
-        mg.addColorStop(edgeSoft, 'rgba(0,0,0,0.95)');
-        mg.addColorStop(0.88, 'rgba(0,0,0,0.48)');
-        mg.addColorStop(1, 'rgba(0,0,0,0)');
-        wc.fillStyle = mg;
         wc.fill();
-        wc.restore();
 
-        // 阶段 2 向外涌流的长流沙舌/爆浆臂
+        // 阶段 2 向外滑落的饱满水滴状流心舌（与主池平滑相连！）
         if (pit.stage >= 2) {
           const len = pit.oozeLen * pit.ooze;
-          const ex = lx + Math.cos(pit.oozeAng) * len * 0.72;
-          const ey = ly + Math.sin(pit.oozeAng) * len * 0.72;
-          const rr = R * 0.96 + len * 0.30;
-          const tg = wc.createRadialGradient(ex, ey, rr * 0.16, ex, ey, rr);
-          tg.addColorStop(0, 'rgba(0,0,0,0.98)');
-          tg.addColorStop(0.64, 'rgba(0,0,0,0.70)');
-          tg.addColorStop(1, 'rgba(0,0,0,0)');
-          wc.fillStyle = tg;
+          const ex = lx + Math.cos(pit.oozeAng) * len * 0.85;
+          const ey = ly + Math.sin(pit.oozeAng) * len * 0.85;
+          const nx = -Math.sin(pit.oozeAng), ny = Math.cos(pit.oozeAng);
+          const rStart = maxR * 0.52;
+          const rEnd = Math.max(5, maxR * 0.44);
           wc.beginPath();
-          wc.ellipse(ex, ey, rr, rr * 0.74, pit.oozeAng, 0, Math.PI * 2);
+          wc.moveTo(lx + nx * rStart, ly + ny * rStart);
+          wc.quadraticCurveTo((lx + ex) * 0.5 + nx * rEnd * 0.65, (ly + ey) * 0.5 + ny * rEnd * 0.65, ex + nx * rEnd, ey + ny * rEnd);
+          wc.arc(ex, ey, rEnd, pit.oozeAng + Math.PI * 0.5, pit.oozeAng - Math.PI * 0.5, true);
+          wc.quadraticCurveTo((lx + ex) * 0.5 - nx * rEnd * 0.65, (ly + ey) * 0.5 - ny * rEnd * 0.65, lx - nx * rStart, ly - ny * rStart);
+          wc.closePath();
           wc.fill();
         }
       }
-      // 核心放射状爆浆流脉（让流心真正从裂口汹涌流向四面八方！）
+
+      // 清晰水滴状放射流脉
       for (const st of coreStreams) {
-        const cxS = st.sx + (st.ex - st.sx) * st.prog - ox0;
-        const cyS = st.sy + (st.ey - st.sy) * st.prog - oy0;
-        const rx = st.rx * (0.55 + st.prog * 0.65) * scaleMul;
-        const ry = st.ry * (0.55 + st.prog * 0.65) * scaleMul;
-        const sg = wc.createRadialGradient(cxS, cyS, Math.min(rx, ry) * 0.18, cxS, cyS, Math.max(rx, ry));
-        sg.addColorStop(0, 'rgba(0,0,0,0.96)');
-        sg.addColorStop(0.66, 'rgba(0,0,0,0.68)');
-        sg.addColorStop(1, 'rgba(0,0,0,0)');
-        wc.fillStyle = sg;
+        const x0 = st.sx - ox0, y0 = st.sy - oy0;
+        const x1 = st.sx + (st.ex - st.sx) * st.prog - ox0;
+        const y1 = st.sy + (st.ey - st.sy) * st.prog - oy0;
+        const rHead = Math.max(4.5, st.ry * (0.65 + st.prog * 0.35) * scaleMul);
+        const rTail = rHead * 0.55;
+        const ang = Math.atan2(y1 - y0, x1 - x0);
+        const nx = -Math.sin(ang), ny = Math.cos(ang);
         wc.beginPath();
-        wc.ellipse(cxS, cyS, Math.max(6, rx), Math.max(5, ry), st.rot, 0, Math.PI * 2);
+        wc.moveTo(x0 + nx * rTail, y0 + ny * rTail);
+        wc.lineTo(x1 + nx * rHead, y1 + ny * rHead);
+        wc.arc(x1, y1, rHead, ang + Math.PI * 0.5, ang - Math.PI * 0.5, true);
+        wc.lineTo(x0 - nx * rTail, y0 - ny * rTail);
+        wc.closePath();
         wc.fill();
       }
-      // 揉推扩散的丰沛内馅团（随手指推到塑料袋四角！）
+
+      // 揉推形成的立体有机果酱/流油小液潭（边缘清晰圆润，绝非雾斑！）
       for (const j of jams) {
         const lx = j.x - ox0, ly = j.y - oy0;
-        const rr = j.r * 0.96 * scaleMul;
-        const jg = wc.createRadialGradient(lx, ly, rr * 0.22, lx, ly, rr);
-        jg.addColorStop(0, 'rgba(0,0,0,0.96)');
-        jg.addColorStop(0.66, 'rgba(0,0,0,0.66)');
-        jg.addColorStop(1, 'rgba(0,0,0,0)');
-        wc.fillStyle = jg;
+        const R = j.r * 0.88 * scaleMul;
+        if (R < 3) continue;
+        const pts = [];
+        const N = 8;
+        for (let i = 0; i < N; i++) {
+          const a = (i / N) * Math.PI * 2 + (j.rot || 0);
+          const wob = 0.86 + Math.sin(a * 2 + (j.seed || 0)) * 0.14 + Math.cos(a * 3 - (j.seed || 0)) * 0.08;
+          pts.push([lx + Math.cos(a) * R * (j.ax || 1) * wob, ly + Math.sin(a) * R * (j.ay || 1) * wob]);
+        }
         wc.beginPath();
-        wc.ellipse(lx, ly, Math.max(6, rr * (j.ax || 1)), Math.max(6, rr * (j.ay || 1)), j.rot || 0, 0, Math.PI * 2);
-        wc.fill();
-      }
-      // 揉混厚膏漩涡带（增厚奶油/芋泥/果酱混合纹理！）
-      for (const sw of mixSwirls) {
-        const lx = sw.x - ox0, ly = sw.y - oy0;
-        const rr = sw.len * 0.56 * scaleMul;
-        const sg = wc.createRadialGradient(lx, ly, rr * 0.15, lx, ly, rr);
-        sg.addColorStop(0, 'rgba(0,0,0,0.82)');
-        sg.addColorStop(0.60, 'rgba(0,0,0,0.44)');
-        sg.addColorStop(1, 'rgba(0,0,0,0)');
-        wc.fillStyle = sg;
-        wc.beginPath();
-        wc.ellipse(lx, ly, Math.max(8, rr), Math.max(5, sw.wid * 0.85 * scaleMul), sw.rot, 0, Math.PI * 2);
+        for (let i = 0; i < N; i++) {
+          const cur = pts[i], nxt = pts[(i + 1) % N];
+          const mx = (cur[0] + nxt[0]) * 0.5, my = (cur[1] + nxt[1]) * 0.5;
+          if (i === 0) { const prv = pts[N - 1]; wc.moveTo((prv[0] + cur[0]) * 0.5, (prv[1] + cur[1]) * 0.5); }
+          wc.quadraticCurveTo(cur[0], cur[1], mx, my);
+        }
+        wc.closePath();
         wc.fill();
       }
     };
@@ -2480,26 +2435,25 @@ const ToySquishy = (() => {
     ctx.save();
     if (bagged) { traceBagPouchPath(ctx, bx + 4, by + 4, bw - 8, bh - 8, 0); ctx.clip(); }
 
-    // 1. 底层立体厚馅投影 + 温润油脂/果汁浸润晕（让爆浆“鼓”在酥皮和袋面上，有明显 3D 厚度！）
+    // 1. 紧贴清晰液面边缘的 3D 立体底影（仅偏移 +1.5, +3px，让厚浆清晰立在酥皮上方，零大面积脏雾！）
     wc.clearRect(0, 0, lw, lh);
     wc.globalCompositeOperation = 'source-over';
-    paintFeatheredMask(1.16, 0.48);
+    paintCrispLiquidMask(1.03);
     wc.globalCompositeOperation = 'source-in';
-    wc.fillStyle = m.lavaDeep || m.jamB;
+    wc.fillStyle = m.lavaDeep || m.jamB || '#5A2204';
     wc.fillRect(0, 0, lw, lh);
     wc.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = isOil ? 0.44 : (isMatte ? 0.34 : 0.38);
-    ctx.drawImage(lavaWorkCanvas, ox0 + 2, oy0 + 4);
+    ctx.globalAlpha = isMatte ? 0.24 : 0.32;
+    ctx.drawImage(lavaWorkCanvas, ox0 + 1.5, oy0 + 3.0);
     ctx.globalAlpha = 1;
 
-    // 2. 主层无缝丰沛爆浆（羽化有机蒙版 × 无拼缝 256×256 实拍起沙/黑糖/雪媚娘奶泥/果肉贴图！）
+    // 2. 高清实心液面主体 × 无缝实拍内馅质地（起沙咸蛋黄 / 透亮果酱 / 绵密芋泥！）
     wc.clearRect(0, 0, lw, lh);
     wc.globalCompositeOperation = 'source-over';
-    paintFeatheredMask(1.0, isMatte ? 0.76 : 0.68);
-
+    paintCrispLiquidMask(1.0);
     wc.globalCompositeOperation = 'source-in';
-    const flowShiftX = Math.round(press ? (press.x - cx) * 0.16 : 0);
-    const flowShiftY = Math.round(press ? (press.y - cy) * 0.16 : 0);
+    const flowShiftX = Math.round(press ? (press.x - cx) * 0.14 : 0);
+    const flowShiftY = Math.round(press ? (press.y - cy) * 0.14 : 0);
     const pat = wc.createPattern(tex, 'repeat');
     if (pat) {
       wc.save();
@@ -2511,101 +2465,71 @@ const ToySquishy = (() => {
       wc.drawImage(tex, 0, 0, lw, lh);
     }
 
-    // 3. 3D 饱满受光 + 小红书湿润镜面高光弧 + 内陷绵密微气泡与细腻颗粒！
+    // 3. 3D 饱满受光 + 液面边缘暗部厚度感 + 锐利湿亮棚拍高光月牙（全限定在高清液面内部！）
     wc.globalCompositeOperation = 'source-atop';
     const sheenG = wc.createLinearGradient(0, 0, lw * 0.85, lh * 0.92);
-    sheenG.addColorStop(0, isMatte ? 'rgba(255,253,248,0.26)' : 'rgba(255,252,238,0.44)');
-    sheenG.addColorStop(0.38, 'rgba(255,255,255,0)');
-    sheenG.addColorStop(0.76, 'rgba(84,32,6,0.12)');
-    sheenG.addColorStop(1, 'rgba(64,20,4,0.28)');
+    sheenG.addColorStop(0, isMatte ? 'rgba(255,254,250,0.22)' : 'rgba(255,252,238,0.34)');
+    sheenG.addColorStop(0.42, 'rgba(255,255,255,0)');
+    sheenG.addColorStop(1, 'rgba(54,18,4,0.28)');
     wc.fillStyle = sheenG;
     wc.fillRect(0, 0, lw, lh);
 
-    // 破口核心立体鼓包柔光 + 细腻水润镜面弧 + 绵密微泡/珍珠感！
+    // 每一处爆浆主池绘制自然柔光镜面受光（软边椭球镜面反光 + 立体厚边暗晕，告别机械硬弧线！）
     for (const pit of burstPits) {
       const [px, py] = uvToScreen(pit.u, pit.v);
-      if (pit.r < 8) continue;
+      if (pit.r < 9) continue;
       const lx = px - ox0, ly = py - oy0;
-      const hg = wc.createRadialGradient(lx - pit.r * 0.22, ly - pit.r * 0.22, 1.5, lx - pit.r * 0.14, ly - pit.r * 0.14, pit.r * 0.62);
-      hg.addColorStop(0, isMatte ? 'rgba(255, 255, 255, 0.50)' : 'rgba(255, 253, 240, 0.68)');
-      hg.addColorStop(0.5, isMatte ? 'rgba(255, 252, 248, 0.16)' : 'rgba(255, 250, 232, 0.24)');
-      hg.addColorStop(1, 'rgba(255, 252, 236, 0)');
-      wc.fillStyle = hg;
-      wc.beginPath(); wc.arc(lx - pit.r * 0.14, ly - pit.r * 0.14, pit.r * 0.62, 0, Math.PI * 2); wc.fill();
-
-      // 湿润小高光月牙（模拟小红书真实微距台灯反射在厚浆/雪媚娘爆浆上的水光！）
-      wc.fillStyle = isMatte ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.72)';
+      const sx = lx - pit.r * 0.28, sy = ly - pit.r * 0.26;
+      const sg = wc.createRadialGradient(sx, sy, 0.5, sx, sy, pit.r * 0.42);
+      sg.addColorStop(0, isMatte ? 'rgba(255, 255, 255, 0.46)' : 'rgba(255, 255, 248, 0.74)');
+      sg.addColorStop(0.45, isMatte ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 254, 240, 0.26)');
+      sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      wc.fillStyle = sg;
       wc.beginPath();
-      wc.ellipse(lx - pit.r * 0.26, ly - pit.r * 0.24, Math.max(3, pit.r * 0.24), Math.max(1.5, pit.r * 0.10), -0.45, 0, Math.PI * 2);
+      wc.ellipse(sx, sy, pit.r * 0.40, pit.r * 0.22, -0.52, 0, Math.PI * 2);
       wc.fill();
-
-      // 内馅微小透明气泡/珠光点（雪媚娘/蓝莓果酱/奶浆专属绵密感！）
       if (pit.bubbles) {
         for (const bb of pit.bubbles) {
-          const bx0 = lx + bb.x * pit.r * 0.78, by0 = ly + bb.y * pit.r * 0.72;
-          wc.fillStyle = 'rgba(255, 255, 255, 0.42)';
-          wc.beginPath(); wc.arc(bx0, by0, bb.r, 0, Math.PI * 2); wc.fill();
-          wc.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          wc.beginPath(); wc.arc(bx0 - bb.r * 0.3, by0 - bb.r * 0.3, bb.r * 0.35, 0, Math.PI * 2); wc.fill();
+          const bx0 = lx + bb.x * pit.r * 0.62, by0 = ly + bb.y * pit.r * 0.58;
+          wc.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          wc.lineWidth = 0.7;
+          wc.beginPath(); wc.arc(bx0, by0, bb.r, 0, Math.PI * 2); wc.stroke();
+          wc.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          wc.beginPath(); wc.arc(bx0 - bb.r * 0.30, by0 - bb.r * 0.30, Math.max(0.5, bb.r * 0.26), 0, Math.PI * 2); wc.fill();
         }
       }
     }
-    // 爆浆团顶部水润湿光（让满袋挤出的内馅每一团都亮晶晶立体！）
     for (const j of jams) {
-      if (j.r < 14) continue;
-      const lx = j.x - ox0 - j.r * 0.20, ly = j.y - oy0 - j.r * 0.20;
-      wc.fillStyle = isMatte ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 254, 242, 0.48)';
+      if (j.r < 11) continue;
+      const sx = j.x - ox0 - j.r * 0.24, sy = j.y - oy0 - j.r * 0.24;
+      const sg = wc.createRadialGradient(sx, sy, 0.5, sx, sy, j.r * 0.38);
+      sg.addColorStop(0, isMatte ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 248, 0.62)');
+      sg.addColorStop(0.5, isMatte ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 254, 240, 0.20)');
+      sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      wc.fillStyle = sg;
       wc.beginPath();
-      wc.ellipse(lx, ly, j.r * 0.24, j.r * 0.11, -0.42, 0, Math.PI * 2);
+      wc.ellipse(sx, sy, j.r * 0.34, j.r * 0.18, -0.48, 0, Math.PI * 2);
       wc.fill();
     }
 
     wc.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = (m.fillFx === 'juice' || m.fillFx === 'jelly') ? 0.90 : 0.97;
+    // 透亮果酱/红油带 8% 通透度隐约透出底层酥皮实拍质感，绵密芋泥/奶霜饱满厚实！
+    ctx.globalAlpha = isMatte ? 0.96 : (isOil ? 0.93 : 0.88);
     ctx.drawImage(lavaWorkCanvas, ox0, oy0);
     ctx.globalAlpha = 1;
 
-    // 4. 起沙咸蛋黄碎粒 / 蓝莓果籽果肉 / 芋泥颗粒层（真正把 coreGrains 画在爆浆表层，质感瞬间拉满！）
-    if (coreGrains.length) {
+    // 4. 细腻起沙微粒/果籽（严格落在液面内，极细腻不杂乱）
+    if (coreGrains.length && (isOil || m.fillFx === 'juice' || m.fillFx === 'paste')) {
       for (const cg of coreGrains) {
-        ctx.globalAlpha = cg.alpha;
+        ctx.globalAlpha = cg.alpha * 0.72;
         ctx.fillStyle = cg.col;
         ctx.beginPath();
-        ctx.ellipse(cg.x, cg.y, cg.sz * 1.15, cg.sz * 0.82, cg.rot, 0, Math.PI * 2);
+        ctx.arc(cg.x, cg.y, cg.sz * 0.85, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
     }
 
-    // 5. 破口周围精致微酥皮脆瓣（仅脆壳 shatter 款在破口外缘点缀少量薄脆边，软弹/蓝莓/芋泥/珍珠绝不堆杂乱方块！）
-    if ((m.mashStyle || 'shatter') === 'shatter') {
-      const isIce = m.shellFx === 'ice';
-      const crustCol = m.crustEdge || m.shard || '#A85C16';
-      const innerWallCol = isIce ? 'rgba(246, 253, 255, 0.86)' : 'rgba(255, 246, 230, 0.80)';
-      for (const pit of burstPits) {
-        const [px, py] = uvToScreen(pit.u, pit.v);
-        const R = pit.r;
-        if (R < 10) continue;
-        for (const fl of pit.flakes) {
-          const a = fl.a + pit.rot;
-          const fx = px + Math.cos(a) * R * 0.94, fy = py + Math.sin(a) * R * 0.86;
-          const sz = Math.max(1.8, Math.min(5.2, R * 0.11 * (0.7 + fl.w)));
-          ctx.save();
-          ctx.translate(fx, fy);
-          ctx.rotate(a + fl.tilt);
-          ctx.fillStyle = isIce ? 'rgba(235, 252, 255, 0.82)' : crustCol;
-          ctx.globalAlpha = 0.72;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, sz * 1.15, sz * 0.52, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = innerWallCol;
-          ctx.lineWidth = 0.85;
-          ctx.beginPath(); ctx.moveTo(-sz * 0.85, -sz * 0.1); ctx.lineTo(sz * 0.85, -sz * 0.1); ctx.stroke();
-          ctx.restore();
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
     ctx.restore();
   }
 
@@ -2809,33 +2733,7 @@ const ToySquishy = (() => {
       }
     }
 
-    // 3. 袋内贴壁爆浆抹痕（让挤爆的丰沛内馅顺着 OPP 塑料袋四角晕开贴膜，还原小红书实拍满袋爆浆视觉！）
-    if (m.phys === 'burst' && (bagSmears.length || mashLevel > 0.12)) {
-      ctx.save();
-      if (bagged) { traceBagPouchPath(ctx, bx + 4, by + 4, bw - 8, bh - 8, 0); ctx.clip(); }
-      for (const sm of bagSmears) {
-        const sg = ctx.createRadialGradient(sm.x, sm.y, Math.min(sm.rx, sm.ry) * 0.15, sm.x, sm.y, Math.max(sm.rx, sm.ry));
-        sg.addColorStop(0, m.lavaCore || m.jamA);
-        sg.addColorStop(0.58, m.jamA);
-        sg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.globalAlpha = sm.alpha * 0.75;
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.ellipse(sm.x, sm.y, sm.rx, sm.ry, sm.rot, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (mashLevel > 0.12) {
-        const mixR = Math.max(boxW, boxH) * (0.42 + mashLevel * 0.24);
-        const mg = ctx.createRadialGradient(cx, cy, 10, cx, cy, mixR);
-        mg.addColorStop(0, m.lavaCore || m.jamA);
-        mg.addColorStop(0.62, m.jamA);
-        mg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.globalAlpha = Math.min(0.56, mashLevel * 0.58);
-        ctx.fillStyle = mg;
-        ctx.beginPath(); ctx.ellipse(cx, cy, mixR * 1.12, mixR * 0.98, 0, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
+    // 3. 袋内清空模糊雾斑：100% 保持实拍表皮锐利高清，所有爆浆统一走 V9 高清液面 drawUnifiedLavaLayer！
 
     // 4. 10×10 软体无缝实拍贴图网格（烤年糕拉丝时自动切换为「底层夹心芝士瀑布 + 左右两半焦香年糕自然盖边」！）
     if (im && im.complete && im.naturalWidth > 0) {
@@ -3055,35 +2953,38 @@ const ToySquishy = (() => {
       ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
 
-    // 6. V8 小红书高反差脆皮碎裂渗馅裂网（亮色爆浆直接从脆壳裂缝中渗出 + 立体深裂沟 + 脆壳白断面边！）
+    // 6. V9 自然渐细有机脆壳折裂纹（根部深裂渗微光 -> 末梢渐细发丝纹，100% 贴合壳体不溢出、告别火柴棍直线！）
     if (cracks.length) {
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (const cr of cracks) {
         const a = cr.alpha ?? 1;
         if (a <= 0.02) continue;
-        const [x0, y0] = uvToScreen(cr.u0, cr.v0), [x1, y1] = uvToScreen(cr.u1, cr.v1), [x2, y2] = uvToScreen(cr.u2, cr.v2);
-        // (a) 裂缝底层渗出的丰沛亮色内馅光缝
-        if (cr.seep) {
-          ctx.globalAlpha = a * 0.78;
-          ctx.strokeStyle = m.lavaCore || m.jamA || '#FFA020';
-          ctx.lineWidth = cr.ice ? 3.2 : 3.8;
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        }
-        ctx.globalAlpha = a;
-        if (cr.ice) {
-          const isWarmSugar = m.id === 'sq_hawthorn' || m.id === 'sq_flower' || m.id === 'sq_macaron';
-          ctx.strokeStyle = isWarmSugar ? 'rgba(255, 232, 240, 0.72)' : 'rgba(170, 240, 255, 0.68)';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)'; ctx.lineWidth = 1.15;
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        } else {
-          // 立体深裂沟
-          ctx.strokeStyle = 'rgba(66, 34, 14, 0.64)'; ctx.lineWidth = 1.85;
-          ctx.beginPath(); ctx.moveTo(x0 + 0.8, y0 + 0.9); ctx.lineTo(x1 + 0.8, y1 + 0.9); ctx.lineTo(x2 + 0.8, y2 + 0.9); ctx.stroke();
-          // 脆壳干裂白边折光
-          ctx.strokeStyle = 'rgba(255, 250, 240, 0.82)'; ctx.lineWidth = 1.05;
-          ctx.beginPath(); ctx.moveTo(x0 - 0.5, y0 - 0.5); ctx.lineTo(x1 - 0.5, y1 - 0.5); ctx.lineTo(x2 - 0.5, y2 - 0.5); ctx.stroke();
+        const pts = cr.pts ? cr.pts.map(([u, v]) => uvToScreen(u, v)) : [uvToScreen(cr.u0, cr.v0), uvToScreen(cr.u1, cr.v1), uvToScreen(cr.u2, cr.v2)];
+        if (pts.length < 2) continue;
+        const segN = pts.length - 1;
+        for (let i = 0; i < segN; i++) {
+          const taper = 1 - (i / segN) * 0.72; // 根粗梢细！
+          const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+          // 仅根部 40% 微微渗出清晰内馅微缝
+          if (cr.seep && i < Math.ceil(segN * 0.45)) {
+            ctx.globalAlpha = a * 0.72;
+            ctx.strokeStyle = m.lavaCore || m.jamA || '#FFA020';
+            ctx.lineWidth = (cr.ice ? 2.0 : 2.3) * taper;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+          }
+          ctx.globalAlpha = a;
+          if (cr.ice) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.lineWidth = 1.35 * taper;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+          } else {
+            ctx.strokeStyle = 'rgba(58, 28, 10, 0.58)';
+            ctx.lineWidth = 1.45 * taper;
+            ctx.beginPath(); ctx.moveTo(x0 + 0.4, y0 + 0.5); ctx.lineTo(x1 + 0.4, y1 + 0.5); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 248, 236, 0.58)';
+            ctx.lineWidth = 0.65 * taper;
+            ctx.beginPath(); ctx.moveTo(x0 - 0.3, y0 - 0.3); ctx.lineTo(x1 - 0.3, y1 - 0.3); ctx.stroke();
+          }
         }
       }
       ctx.restore();

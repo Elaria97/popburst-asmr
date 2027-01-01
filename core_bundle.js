@@ -2721,14 +2721,26 @@ const ASMR = (() => {
     }
   }
 
-  // 12. 透明捏捏塑料袋沙沙声 / 香皂脆切声 / 泡泡纸啪声 / 电子木鱼咚声
+  // 12. 透明捏捏塑料袋沙沙脆响（V8 多层 OPP 玻璃纸高频搓响！）
   let lastBag = 0;
   function bagCrinkle(intensity = 0.7, pan = 0) {
     const c = ensure(); if (!c || muted) return;
     const now = performance.now();
-    if (now - lastBag < 95) return;
+    if (now - lastBag < 76) return;
     lastBag = now;
-    noiseBurst(whiteBuf, { dur: 0.045 + Math.random() * 0.03, type: 'highpass', freq: 4200 + Math.random() * 2400, q: 1.5, gain: 0.14 * intensity, attack: 0.002, pan });
+    const flakes = intensity > 0.9 ? 3 : 2;
+    for (let i = 0; i < flakes; i++) {
+      noiseBurst(whiteBuf, {
+        delay: i * (0.012 + Math.random() * 0.014),
+        dur: 0.022 + Math.random() * 0.026,
+        type: 'highpass',
+        freq: 4800 + Math.random() * 3800,
+        q: 1.6,
+        gain: (0.18 - i * 0.03) * intensity,
+        attack: 0.0008,
+        pan: pan + (Math.random() - 0.5) * 0.36,
+      });
+    }
   }
 
   function soapSlice(pan = 0, style = 'curl') {
@@ -2913,32 +2925,51 @@ const ASMR = (() => {
   function mochiStretch(speed = 1, pan = 0) {
     const c = ensure(); if (!c || muted) return;
     const now = performance.now();
-    if (now - lastMochiSnd < 95) return;
+    if (now - lastMochiSnd < 80) return;
     lastMochiSnd = now;
     const t = c.currentTime;
-    // 糯叽叽年糕拉丝：温润低沉粘糯弹性拉扯音
+    const j = 0.92 + Math.random() * 0.16;
+    // V8 小红书级绵密粘稠拉丝：温润软糯拉扯共鸣 + 湿润奶丝撕扯 + 细微气泡啪嗒声！
     const osc = c.createOscillator(), g = c.createGain();
     osc.type = 'sine';
-    const f = 145 + Math.min(180, speed * 14);
+    const f = (135 + Math.min(165, speed * 12)) * j;
     osc.frequency.setValueAtTime(f, t);
-    osc.frequency.exponentialRampToValueAtTime(f * 1.35, t + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(f * 1.42, t + 0.10);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.11, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    g.gain.linearRampToValueAtTime(0.13, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
     osc.connect(g); g.connect(outNode(pan));
-    osc.start(t); osc.stop(t + 0.12);
-    noiseBurst(pinkBuf, { dur: 0.095, type: 'bandpass', freq: 520 + speed * 35, freqEnd: 820, q: 3.0, gain: 0.16, attack: 0.015, pan });
+    osc.start(t); osc.stop(t + 0.13);
+    // 丝滑绵密奶霜拉扯层
+    noiseBurst(pinkBuf, { dur: 0.115, type: 'bandpass', freq: (560 + speed * 32) * j, freqEnd: 980, q: 3.2, gain: 0.24, attack: 0.012, pan });
+    // 拉丝紧绷时的细小湿润微泡 "噼啪" 声（真实 ASMR 颅内高潮点！）
+    const microPops = speed > 4 ? 3 : 2;
+    for (let i = 0; i < microPops; i++) {
+      noiseBurst(whiteBuf, {
+        delay: 0.012 + i * 0.022 + Math.random() * 0.010,
+        dur: 0.009,
+        type: 'bandpass',
+        freq: (2600 + Math.random() * 2400) * j,
+        freqEnd: 1300,
+        q: 3.2,
+        gain: 0.15 + Math.random() * 0.06,
+        attack: 0.0005,
+        pan: pan + (Math.random() - 0.5) * 0.4,
+      });
+    }
   }
 
   let lastJamSlosh = 0;
   function jamSlosh(intensity = 0.8, pan = 0) {
     const c = ensure(); if (!c || muted) return;
     const now = performance.now();
-    if (now - lastJamSlosh < 92) return;
+    if (now - lastJamSlosh < 80) return;
     lastJamSlosh = now;
-    // 纯物理浓稠油脂/果泥揉搓声（去除卡通泡泡音，更像真实麦克风录制的湿润厚浆挤压声）
-    noiseBurst(pinkBuf, { dur: 0.095, type: 'bandpass', freq: 760 + Math.random() * 380, freqEnd: 320, q: 2.6, gain: 0.22 * intensity, attack: 0.010, pan });
-    noiseBurst(whiteBuf, { delay: 0.018, dur: 0.032, type: 'bandpass', freq: 2400 + Math.random() * 1400, freqEnd: 1200, q: 2.0, gain: 0.08 * intensity, attack: 0.004, pan });
+    const j = 0.90 + Math.random() * 0.20;
+    // V8 饱满浓稠爆浆湿润挤涌声 + 绵密湿泡轻爆
+    noiseBurst(pinkBuf, { dur: 0.115, type: 'bandpass', freq: (880 + Math.random() * 420) * j, freqEnd: 310, q: 3.0, gain: 0.30 * intensity, attack: 0.009, pan });
+    noiseBurst(whiteBuf, { delay: 0.014, dur: 0.036, type: 'bandpass', freq: (2600 + Math.random() * 1800) * j, freqEnd: 1100, q: 2.6, gain: 0.15 * intensity, attack: 0.002, pan });
+    noiseBurst(whiteBuf, { delay: 0.036, dur: 0.014, type: 'bandpass', freq: (3800 + Math.random() * 2200) * j, freqEnd: 1800, q: 3.2, gain: 0.14 * intensity, attack: 0.0008, pan: pan + (Math.random() - 0.5) * 0.35 });
   }
 
   // 12c. 纯物理拟真脆皮捏捏音效引擎（零卡通果冻音！薄蜡干脆剥裂 / 冰晶酥脆 / 起沙红油 / 绵密芋泥 / 柑橘果粒）
@@ -3097,30 +3128,40 @@ const ASMR = (() => {
       }
       vibe(10);
     } else if (modelId === 'sq_taro') {
-      // 芋泥奶酪球：干爽哑光薄蜡起皮 + 绵密厚重无水芋泥揉压
+      // 芋泥奶酪球：干爽哑光薄蜡脆裂 + 超绵密厚重雪媚娘芋泥揉压 + 细泡微响
       if (phase === 'crack') waxShellCrack(pan, 'thin');
-      else taroPasteSquish(pan);
-      vibe(8);
-    } else if (modelId === 'sq_grape') {
-      // 爆汁青提：紧绷脆皮 "啪!" 破皮 + 清脆多汁水溅
-      if (phase === 'crack') {
-        noiseBurst(whiteBuf, { dur: 0.014, type: 'bandpass', freq: 5200 * j, freqEnd: 2400, q: 2.5, gain: 0.48, attack: 0.0003, pan });
-      } else {
-        pop(1.35 * j, pan, true);
-        noiseBurst(whiteBuf, { dur: 0.018, type: 'bandpass', freq: 4900 * j, freqEnd: 1800, q: 2.6, gain: 0.42, attack: 0.0005, pan });
-        noiseBurst(pinkBuf, { delay: 0.014, dur: 0.12, type: 'bandpass', freq: 1800 * j, freqEnd: 520, q: 2.0, gain: 0.36, attack: 0.006, pan });
+      else {
+        waxShellCrack(pan, 'thin');
+        taroPasteSquish(pan);
       }
-      vibe(11);
-    } else if (modelId === 'sq_blueberry') {
-      // 爆浆蓝莓：丰盈浆果集群 "噗叽-噗叽" 浓郁紫酱挤爆
+      vibe(9);
+    } else if (modelId === 'sq_grape') {
+      // 爆汁青提：紧绷脆皮 "啪咔!" 破皮 + 清脆多汁水溅 + 绵密微泡
       if (phase === 'crack') {
         waxShellCrack(pan, 'sugar');
       } else {
-        pop(0.86 * j, pan - 0.15, true);
-        scheduleSfx(() => pop(1.05 * j, pan + 0.15, true), 38);
-        noiseBurst(pinkBuf, { delay: 0.015, dur: 0.14, type: 'bandpass', freq: 880 * j, freqEnd: 340, q: 2.1, gain: 0.42, attack: 0.006, pan });
+        pop(1.35 * j, pan, true);
+        noiseBurst(whiteBuf, { dur: 0.020, type: 'bandpass', freq: 4900 * j, freqEnd: 1800, q: 2.6, gain: 0.48, attack: 0.0004, pan });
+        noiseBurst(pinkBuf, { delay: 0.012, dur: 0.16, type: 'bandpass', freq: 1850 * j, freqEnd: 460, q: 2.4, gain: 0.44, attack: 0.006, pan });
+        for (let i = 0; i < 4; i++) {
+          noiseBurst(whiteBuf, { delay: 0.022 + i * 0.016, dur: 0.010, type: 'bandpass', freq: (3600 + i * 650) * j, q: 3.0, gain: 0.22, attack: 0.0004, pan: pan + (Math.random() - 0.5) * 0.4 });
+        }
       }
       vibe(11);
+    } else if (modelId === 'sq_blueberry') {
+      // 爆浆蓝莓：脆蜡蓝莓外皮 "咔嚓" 捏裂 + 浓郁绵密果肉厚酱 "噗叽咕啾" 涌出 + 微泡声（参考小红书实拍！）
+      if (phase === 'crack') {
+        waxShellCrack(pan, 'thin');
+      } else {
+        waxShellCrack(pan, 'sugar');
+        pop(0.84 * j, pan - 0.16, true);
+        scheduleSfx(() => pop(1.06 * j, pan + 0.16, true), 34);
+        noiseBurst(pinkBuf, { delay: 0.014, dur: 0.18, type: 'bandpass', freq: 940 * j, freqEnd: 310, q: 2.8, gain: 0.52, attack: 0.007, pan });
+        for (let i = 0; i < 5; i++) {
+          noiseBurst(whiteBuf, { delay: 0.020 + i * 0.015, dur: 0.011, type: 'bandpass', freq: (2800 + Math.random() * 2600) * j, freqEnd: 1400, q: 2.8, gain: 0.22, attack: 0.0005, pan: pan + (Math.random() - 0.5) * 0.45 });
+        }
+      }
+      vibe(12);
     } else {
       if (phase === 'crack') waxShellCrack(pan, 'thin');
       else noiseBurst(pinkBuf, { dur: 0.10, type: 'bandpass', freq: 980 * j, freqEnd: 420, q: 2.2, gain: 0.32, attack: 0.006, pan });
@@ -3166,53 +3207,60 @@ const ASMR = (() => {
     vibe(4);
   }
 
-  // 12f. 逼真薄蜡脆皮（3种厚度干裂配方）/ 干脆冰晶糖霜 / 绵密芋泥 / 9款水果专属音效！
+  // 12f. V8 小红书高脆度「咔嚓咔嚓」多段蜡壳爆裂 / 干脆冰晶糖霜 / 绵密芋泥！
   function waxShellCrack(pan = 0, style = 'thin') {
     const c = ensure(); if (!c || muted) return;
     const j = 0.88 + Math.random() * 0.24;
-    // 纯高频短瞬态干脆蜡片剥裂（绝无正弦果冻回弹音！）
-    const nSnaps = style === 'thin' ? 5 : style === 'sugar' ? 4 : 3;
-    let accDelay = 0;
+    // 第一声清脆干裂主 "咔！"（极短 0.25ms 瞬态冲顶 + 实体空腔壳体折断感！）
+    noiseBurst(whiteBuf, {
+      delay: 0, dur: 0.011, type: 'bandpass',
+      freq: (style === 'sugar' ? 4600 : style === 'thick' ? 2500 : 3400) * j,
+      freqEnd: 1450, q: 2.0, gain: 0.56, attack: 0.00025, pan,
+    });
+    // 连环 7~8 段多碎壳高频 "咔嚓嚓嚓" 剥裂瀑布（真实麦克风贴耳听感！）
+    const nSnaps = style === 'thin' ? 8 : style === 'sugar' ? 7 : 6;
+    let accDelay = 0.007;
     for (let i = 0; i < nSnaps; i++) {
-      const fBase = style === 'sugar' ? 4200 : style === 'thick' ? 1950 : 3100;
-      const freq = (fBase + Math.random() * 2800) * j;
+      const fBase = style === 'sugar' ? 4400 : style === 'thick' ? 2150 : 3200;
+      const freq = (fBase + Math.random() * 3400) * j;
       noiseBurst(whiteBuf, {
         delay: accDelay,
         dur: (style === 'thin' ? 0.008 : 0.013) + Math.random() * 0.009,
         type: 'bandpass',
-        freq, freqEnd: freq * 0.55,
-        q: 2.4 + Math.random() * 1.8,
-        gain: (0.38 - i * 0.045) * (0.85 + Math.random() * 0.3),
-        attack: 0.0004,
-        pan: pan + (Math.random() - 0.5) * 0.32,
+        freq, freqEnd: freq * 0.52,
+        q: 2.2 + Math.random() * 2.0,
+        gain: Math.max(0.12, (0.48 - i * 0.042)) * (0.85 + Math.random() * 0.3),
+        attack: 0.0003,
+        pan: pan + (Math.random() - 0.5) * 0.44,
       });
-      accDelay += 0.007 + Math.random() * 0.015;
+      accDelay += 0.006 + Math.random() * 0.014;
     }
-    // 薄蜡壳受压时的干爽空腔脆折底层（低频短瞬态噪声，无振荡器！）
+    // 薄蜡壳受压干爽空腔脆折底层（饱满清脆骨架，绝无塑料正弦音！）
     noiseBurst(pinkBuf, {
-      delay: 0.003, dur: style === 'thick' ? 0.036 : 0.022,
-      type: 'bandpass', freq: (style === 'thick' ? 780 : 1250) * j, freqEnd: 460,
-      q: 1.8, gain: style === 'thick' ? 0.34 : 0.22, attack: 0.0008, pan,
+      delay: 0.002, dur: style === 'thick' ? 0.042 : 0.028,
+      type: 'bandpass', freq: (style === 'thick' ? 820 : 1320) * j, freqEnd: 420,
+      q: 1.7, gain: style === 'thick' ? 0.46 : 0.34, attack: 0.0005, pan,
     });
-    vibe(10);
+    vibe(12);
   }
 
   function iceCrystalCrack(pan = 0) {
     const c = ensure(); if (!c || muted) return;
     const j = 0.90 + Math.random() * 0.22;
-    // 真实咬碎/捏碎冰晶琥珀糖的极高脆度干爽细晶连爆（纯噪声颗粒，不加卡通铃铛声！）
-    let d = 0;
-    for (let i = 0; i < 6; i++) {
+    // 真实捏碎冰晶糖壳的极高脆度干爽细晶连爆（头爆重脆 + 8 段高频晶屑瀑布！）
+    noiseBurst(whiteBuf, { delay: 0, dur: 0.012, type: 'bandpass', freq: 5400 * j, freqEnd: 2400, q: 2.0, gain: 0.54, attack: 0.00025, pan });
+    let d = 0.006;
+    for (let i = 0; i < 8; i++) {
       noiseBurst(whiteBuf, {
-        delay: d, dur: 0.009 + Math.random() * 0.010, type: 'highpass',
-        freq: (4800 + Math.random() * 3800) * j, q: 1.6,
-        gain: (0.34 - i * 0.038), attack: 0.0003,
-        pan: pan + (Math.random() - 0.5) * 0.42,
+        delay: d, dur: 0.008 + Math.random() * 0.010, type: 'highpass',
+        freq: (5000 + Math.random() * 4200) * j, q: 1.6,
+        gain: Math.max(0.11, 0.44 - i * 0.036), attack: 0.00025,
+        pan: pan + (Math.random() - 0.5) * 0.48,
       });
-      d += 0.006 + Math.random() * 0.012;
+      d += 0.005 + Math.random() * 0.011;
     }
-    noiseBurst(whiteBuf, { delay: 0.004, dur: 0.022, type: 'bandpass', freq: 3200 * j, freqEnd: 1800, q: 3.0, gain: 0.24, attack: 0.0005, pan });
-    vibe(10);
+    noiseBurst(whiteBuf, { delay: 0.003, dur: 0.026, type: 'bandpass', freq: 3400 * j, freqEnd: 1700, q: 2.8, gain: 0.34, attack: 0.0004, pan });
+    vibe(12);
   }
 
   function bobaPop(pan = 0) {
@@ -3235,10 +3283,13 @@ const ASMR = (() => {
   function taroPasteSquish(pan = 0) {
     const c = ensure(); if (!c || muted) return;
     const j = 0.9 + Math.random() * 0.2;
-    // 绵密厚重芋泥奶酪泥（无稀水声，温润低频奶油泥挤压声）
-    noiseBurst(pinkBuf, { dur: 0.12, type: 'lowpass', freq: 620 * j, freqEnd: 260, q: 2.8, gain: 0.36, attack: 0.015, pan });
-    noiseBurst(whiteBuf, { delay: 0.025, dur: 0.05, type: 'bandpass', freq: 1200 * j, freqEnd: 680, q: 3.0, gain: 0.12, attack: 0.008, pan });
-    vibe(6);
+    // V8 绵密厚重雪媚娘芋泥奶酪压揉声 + 细微奶油气孔微爆（极度解压！）
+    noiseBurst(pinkBuf, { dur: 0.16, type: 'lowpass', freq: 660 * j, freqEnd: 240, q: 2.8, gain: 0.48, attack: 0.014, pan });
+    noiseBurst(whiteBuf, { delay: 0.020, dur: 0.06, type: 'bandpass', freq: 1450 * j, freqEnd: 620, q: 2.6, gain: 0.18, attack: 0.006, pan });
+    for (let i = 0; i < 4; i++) {
+      noiseBurst(whiteBuf, { delay: 0.018 + i * 0.018, dur: 0.010, type: 'bandpass', freq: (2400 + Math.random() * 1900) * j, q: 3.2, gain: 0.16, attack: 0.0006, pan: pan + (Math.random() - 0.5) * 0.36 });
+    }
+    vibe(8);
   }
 
   function fruitSliceSound(fruitId, pan = 0) {

@@ -37217,7 +37217,7 @@ const ToyCat = (() => {
     const floorTop = H * (isWide ? sc.floorTopW : sc.floorTopP);
     const floorBot = H * (isWide ? sc.floorBotW : sc.floorBotP);
     const homeY = H * (isWide ? sc.homeYW : sc.homeYP);
-    const catBaseH = isWide ? Math.min(212, H * 0.30) : Math.min(194, W * 0.48);
+    const catBaseH = isWide ? Math.min(260, H * 0.37) : Math.min(242, Math.max(W * 0.585, H * 0.295));
     return {
       isWide, cx: W * 0.5, floorTop, floorBot, homeY, catBaseH,
       minX: Math.max(68, W * 0.17), maxX: Math.min(W - 68, W * 0.83),
@@ -38482,7 +38482,17 @@ const ToyCat = (() => {
     ctx.restore();
   }
 
-  function drawLivingCat(ctx) {
+  function drawCatFloorShadow(ctx) {
+    if (boxObj.active || (scratcher.active && scratcher.lounging)) return;
+    const g = getStageGeo();
+    const altRatio = Math.max(0, Math.min(1, -cat.jumpY / 65));
+    const jumpFactor = 1 - altRatio * 0.42;
+    const widePose = cat.pose === 'bliss' || cat.pose === 'crouch' || cat.pose === 'belly' || cat.pose === 'stretch';
+    const shW = g.catBaseH * (widePose ? 0.52 : 0.41) * (1 - altRatio * 0.22);
+    drawGroundedShadow(ctx, cat.x, cat.y + 2, shW, shW * 0.22, jumpFactor);
+  }
+
+  function drawLivingCat(ctx, skipFloorShadow = false) {
     const g = getStageGeo();
     const catDef = C();
     const breath = Math.sin(cat.breathPh);
@@ -38493,12 +38503,9 @@ const ToyCat = (() => {
     const sy = cat.squashY * (1 - breath * 0.011);
 
     // 贴地阴影始终稳稳锁在地面 (cat.x, cat.y)，随跳跃高度自然微缩变柔——零悬空漂浮错觉！
-    if (!boxObj.active) {
-      const altRatio = Math.max(0, Math.min(1, -cat.jumpY / 65));
-      const jumpFactor = 1 - altRatio * 0.42;
-      const widePose = cat.pose === 'bliss' || cat.pose === 'crouch' || cat.pose === 'belly' || cat.pose === 'stretch';
-      const shW = g.catBaseH * (widePose ? 0.55 : 0.43) * (1 - altRatio * 0.22);
-      drawGroundedShadow(ctx, cat.x, cat.y + 2, shW, shW * 0.24, jumpFactor);
+    // 注意：猫抓板模式下由 draw() 先画地面影再画抓板，杜绝阴影压在猫抓板上方！
+    if (!skipFloorShadow && !boxObj.active && !scratcher.active) {
+      drawCatFloorShadow(ctx);
     }
 
     ctx.save();
@@ -38508,7 +38515,7 @@ const ToyCat = (() => {
 
     // 像素级精准 3D 纸箱开口裁切：沿实拍纸箱前翻盖真实折痕 (0.165,0.315)→(0.50,0.478)→(0.835,0.315) 精确遮挡，0 穿模！
     if (boxObj.active) {
-      const boxW = g.isWide ? 242 : 210;
+      const boxW = g.isWide ? 268 : 236;
       const boxH = boxW * (257 / 318);
       const topY = boxObj.y - boxH * 0.86;
       const rimCenterY = topY + boxH * 0.478;
@@ -38547,8 +38554,10 @@ const ToyCat = (() => {
       }
     } else if (scratcher.active && scratcher.lounging) {
       drawX = scratcher.x + 2;
-      drawY = scratcher.y - 34;
-      scaleMul = 0.92;
+      drawY = scratcher.y - 36;
+      scaleMul = 0.88;
+      // 仅在抓板顶面猫咪肚皮下加一层极轻柔的接触暗影，绝不出现浮在抓板上的硬地影！
+      drawGroundedShadow(ctx, drawX, drawY + 2, g.catBaseH * 0.32, g.catBaseH * 0.075, 0.36);
     }
 
     // 顶部硬保护：保证小猫耳朵与头顶永远完整留在顶栏下方，绝不超出屏幕！
@@ -38718,15 +38727,16 @@ const ToyCat = (() => {
     const shk = Math.sin(envTime * 44) * scratcher.shake * 4.2;
     ctx.save();
     if (isPost) {
-      // 站立抓时切换为「立式原木剑麻猫抓柱」，稳稳立在小猫双爪正前方！
-      const pw = g.isWide ? 168 : 148, ph = pw * 1.48;
-      ctx.translate(scratcher.x + 34 + shk, scratcher.y + 4);
-      drawGroundedShadow(ctx, 0, 8, pw * 0.42, ph * 0.10, 1.0);
-      if (im) ctx.drawImage(im, -pw * 0.5, -ph * 0.94, pw, ph);
+      // 站立抓时切换为「立式原木剑麻猫抓柱」，稳稳立在小猫双爪正前方（还原真图 237:452 比例，阴影严格落于底座下方！）
+      const pw = g.isWide ? 148 : 130, ph = pw * (452 / 237);
+      ctx.translate(scratcher.x + 36 + shk, scratcher.y + 4);
+      drawGroundedShadow(ctx, 0, ph * 0.035, pw * 0.38, pw * 0.11, 0.95);
+      if (im) ctx.drawImage(im, -pw * 0.5, -ph * 0.95, pw, ph);
     } else {
-      const sw = g.isWide ? 268 : 236, sh = sw * 0.56;
+      // 波浪猫抓床：还原真图 300:177 比例，阴影紧贴抓板底沿下方绘制，绝不透到抓板顶面！
+      const sw = g.isWide ? 292 : 258, sh = sw * (177 / 300);
       ctx.translate(scratcher.x + shk, scratcher.y);
-      drawGroundedShadow(ctx, 0, 8, sw * 0.48, sh * 0.24, 1.0);
+      drawGroundedShadow(ctx, 0, sh * 0.15, sw * 0.45, sh * 0.125, 0.92);
       if (im) ctx.drawImage(im, -sw * 0.5, -sh * 0.82, sw, sh);
     }
 
@@ -38761,7 +38771,7 @@ const ToyCat = (() => {
     const im = getImg(TOY_IMG_MAP.box);
     const shk = Math.sin(envTime * 38) * boxObj.shake * 4.5;
     const scY = 1 + Math.sin(boxObj.flapBounce * Math.PI) * 0.04;
-    const bw = g.isWide ? 242 : 210, bh = bw * (257 / 318);
+    const bw = g.isWide ? 268 : 236, bh = bw * (257 / 318);
     const topY = -bh * 0.86;
     ctx.save();
     ctx.translate(boxObj.x + shk, boxObj.y);
@@ -39051,20 +39061,21 @@ const ToyCat = (() => {
       ctx.restore();
     }
 
-    // 4. 轻量提示气泡
+    // 4. 轻量提示气泡（上移避让微信/H5 底部控制栏，窄屏不遮挡、长文自动适配不溢出）
     if (cat.tipTimer > 0 && cat.tipText) {
+      const g = getStageGeo();
       const a = Math.min(1, cat.tipTimer * 2.2);
       ctx.globalAlpha = a;
       ctx.font = '600 12px sans-serif';
-      const tw = Math.min(W - 36, ctx.measureText(cat.tipText).width + 28);
+      const tw = Math.min(W - 32, ctx.measureText(cat.tipText).width + 28);
       const isW = W > H * 1.15;
-      const ty = isW ? 116 : (H - 184);
+      const ty = isW ? 116 : Math.min(H - 226, Math.max(g.homeY + 14, H * 0.71));
       ctx.fillStyle = isNight ? 'rgba(28, 36, 58, 0.92)' : 'rgba(255, 253, 249, 0.93)';
       ctx.beginPath(); ctx.roundRect((W - tw) * 0.5, ty, tw, 28, 14); ctx.fill();
       ctx.strokeStyle = pillBd; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = txtInk;
-      ctx.fillText(cat.tipText, W * 0.5, ty + 14);
+      ctx.fillText(cat.tipText, W * 0.5, ty + 14, tw - 22);
     }
     ctx.restore();
   }
@@ -39150,8 +39161,13 @@ const ToyCat = (() => {
       drawLivingCat(ctx);
       drawDeliveryBox(ctx, 'front');
     } else {
-      if (scratcher.active) drawScratcherBed(ctx);
-      drawLivingCat(ctx);
+      if (scratcher.active) {
+        drawCatFloorShadow(ctx);
+        drawScratcherBed(ctx);
+        drawLivingCat(ctx, true);
+      } else {
+        drawLivingCat(ctx);
+      }
     }
     drawToysLayer(ctx);
     drawPettingHand(ctx);

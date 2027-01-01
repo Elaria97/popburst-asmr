@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Core Bundle (v9.0.34) */
+/* PopBurst ASMR Overseas Core Bundle (v9.0.35) */
 try { if (window.bridge && window.bridge.isInitialized && typeof window.bridge.setGameLoadingProgress === "function") window.bridge.setGameLoadingProgress(55); } catch (_) {}
 
 ;/*=== config.js ===*/
@@ -12,7 +12,7 @@ try { if (window.bridge && window.bridge.isInitialized && typeof window.bridge.s
 window.POP_CONFIG = {
   appName: '爽感爆爆屋',
   appNameEn: 'PopBurst ASMR',
-  version: '9.0.34',
+  version: '9.0.35',
 
   // 1. 微信小游戏多形态官方广告配置（已正式接入流量主真实广告位）
   ads: {
@@ -11707,7 +11707,7 @@ const ToyChallenge = (() => {
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.34';
+  const BUILD_VERSION = '9.0.35';
   if (typeof window !== 'undefined' && window.bridge && window.bridge.isInitialized) {
     try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
   }
@@ -12260,6 +12260,60 @@ window.PopOverseasSDK = (() => {
       if (d.popasmr_unlocked_v3) { mergeJsonArrayKey('popasmr_unlocked_v3', d.popasmr_unlocked_v3); changed = true; }
       if (d.popasmr_props_v1) { mergeJsonArrayKey('popasmr_props_v1', d.popasmr_props_v1); changed = true; }
       if (d.popasmr_favs_v1) { mergeJsonArrayKey('popasmr_favs_v1', d.popasmr_favs_v1); changed = true; }
+      if (d.popasmr_trialed_v1) { mergeJsonArrayKey('popasmr_trialed_v1', d.popasmr_trialed_v1); changed = true; }
+      if (d.popasmr_seen_v924 && !localStorage.getItem('popasmr_seen_v924')) {
+        localStorage.setItem('popasmr_seen_v924', String(d.popasmr_seen_v924));
+        changed = true;
+      }
+      if (d.popasmr_cat_unlocks_v2) {
+        try {
+          const cu = JSON.parse(d.popasmr_cat_unlocks_v2);
+          if (cu && typeof cu === 'object') {
+            const lu = JSON.parse(localStorage.getItem('popasmr_cat_unlocks_v2') || '{}') || {};
+            const merged = Object.assign({}, lu);
+            let catChanged = false;
+            Object.keys(cu).forEach(k => {
+              if (cu[k] && !merged[k]) { merged[k] = true; catChanged = true; }
+            });
+            if (catChanged || !localStorage.getItem('popasmr_cat_unlocks_v2')) {
+              localStorage.setItem('popasmr_cat_unlocks_v2', JSON.stringify(merged));
+              changed = true;
+            }
+          }
+        } catch (_) {}
+      }
+      if (d.popasmr_cat_stats_v2) {
+        try {
+          const cs = JSON.parse(d.popasmr_cat_stats_v2);
+          if (cs && typeof cs === 'object') {
+            const rawLs = localStorage.getItem('popasmr_cat_stats_v2');
+            const ls = rawLs ? (JSON.parse(rawLs) || {}) : {};
+            const merged = Object.assign({}, ls);
+            let statsChanged = !rawLs;
+            ['bondXp', 'pets', 'catches', 'scratches', 'furBalls', 'treats', 'playSec'].forEach(k => {
+              const cv = Number(cs[k]) || 0;
+              const lv = Number(merged[k]) || 0;
+              if (cv > lv) { merged[k] = cv; statsChanged = true; }
+            });
+            const ltu = (ls.toolUses && typeof ls.toolUses === 'object') ? Object.assign({}, ls.toolUses) : {};
+            const ctu = (cs.toolUses && typeof cs.toolUses === 'object') ? cs.toolUses : {};
+            Object.keys(ctu).forEach(k => {
+              const cv = Number(ctu[k]) || 0;
+              const lv = Number(ltu[k]) || 0;
+              if (cv > lv) { ltu[k] = cv; statsChanged = true; }
+            });
+            merged.toolUses = ltu;
+            if (statsChanged) {
+              localStorage.setItem('popasmr_cat_stats_v2', JSON.stringify(merged));
+              changed = true;
+            }
+          }
+        } catch (_) {}
+      }
+      if (d.popasmr_cat_scene_v3 && (!hadLocalSaveAtBoot || !localStorage.getItem('popasmr_cat_scene_v3'))) {
+        localStorage.setItem('popasmr_cat_scene_v3', d.popasmr_cat_scene_v3);
+        changed = true;
+      }
       if (d.popasmr_equip_v1 && (!hadLocalSaveAtBoot || !localStorage.getItem('popasmr_equip_v1'))) {
         localStorage.setItem('popasmr_equip_v1', d.popasmr_equip_v1);
         changed = true;

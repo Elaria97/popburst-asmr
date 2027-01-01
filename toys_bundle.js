@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Toys Bundle (v9.0.32) */
+/* PopBurst ASMR Overseas Toys Bundle (v9.0.33) */
 
 ;/*=== toys_squishy.js ===*/
 /* 玩法 1 · 超仿真脆皮捏捏 V6（实拍热封磨砂 OPP 袋 + 局部酥皮破壳流沙 + 真实变宽粘稠拉丝 + 一键撕袋直捏 + 微震动反馈）
@@ -36971,6 +36971,2250 @@ const ToyExtra = (() => {
     get hint() { return M().hint; },
     init, setMode, resize, onDown, onMove, onUp, update, draw, renderUI, onAction,
     onExit() { pcHeating = false; pcBurstQueue = 0; bbDown = false; bbPopSwipe = false; bbGrowing = null; hgDown = false; hgMag.active = false; hgTilt = 0; hgTargetTilt = 0; snCur = null; snPtr = null; fgTorch.active = false; wxHolding = false; erDown = false; erAutoCutting = false; },
+  };
+})();
+
+
+;/*=== toys_cat.js ===*/
+/* 爽感爆爆屋 · 阳光真猫客厅 ASMR 旗舰引擎 V3（3大室内外开阔场景 + 日光/月夜切换 + 拟真真人抚摸手与柔体形变 + 8态丰富真猫动作 + 零悬空贴地物理） */
+'use strict';
+
+const ToyCat = (() => {
+  const G = typeof GameGlobal !== 'undefined' ? GameGlobal : window;
+  const UNLOCK_KEY = 'popasmr_cat_unlocks_v2';
+  const LEGACY_MOCHI_KEY = 'popasmr_cat_mochi_v1';
+  const SAVE_KEY = 'popasmr_cat_stats_v2';
+  const SCENE_KEY = 'popasmr_cat_scene_v3';
+
+  // 3 套开阔高写实室内外场景（偏上舒适取景，完整露出阳光地毯，绝不被底栏遮挡！）
+  const SCENES = [
+    { id: 'sunroom', label: '🏡 花园', name: '阳光花园露台', src: 'assets/cat_room_bg.webp',  floorTopP: 0.58, homeYP: 0.65, floorBotP: 0.70, floorTopW: 0.62, homeYW: 0.70, floorBotW: 0.76, petalCol: null },
+    { id: 'sakura',  label: '🌸 樱院', name: '樱花庭院廊檐', src: 'assets/cat_bg_sakura.webp', floorTopP: 0.58, homeYP: 0.65, floorBotP: 0.70, floorTopW: 0.62, homeYW: 0.70, floorBotW: 0.76, petalCol: '#FBCFE8' },
+    { id: 'living',  label: '🛋️ 客厅', name: '法式奶油客厅', src: 'assets/cat_bg_living.webp', floorTopP: 0.56, homeYP: 0.64, floorBotP: 0.69, floorTopW: 0.61, homeYW: 0.69, floorBotW: 0.75, petalCol: null },
+  ];
+
+  // 4 只独具个性的实拍真猫（小灰灰 & 金点点配备 8 套实拍动作姿态！每只猫独立头像人脸裁剪框 + 独立可爱图标 + 独立声线）
+  const CATS = [
+    {
+      id: 'huihui', name: '小灰灰', breed: '英短蓝猫', voice: 'huihui',
+      icon: '🧸', free: true, accent: '#6B7C93', furCol: '#69727D', furHi: '#C2CBD6', eyeCol: '#EAB308',
+      avatar: 'assets/cat_av_huihui.webp',
+      greetLine: '嗯喵~ 我是英短小灰灰，伸手摸摸我大圆脸吧',
+      speech: {
+        greet: [['嗯喵~', '铲屎的来陪我玩啦！'], ['呜咪~', '快摸摸我大圆脸盘~']],
+        happy: [['咕噜喵~', '好舒服别停下来呀 ❤️'], ['喵呜~', '最喜欢贴贴你啦！']],
+        play:  [['咪嗷！', '哼哼，本喵抓到啦！'], ['呜喵~', '好好玩再来一次嘛！']],
+        chirp: [['咪？', '要给我开小冻干吗？'], ['嗯呜~', '蹭蹭你的手心~']],
+      },
+      poses: {
+        idle:     { src: 'assets/cat_huihui_idle.webp',     footY: 0.94, scale: 1.00 },
+        crouch:   { src: 'assets/cat_huihui_crouch.webp',   footY: 0.93, scale: 0.76 },
+        pounce:   { src: 'assets/cat_huihui_pounce.webp',   footY: 0.95, scale: 1.04 },
+        bliss:    { src: 'assets/cat_huihui_bliss.webp',    footY: 0.94, scale: 0.75 },
+        stretch:  { src: 'assets/cat_huihui_stretch.webp',  footY: 0.94, scale: 0.84 },
+        belly:    { src: 'assets/cat_huihui_belly.webp',    footY: 0.92, scale: 0.78 },
+        groom:    { src: 'assets/cat_huihui_groom.webp',    footY: 0.94, scale: 0.96 },
+        walk:     { src: 'assets/cat_huihui_walk.webp',     footY: 0.94, scale: 0.94 },
+        hug_post: { src: 'assets/cat_huihui_hug_post.webp', footY: 0.94, scale: 0.96 },
+        knead:    { src: 'assets/cat_huihui_knead.webp',    footY: 0.94, scale: 0.90 },
+        sit_tall: { src: 'assets/cat_huihui_sit_tall.webp', footY: 0.95, scale: 1.02 },
+        tilt:     { src: 'assets/cat_huihui_tilt.webp',     footY: 0.94, scale: 1.00 },
+        eat:      { src: 'assets/cat_huihui_eat.webp',      footY: 0.94, scale: 0.78 },
+      },
+      spriteStrips: null,
+    },
+    {
+      id: 'diandian', name: '金点点', breed: '英短橘白', voice: 'diandian',
+      icon: '🍊', free: true, accent: '#E58A3C', furCol: '#FAF8F5', furHi: '#FFFFFF', eyeCol: '#CA8A04',
+      avatar: 'assets/cat_av_diandian.webp',
+      greetLine: '咪呀！我是橘白金点点，快甩逗猫棒陪我玩~',
+      speech: {
+        greet: [['咪呀~！', '本橘白闪亮登场！'], ['喵呜~', '今天有冻干三文鱼吗？']],
+        happy: [['咪咪呀~', '开心到摇大尾巴 ❤️'], ['呜喵~', '和主人一起太幸福啦！']],
+        play:  [['喵哈！', '看我无敌猫猫拳！'], ['咪呀！', '轻松拿下根本难不倒我~']],
+        chirp: [['咪呜？', '快甩逗猫棒陪我玩嘛！'], ['喵~', '饿饿，想吃三文鱼干~']],
+      },
+      poses: {
+        idle:     { src: 'assets/cat_diandian_idle.webp',     footY: 0.94, scale: 1.00 },
+        crouch:   { src: 'assets/cat_diandian_crouch.webp',   footY: 0.93, scale: 0.78 },
+        pounce:   { src: 'assets/cat_diandian_pounce.webp',   footY: 0.95, scale: 1.04 },
+        bliss:    { src: 'assets/cat_diandian_bliss.webp',    footY: 0.94, scale: 0.76 },
+        stretch:  { src: 'assets/cat_diandian_stretch.webp',  footY: 0.94, scale: 0.90 },
+        belly:    { src: 'assets/cat_diandian_belly.webp',    footY: 0.93, scale: 0.80 },
+        groom:    { src: 'assets/cat_diandian_groom.webp',    footY: 0.94, scale: 0.98 },
+        walk:     { src: 'assets/cat_diandian_walk.webp',     footY: 0.94, scale: 0.94 },
+        hug_post: { src: 'assets/cat_diandian_hug_post.webp', footY: 0.94, scale: 1.02 },
+        knead:    { src: 'assets/cat_diandian_knead.webp',    footY: 0.94, scale: 0.78 },
+        sit_tall: { src: 'assets/cat_diandian_sit_tall.webp', footY: 0.95, scale: 1.02 },
+        tilt:     { src: 'assets/cat_diandian_tilt.webp',     footY: 0.94, scale: 1.00 },
+        eat:      { src: 'assets/cat_diandian_eat.webp',      footY: 0.94, scale: 0.98 },
+      },
+      spriteStrips: null,
+    },
+    {
+      id: 'nuomi', name: '糯米', breed: '海双布偶', voice: 'nuomi',
+      icon: '🎀', free: false, accent: '#5B8FD6', furCol: '#F3ECE3', furHi: '#8D7765', eyeCol: '#60A5FA',
+      avatar: 'assets/cat_av_nuomi.webp',
+      greetLine: '咪——呜~ 我是布偶糯米，最喜欢轻轻梳毛啦',
+      speech: {
+        greet: [['咪——呜~', '轻一点抱抱我哦~'], ['软喵~', '今天毛毛也超蓬松呢']],
+        happy: [['咪呜~', '呼噜呼噜好安心呀 💙'], ['嗯咪~', '主人对我最好啦~']],
+        play:  [['咪呀~', '优雅扑捉成功 ✨'], ['软呜！', '嘻嘻，被我抓住咯~']],
+        chirp: [['咪~？', '要帮我轻轻梳毛嘛？'], ['呜~', '想靠在你怀里打盹~']],
+      },
+      poses: {
+        idle:     { src: 'assets/cat_nuomi_idle.webp',     footY: 0.94, scale: 1.02 },
+        crouch:   { src: 'assets/cat_nuomi_crouch.webp',   footY: 0.92, scale: 0.78 },
+        pounce:   { src: 'assets/cat_nuomi_pounce.webp',   footY: 0.95, scale: 1.04 },
+        bliss:    { src: 'assets/cat_nuomi_bliss.webp',    footY: 0.93, scale: 0.74 },
+        stretch:  { src: 'assets/cat_nuomi_stretch.webp',  footY: 0.94, scale: 0.92 },
+        belly:    { src: 'assets/cat_nuomi_belly.webp',    footY: 0.93, scale: 0.74 },
+        groom:    { src: 'assets/cat_nuomi_groom.webp',    footY: 0.94, scale: 0.98 },
+        sit_tall: { src: 'assets/cat_nuomi_sit_tall.webp', footY: 0.95, scale: 1.04 },
+        eat:      { src: 'assets/cat_nuomi_eat.webp',      footY: 0.94, scale: 0.98 },
+      },
+      spriteStrips: null,
+    },
+    {
+      id: 'momo', name: '墨墨', breed: '琥珀黑猫', voice: 'momo',
+      icon: '🌙', free: false, accent: '#D97706', furCol: '#29292E', furHi: '#62636E', eyeCol: '#F59E0B',
+      avatar: 'assets/cat_av_momo.webp',
+      greetLine: '喵～嗯，我是琥珀眼墨墨，快递纸箱归我咯',
+      speech: {
+        greet: [['喵～嗯', '勉强准你摸两下吧'], ['哼喵~', '这个快递箱归本王了']],
+        happy: [['咕噜…喵', '才、才没有很舒服呢！'], ['嗯喵~', '勉为其难给你看肚皮']],
+        play:  [['嗷呜！', '黑夜猎手百发百中！'], ['喵哼！', '这点小玩具轻松拿下~']],
+        chirp: [['喵？', '叫本王有何贵干？'], ['嗯~', '好吧再陪你玩一会儿']],
+      },
+      poses: {
+        idle:     { src: 'assets/cat_momo_idle.webp',     footY: 0.94, scale: 1.00 },
+        crouch:   { src: 'assets/cat_momo_crouch.webp',   footY: 0.92, scale: 0.76 },
+        pounce:   { src: 'assets/cat_momo_pounce.webp',   footY: 0.95, scale: 1.03 },
+        bliss:    { src: 'assets/cat_momo_bliss.webp',    footY: 0.93, scale: 0.75 },
+        stretch:  { src: 'assets/cat_momo_stretch.webp',  footY: 0.94, scale: 0.88 },
+        belly:    { src: 'assets/cat_momo_belly.webp',    footY: 0.92, scale: 0.72 },
+        groom:    { src: 'assets/cat_momo_groom.webp',    footY: 0.94, scale: 0.96 },
+        sit_tall: { src: 'assets/cat_momo_sit_tall.webp', footY: 0.95, scale: 1.02 },
+        eat:      { src: 'assets/cat_momo_eat.webp',      footY: 0.94, scale: 0.78 },
+      },
+      spriteStrips: null,
+    },
+  ];
+
+  const TOOLS = [
+    { id: 'pet',     label: '👋 撸猫',   name: '真人手抚摸', hint: '伸手轻抚头顶/下巴/脊背感受真实揉毛形变，撸爽了会翻肚皮求摸！' },
+    { id: 'feather', label: '🪶 逗猫棒', name: '弹性逗猫棒', hint: '挥动木杆拉伸弹力绳！举高引它站立拍打，停顿一下触发猛扑拔河！' },
+    { id: 'fish',    label: '🐟 小鱼',   name: '针织猫薄荷鱼', hint: '把小鱼拖到小猫身旁，看它翻肚皮抱住小鱼原地蹭脸踢后腿~' },
+    { id: 'ball',    label: '🧶 毛线球', name: '手工毛线球', hint: '按住毛线球向后拉弹射！小猫小跑追上去还会拍球传回给你~' },
+    { id: 'mouse',   label: '🐭 小老鼠', name: '麂皮小老鼠', hint: '轻点地毯放出一只小老鼠，小猫扑住后会抱在怀里蹭着玩~' },
+    { id: 'scratch', label: '🪵 抓板',   name: '波浪猫抓床', hint: '在瓦楞抓板上来回滑动帮它伸懒腰磨爪，满槽会躺上去呼噜！' },
+    { id: 'brush',   label: '🪮 梳毛',   name: '榉木按摩梳', hint: '顺着小猫背部轻柔梳毛，攒满浮毛搓成软乎乎的同款毛毡球！' },
+    { id: 'box',     label: '📦 纸箱',   name: '大号快递箱', hint: '点箱口探头拍手，点箱壁躲猫猫，摸头就在箱里打盹~' },
+    { id: 'treats',  label: '🥫 零食',   name: '冻干三文鱼', hint: '轻点地毯撒下冻干三文鱼粒，吃完还会乖乖舔爪洗脸！' },
+  ];
+
+  const TOY_IMG_MAP = {
+    hand:      'assets/cat_pet_hand.webp',
+    hand_soft: 'assets/cat_pet_hand_soft.webp',
+    feather:   'assets/cat_toy_feather.webp',
+    fish:    'assets/cat_toy_fish.webp',
+    ball:    'assets/cat_toy_ball.webp',
+    mouse:   'assets/cat_toy_mouse.webp',
+    scratch: 'assets/cat_toy_scratch.webp',
+    scratch_post: 'assets/cat_toy_scratch_post.webp',
+    brush:   'assets/cat_toy_brush.webp',
+    box:     'assets/cat_toy_box.webp',
+    treats:  'assets/cat_toy_treats.webp',
+  };
+
+  // ==================== 图片资源异步缓存 ====================
+  const imgCache = Object.create(null);
+  function getImg(src) {
+    if (!src) return null;
+    let rec = imgCache[src];
+    if (!rec) {
+      rec = { img: new Image(), ok: false };
+      rec.img.onload = () => { rec.ok = true; };
+      rec.img.onerror = () => { rec.ok = false; };
+      rec.img.src = src;
+      imgCache[src] = rec;
+    }
+    return (rec.ok || (rec.img.complete && rec.img.naturalWidth > 0)) ? rec.img : null;
+  }
+
+  function preloadAll() {
+    SCENES.forEach(s => getImg(s.src));
+    Object.values(TOY_IMG_MAP).forEach(getImg);
+    CATS.forEach(c => {
+      if (c.avatar) getImg(c.avatar);
+      Object.values(c.poses).forEach(p => getImg(p.src));
+    });
+  }
+
+  // ==================== 存档、场景与月夜状态 ====================
+  let host = null;
+  let W = 390, H = 844;
+  let catIdx = 0;
+  let sceneIdx = 0;
+  let moonlight = false;
+  let moonBlend = 0; // 0=日光, 1=月夜平滑插值
+  let petHandStyle = 'paw'; // 'paw' = 毛茸茸猫爪手套 | 'hand' = 温柔白嫩手
+  let unlockedCats = { huihui: true, diandian: true, nuomi: false, momo: false };
+  let toolId = 'pet';
+  let showReport = false;
+  let stats = { bondXp: 0, pets: 0, catches: 0, scratches: 0, furBalls: 0, treats: 0, playSec: 0, toolUses: {} };
+  let lastSaveTs = 0;
+
+  function loadSave() {
+    try {
+      const legacyMochi = localStorage.getItem(LEGACY_MOCHI_KEY) === '1';
+      const uRaw = localStorage.getItem(UNLOCK_KEY);
+      if (uRaw) {
+        const parsed = JSON.parse(uRaw);
+        if (parsed && typeof parsed === 'object') unlockedCats = { ...unlockedCats, ...parsed };
+      }
+      if (legacyMochi) unlockedCats.nuomi = true;
+      unlockedCats.huihui = true;
+      unlockedCats.diandian = true;
+      const scRaw = localStorage.getItem(SCENE_KEY);
+      if (scRaw) {
+        const scObj = JSON.parse(scRaw);
+        if (scObj && typeof scObj.sceneIdx === 'number') sceneIdx = Math.max(0, Math.min(SCENES.length - 1, scObj.sceneIdx));
+        if (scObj && typeof scObj.moonlight === 'boolean') { moonlight = scObj.moonlight; moonBlend = moonlight ? 1 : 0; }
+        if (scObj && (scObj.petHandStyle === 'paw' || scObj.petHandStyle === 'hand')) petHandStyle = scObj.petHandStyle;
+      }
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && typeof s === 'object') stats = { ...stats, ...s, toolUses: s.toolUses || {} };
+      }
+    } catch (_) {}
+  }
+
+  function saveProgress(force = false) {
+    const now = performance.now();
+    if (!force && now - lastSaveTs < 1500) return;
+    lastSaveTs = now;
+    try {
+      localStorage.setItem(UNLOCK_KEY, JSON.stringify(unlockedCats));
+      localStorage.setItem(SAVE_KEY, JSON.stringify(stats));
+      localStorage.setItem(SCENE_KEY, JSON.stringify({ sceneIdx, moonlight, petHandStyle }));
+    } catch (_) {}
+  }
+
+  function isCatUnlocked(c) { return !!(c && (c.free || unlockedCats[c.id])); }
+  function recordToolUse(tid) { stats.toolUses[tid] = (stats.toolUses[tid] || 0) + 1; }
+  function S() { return SCENES[sceneIdx] || SCENES[0]; }
+  function C() { return CATS[catIdx] || CATS[0]; }
+  function T() { return TOOLS.find(t => t.id === toolId) || TOOLS[0]; }
+  function getBondLevel() { return 1 + Math.floor(stats.bondXp / 100); }
+  function getBondPct() { return (stats.bondXp % 100) / 100; }
+
+  // ==================== 精准地毯 3D 地面约束（绝不悬空跳、绝不飞上墙！） ====================
+  function getStageGeo() {
+    const isWide = W > H * 1.15;
+    const sc = S();
+    const floorTop = H * (isWide ? sc.floorTopW : sc.floorTopP);
+    const floorBot = H * (isWide ? sc.floorBotW : sc.floorBotP);
+    const homeY = H * (isWide ? sc.homeYW : sc.homeYP);
+    const catBaseH = isWide ? Math.min(212, H * 0.30) : Math.min(194, W * 0.48);
+    return {
+      isWide, cx: W * 0.5, floorTop, floorBot, homeY, catBaseH,
+      minX: Math.max(68, W * 0.17), maxX: Math.min(W - 68, W * 0.83),
+    };
+  }
+
+  function clampGroundX(x) {
+    const g = getStageGeo();
+    return Math.max(g.minX, Math.min(g.maxX, x));
+  }
+  function clampGroundY(y) {
+    const g = getStageGeo();
+    return Math.max(g.floorTop, Math.min(g.floorBot, y));
+  }
+
+  // ==================== 活体猫咪 8 态丰富行为状态机 ====================
+  const cat = {
+    x: 195, y: 600, targetX: 195, targetY: 600,
+    facing: 1, pose: 'idle', prevPose: 'idle', poseBlend: 1, poseHold: 0,
+    // 严格贴地抛物线跳跃：起跳前先落地蓄力，落地严格回到 groundY！
+    jumping: false, jumpY: 0, jumpVy: 0, jumpStartX: 195, jumpStartY: 600, jumpEndX: 195, jumpEndY: 600, jumpProg: 0, jumpDur: 0.42, jumpPeakH: 52,
+    squashX: 1, squashY: 1, leanX: 0, leanY: 0, tiltAng: 0,
+    // 拟真揉毛柔体形变场（仿 pet-the-cat.pages.dev：按压哪一段，毛发与头耳就顺手势轻陷波动！）
+    petWarpX: 0, petWarpY: 0, petPress: 0, petNormY: 0.35,
+    breathPh: 0, walkPh: 0, wiggleT: 0,
+    idleAutoTimer: 4.5, // 空闲时自动伸懒腰 / 舔爪洗脸 / 打盹，灵动绝不呆板！
+    nuzzleT: 0, nuzzleKind: '',
+    purrHeat: 0, petStrokeAcc: 0, brushProg: 0,
+    // 纸箱真跳入动画状态：'out' | 'jump_in' | 'peek' | 'hide' | 'nap'
+    boxState: 'out', boxEnterProg: 1, boxPeekY: 0, boxTargetPeek: 0, boxSwatT: 0,
+    // 吃冻干真实咀嚼动画状态
+    eatT: 0, eatingTreat: null,
+    // 磨爪动作交替计数（横着伸懒腰抓 + 站起来竖抓）
+    scratchStrokeCnt: 0, scratchMode: 'horiz',
+    // 头顶可爱「猫语 + 人类翻译」浮动气泡！
+    speechSound: '', speechSub: '', speechTimer: 0, speechMax: 2.4,
+    tipText: '', tipTimer: 0,
+  };
+
+  // 真人抚摸手（手腕从底部自然探入，按压时贴紧毛发并投下真实手部接触阴影！）
+  const petHand = {
+    visible: 0, x: 195, y: 520, tx: 195, ty: 520, press: 0, strokeDx: 0,
+  };
+
+  let ptrDown = false, ptrX = 195, ptrY = 360, prevPtrX = 195, prevPtrY = 360, ptrSpeed = 0, ptrStillT = 0;
+  let lastSfxT = 0, lastPurrT = 0, lastHeartT = 0, lastScratchT = 0, lastBrushT = 0, lastMeowT = 0;
+
+  // 1. 弹性拉伸绳逗猫棒（8 节 Verlet 弹性绳）
+  const WAND_NODES = 8;
+  const wand = { active: false, handleX: 280, handleY: 230, nodes: [], restSeg: 18, stretchRatio: 1.0, snatchedT: 0, caughtCool: 0, lastTwangT: 0 };
+  function resetWandNodes(hx, hy) {
+    wand.handleX = hx; wand.handleY = hy; wand.nodes = [];
+    for (let i = 0; i < WAND_NODES; i++) wand.nodes.push({ x: hx - i * 4, y: hy + i * 20, ox: hx - i * 4, oy: hy + i * 20 });
+    wand.stretchRatio = 1.0; wand.snatchedT = 0;
+  }
+
+  const fish = { x: 255, y: 540, vx: 0, vy: 0, rot: -0.1, held: false, hugged: false, active: false };
+  const ball = { x: 195, y: 580, vx: 0, vy: 0, rot: 0, aiming: false, pullX: 0, pullY: 0, passCool: 0, active: false };
+  const mouse = { x: 110, y: 550, vx: 0, vy: 0, dir: 1, runTimer: 0, wiggle: 0, caught: false, active: false };
+  const scratcher = { x: 195, y: 560, shake: 0, meter: 0, marks: [], lounging: false, active: false };
+  const boxObj = { x: 195, y: 565, shake: 0, flapBounce: 0, active: false };
+  const treatBowl = { x: 86, y: 570, active: false };
+  let treats = [];
+  let ambientMotes = [];
+  let particles = [];
+  let furBallPilesByCat = Object.create(null);
+  function getCurFurPiles() {
+    const id = C().id;
+    if (!furBallPilesByCat[id]) furBallPilesByCat[id] = [];
+    return furBallPilesByCat[id];
+  }
+  let envTime = 0;
+  let catPillRect = null, handBtnRect = null, sceneBtnRect = null, moonBtnRect = null, reportBtnRect = null;
+
+  function initAmbientMotes() {
+    ambientMotes = Array.from({ length: 22 }, (_, i) => ({
+      x: Math.random() * W, y: Math.random() * H * 0.72,
+      r: 1.2 + Math.random() * 2.4,
+      vx: 5 + Math.random() * 11, vy: 4 + Math.random() * 9,
+      ph: i * 1.1, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.2,
+      a: 0.22 + Math.random() * 0.34,
+    }));
+  }
+
+  function speakMeow(mood = 'greet', pan = null, minGap = 950, showBubble = true) {
+    const now = performance.now();
+    if (now - lastMeowT < Math.max(850, minGap)) return;
+    lastMeowT = now;
+    const p = pan !== null ? pan : Math.max(-0.65, Math.min(0.65, (cat.x / Math.max(1, W)) * 2 - 1));
+    try { ASMR.catMeow(C().voice, p, mood); } catch (_) {}
+    if (showBubble) {
+      const bank = (C().speech && C().speech[mood]) || (C().speech && C().speech.greet);
+      if (bank && bank.length) {
+        const pick = bank[Math.floor(Math.random() * bank.length)];
+        cat.speechSound = `「${pick[0]}」`;
+        cat.speechSub = pick[1];
+        cat.speechTimer = 2.5;
+        cat.speechMax = 2.5;
+      }
+    }
+  }
+
+  // 解析目标姿态（4只猫共配备 40 套实拍真实动态，缺省时优雅映射到最贴切姿态！）
+  function resolvePoseKey(catDef, desired) {
+    if (catDef.poses[desired]) return desired;
+    if (desired === 'eat') return 'crouch';
+    if (desired === 'hug_post') return 'pounce';
+    if (desired === 'knead') return 'bliss';
+    if (desired === 'sit_tall') return 'idle';
+    if (desired === 'tilt') return 'idle';
+    if (desired === 'stretch') return 'crouch';
+    if (desired === 'belly') return 'bliss';
+    if (desired === 'groom') return 'idle';
+    if (desired === 'walk') return 'crouch';
+    return 'idle';
+  }
+
+  function setCatPose(nextPose, holdSec = 0) {
+    if (cat.pose !== nextPose) {
+      cat.prevPose = cat.pose;
+      cat.pose = nextPose;
+      cat.poseBlend = 0;
+    }
+    if (holdSec > cat.poseHold) cat.poseHold = holdSec;
+  }
+
+  function showBubbleTip(msg, dur = 2.6) {
+    cat.tipText = msg; cat.tipTimer = dur;
+  }
+
+  function spawnHeart(x, y, col = '#FF6B93') {
+    particles.push({
+      kind: 'heart', x: x + (Math.random() - 0.5) * 32, y: y + (Math.random() - 0.5) * 14,
+      vx: (Math.random() - 0.5) * 22, vy: -34 - Math.random() * 20,
+      r: 6.5 + Math.random() * 4.2, col, life: 1.0,
+    });
+  }
+
+  function spawnPurrRing(x, y) {
+    particles.push({ kind: 'ring', x, y, r: 16, maxR: 76, col: C().accent, life: 1.0 });
+  }
+
+  function spawnCardboardShreds(x, y, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 42 + Math.random() * 84;
+      particles.push({
+        kind: 'shred', x: x + (Math.random() - 0.5) * 34, y: y + (Math.random() - 0.5) * 18,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 42,
+        w: 4 + Math.random() * 4.5, h: 2 + Math.random() * 2,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 9,
+        col: i % 2 === 0 ? '#D4A574' : '#B3804E', life: 1.0,
+      });
+    }
+  }
+
+  // 一根一根如羽毛般轻盈飘浮的真实猫毛丝（绝不是一团一团的实心圆点！）
+  function spawnFurWisps(x, y, count = 6) {
+    const c = C();
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        kind: 'hair',
+        x: x + (Math.random() - 0.5) * 32,
+        y: y + (Math.random() - 0.5) * 20,
+        vx: (Math.random() - 0.5) * 26,
+        vy: -12 - Math.random() * 14,
+        len: 10 + Math.random() * 9,
+        curve: (Math.random() - 0.5) * 9,
+        lw: 0.95 + Math.random() * 0.65,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 2.4,
+        swayPh: Math.random() * 6.28,
+        col: i % 2 === 0 ? c.furCol : c.furHi,
+        life: 1.35 + Math.random() * 0.5,
+        maxLife: 1.85,
+      });
+    }
+  }
+
+  function spawnSalmonCrumbs(x, y, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 28 + Math.random() * 58;
+      particles.push({
+        kind: 'shred', x: x + (Math.random() - 0.5) * 14, y: y - 4,
+        vx: Math.cos(a) * sp, vy: -32 - Math.random() * 44,
+        w: 2.8 + Math.random() * 2.5, h: 2.2 + Math.random() * 2,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10,
+        col: i % 2 === 0 ? '#E88B68' : '#FCD5B5', life: 0.72,
+      });
+    }
+  }
+
+  // ==================== 严格贴地零悬空抛物线跳跃引擎 ====================
+  function launchGroundedJump(landX, landY, peakH = 44, dur = 0.42) {
+    if (cat.jumping) return; // 严禁在空中二次起跳导致悬空！
+    const gx = clampGroundX(landX);
+    const gy = clampGroundY(landY);
+    cat.jumping = true;
+    cat.jumpStartX = cat.x;
+    cat.jumpStartY = clampGroundY(cat.y);
+    cat.jumpEndX = gx;
+    cat.jumpEndY = gy;
+    cat.targetX = gx;
+    cat.targetY = gy;
+    cat.jumpProg = 0;
+    cat.jumpDur = Math.max(0.28, Math.min(0.54, dur));
+    cat.jumpPeakH = Math.max(22, Math.min(58, peakH)); // 克制自然的真猫小跳高度，绝不飞天！
+    cat.facing = gx < cat.x - 10 ? -1 : (gx > cat.x + 10 ? 1 : cat.facing);
+    cat.squashX = 0.90; cat.squashY = 1.12;
+  }
+
+  function triggerPlayCatch(tx, ty, label = '扑抓成功!', opts = {}) {
+    const g = getStageGeo();
+    const gx = clampGroundX(tx);
+    const gy = clampGroundY(ty);
+    cat.facing = gx < cat.x - 10 ? -1 : 1;
+    if (!opts.noJump) {
+      launchGroundedJump(gx, gy, opts.peakH || 38, opts.dur || 0.38);
+    } else {
+      cat.targetX = gx; cat.targetY = gy;
+    }
+    setCatPose(opts.pose || 'pounce', opts.hold || 0.85);
+    stats.catches++; stats.bondXp += 14; recordToolUse(toolId);
+    speakMeow('play', null, 520);
+    spawnHeart(gx, gy - g.catBaseH * 0.72, '#FF6B93');
+    host && host.burst && host.burst(gx, gy - 36, '#FDE047', 12);
+    host && host.addScore && host.addScore(15, gx, gy - g.catBaseH * 0.82, `🐾 ${label}`, C().accent);
+    saveProgress();
+  }
+
+  function resetSceneForTool(nextTool) {
+    const g = getStageGeo();
+    toolId = nextTool;
+    cat.boxState = 'out'; cat.boxEnterProg = 1; cat.boxPeekY = 0; cat.boxTargetPeek = 0; cat.boxSwatT = 0;
+    cat.eatT = 0; cat.eatingTreat = null; cat.scratchStrokeCnt = 0;
+    cat.nuzzleT = 0; cat.nuzzleKind = '';
+    cat.jumping = false; cat.jumpY = 0;
+    cat.y = clampGroundY(cat.y);
+    wand.active = nextTool === 'feather';
+    fish.active = nextTool === 'fish'; fish.hugged = false; fish.held = false;
+    ball.active = nextTool === 'ball'; ball.aiming = false; ball.passCool = 0;
+    mouse.active = nextTool === 'mouse'; mouse.caught = false; mouse.runTimer = 0;
+    scratcher.active = nextTool === 'scratch'; scratcher.lounging = false; scratcher.meter = 0; scratcher.marks = [];
+    boxObj.active = nextTool === 'box';
+    treatBowl.active = nextTool === 'treats';
+    treats = [];
+
+    const showToolTip = (msg, dur) => {
+      if (host && host.setHint) {
+        cat.tipTimer = 0; cat.tipText = '';
+      } else {
+        showBubbleTip(msg, dur);
+      }
+    };
+
+    if (nextTool === 'feather') {
+      resetWandNodes(g.cx + 76, g.homeY - g.catBaseH * 1.05);
+      cat.targetX = g.cx - 24; cat.targetY = g.homeY;
+      setCatPose('crouch', 0.5);
+      showToolTip('甩动木杆会拉伸弹力绳！停一下让它小跳扑咬拔河~', 2.8);
+    } else if (nextTool === 'fish') {
+      fish.x = g.cx + 82; fish.y = g.homeY + 12; fish.vx = 0; fish.vy = 0; fish.rot = -0.1;
+      cat.targetX = g.cx - 32; cat.targetY = g.homeY; cat.facing = 1;
+      showToolTip('拖动猫薄荷小鱼靠近它，看它翻肚皮抱鱼踢后腿~', 2.6);
+    } else if (nextTool === 'ball') {
+      ball.x = g.cx; ball.y = g.floorBot + 12; ball.vx = 0; ball.vy = 0;
+      cat.targetX = g.cx; cat.targetY = g.floorTop + 14;
+      setCatPose('crouch', 0.6);
+      showToolTip('按住毛线球向后拉松手弹射，它会小跑追球拍回给你！', 2.8);
+    } else if (nextTool === 'mouse') {
+      mouse.x = g.minX + 24; mouse.y = g.homeY + 10;
+      mouse.dir = 1; mouse.vx = 132; mouse.vy = 0; mouse.runTimer = 4.6; mouse.caught = false;
+      cat.targetX = g.cx + 28; cat.targetY = g.homeY; cat.facing = -1;
+      setCatPose('crouch', 0.8);
+      cat.wiggleT = 0.55;
+      try { ASMR.catMouseSqueak(-0.4); } catch (_) {}
+      showToolTip('小老鼠跑起来啦！扑住后会抱在怀里蹭蹭，点地板再放一只', 2.9);
+    } else if (nextTool === 'scratch') {
+      scratcher.x = g.cx; scratcher.y = g.homeY + 12;
+      cat.targetX = scratcher.x - 18; cat.targetY = clampGroundY(scratcher.y - 16); cat.facing = 1;
+      setCatPose('stretch', 1.2); // 先来一个超可爱的伸懒腰动作准备磨爪！
+      showToolTip('在波浪猫抓板上来回滑动帮它磨爪，满槽会躺上去呼噜！', 2.9);
+    } else if (nextTool === 'brush') {
+      cat.targetX = g.cx; cat.targetY = g.homeY;
+      setCatPose('idle', 0.3);
+      showToolTip('顺着小猫背部轻梳，攒满浮毛搓出同款色毛毡球~', 2.6);
+    } else if (nextTool === 'box') {
+      boxObj.x = g.cx; boxObj.y = g.homeY + 14;
+      // 真实连贯「跳进快递箱」动画：先从纸箱旁助跑起跳，跃过箱沿落进箱膛里！
+      cat.x = Math.max(g.minX, boxObj.x - 95);
+      cat.y = clampGroundY(boxObj.y - 6);
+      cat.targetX = boxObj.x; cat.targetY = clampGroundY(boxObj.y - 8);
+      cat.facing = 1;
+      cat.boxState = 'jump_in'; cat.boxEnterProg = 0; cat.boxPeekY = 0.72; cat.boxTargetPeek = 0.78;
+      setCatPose('pounce', 0.65);
+      speakMeow('chirp', 0, 200);
+      showToolTip('咻！跳进快递纸箱里啦！点箱口探头拍手，点箱壁躲猫猫📦', 3.1);
+    } else if (nextTool === 'treats') {
+      treatBowl.x = Math.max(66, g.minX + 10); treatBowl.y = g.homeY + 18;
+      cat.targetX = g.cx + 18; cat.targetY = g.homeY;
+      showToolTip('轻点地毯撒下冻干三文鱼，吃完还会乖乖舔爪洗脸~', 2.7);
+    } else {
+      cat.targetX = g.cx; cat.targetY = g.homeY;
+      setCatPose('idle', 0.3);
+      showBubbleTip(C().greetLine, 2.7);
+    }
+
+    host && host.setHint && host.setHint(T().hint);
+    host && host.refreshUI && host.refreshUI();
+  }
+
+  function unlockCatViaAd(targetIdx) {
+    const target = CATS[targetIdx];
+    if (!target) return;
+    const grant = () => {
+      unlockedCats[target.id] = true;
+      catIdx = targetIdx;
+      saveProgress(true);
+      const g = getStageGeo();
+      try { ASMR.giftFanfare(0); } catch (_) {}
+      speakMeow('happy', 0, 0);
+      host && host.burst && host.burst(g.cx, g.homeY - g.catBaseH * 0.45, target.eyeCol, 28);
+      host && host.toast && host.toast(`✨ 已永久领养「${target.name}（${target.breed}）」！`, 2400);
+      showBubbleTip(target.greetLine, 2.8);
+      host && host.refreshUI && host.refreshUI();
+    };
+    if (host && typeof host.showRewardAd === 'function') {
+      host.showRewardAd({
+        title: `永久领养「${target.name} · ${target.breed}」`,
+        rewardName: `解锁 ${target.name} 随时切换互动`,
+        onReward: grant,
+      });
+    } else if (typeof PopGrowth !== 'undefined' && PopGrowth.showRewardAd) {
+      PopGrowth.showRewardAd({
+        title: `永久领养「${target.name} · ${target.breed}」`,
+        rewardName: `解锁 ${target.name} 随时切换互动`,
+        onReward: grant,
+        onToast: host && host.toast,
+      });
+    } else {
+      grant();
+    }
+  }
+
+  function init(h) {
+    host = h;
+    loadSave();
+    preloadAll();
+    const g = getStageGeo();
+    cat.x = g.cx; cat.y = g.homeY; cat.targetX = g.cx; cat.targetY = g.homeY;
+    initAmbientMotes();
+    resetSceneForTool('pet');
+    setTimeout(() => { try { speakMeow('greet', 0, 0); } catch (_) {} }, 260);
+  }
+
+  function resize(w, h) {
+    W = w; H = h;
+    const g = getStageGeo();
+    cat.x = clampGroundX(cat.x || g.cx);
+    cat.y = clampGroundY(cat.y || g.homeY);
+    if (boxObj.active) { boxObj.x = g.cx; boxObj.y = g.homeY + 14; cat.targetX = boxObj.x; cat.targetY = clampGroundY(boxObj.y - 8); }
+    else if (scratcher.active) { scratcher.x = g.cx; scratcher.y = g.homeY + 12; cat.targetX = scratcher.x - 16; cat.targetY = clampGroundY(scratcher.y - 16); }
+    else { cat.targetX = g.cx; cat.targetY = g.homeY; }
+    if (ambientMotes.length === 0) initAmbientMotes();
+  }
+
+  function isOnCat(x, y, pad = 28) {
+    const g = getStageGeo();
+    const cw = g.catBaseH * 0.85, ch = g.catBaseH;
+    return Math.abs(x - cat.x) <= cw * 0.55 + pad && y >= cat.y - ch - pad * 0.6 && y <= cat.y + pad * 0.7;
+  }
+
+  function isOnCatHead(x, y) {
+    const g = getStageGeo();
+    const headY = cat.y - g.catBaseH * 0.66;
+    return Math.hypot(x - cat.x, y - headY) < g.catBaseH * 0.34;
+  }
+
+  function hitRect(r, x, y) {
+    return !!(r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+  }
+
+  function onDown(x, y) {
+    if (showReport) {
+      showReport = false;
+      try { ASMR.ratchetTick(0, 0); } catch (_) {}
+      return;
+    }
+    // 顶部功能胶囊点击：切换猫咪名片 / 切换 3 套室内外场景 / 切换日光月夜 / 陪玩纪念卡
+    if (hitRect(reportBtnRect, x, y)) {
+      showReport = true;
+      try { ASMR.chime(0.2); } catch (_) {}
+      return;
+    }
+    if (toolId === 'pet' && hitRect(handBtnRect, x, y)) {
+      petHandStyle = petHandStyle === 'paw' ? 'hand' : 'paw';
+      saveProgress(true);
+      try { ASMR.pop(1.2, 0, false); } catch (_) {}
+      showBubbleTip(petHandStyle === 'paw' ? '🐾 已切换：毛茸茸白粉猫爪手套~' : '🤚 已切换：温柔白嫩少女手~', 2.2);
+      return;
+    }
+    if (hitRect(sceneBtnRect, x, y)) {
+      sceneIdx = (sceneIdx + 1) % SCENES.length;
+      const g = getStageGeo();
+      cat.y = clampGroundY(g.homeY); cat.targetY = g.homeY;
+      if (boxObj.active) boxObj.y = g.homeY + 14;
+      if (scratcher.active) scratcher.y = g.homeY + 12;
+      saveProgress(true);
+      try { ASMR.chime(0); } catch (_) {}
+      showBubbleTip(`已切换场景：${S().name} ✨`, 2.2);
+      return;
+    }
+    if (hitRect(moonBtnRect, x, y)) {
+      moonlight = !moonlight;
+      saveProgress(true);
+      try { ASMR.chime(moonlight ? -0.3 : 0.3); } catch (_) {}
+      showBubbleTip(moonlight ? '🌙 月夜模式开启 · 晚风伴呼噜最助眠~' : '☀️ 午后阳光回归 · 暖洋洋晒毛啦~', 2.4);
+      return;
+    }
+    if (hitRect(catPillRect, x, y)) {
+      onAction('catSwitch', (catIdx + 1) % CATS.length);
+      return;
+    }
+
+    ptrDown = true; ptrX = x; ptrY = y; prevPtrX = x; prevPtrY = y; ptrSpeed = 0; ptrStillT = 0;
+    cat.idleAutoTimer = 5.5;
+    const g = getStageGeo();
+    const pan = Math.max(-0.7, Math.min(0.7, (x / W) * 2 - 1));
+
+    if (toolId === 'pet') {
+      petHand.tx = x; petHand.ty = y;
+      if (isOnCat(x, y, 40)) {
+        cat.squashX = 1.07; cat.squashY = 0.93;
+        cat.petPress = 1.0;
+        cat.petNormY = Math.max(0.08, Math.min(0.85, (y - (cat.y - g.catBaseH)) / Math.max(1, g.catBaseH)));
+        stats.pets++; stats.bondXp += 6; recordToolUse('pet');
+        if (isOnCatHead(x, y)) {
+          // 轻拍大脑袋随机触发「歪头杀」「企鹅站」或「舒服踩奶」+ 猫语撒娇！
+          const headPoses = ['tilt', 'knead', 'sit_tall', 'bliss'];
+          const pickPose = headPoses[stats.pets % headPoses.length];
+          setCatPose(pickPose, 1.85);
+          speakMeow(pickPose === 'sit_tall' ? 'greet' : 'chirp', pan, 520);
+          try { ASMR.catPurr(0.72, pan, C().voice); } catch (_) {}
+          spawnHeart(x, y - 18);
+          const lbl = pickPose === 'tilt' ? '歪头杀卖萌喵~ ❤️' : (pickPose === 'knead' ? '舒服踩奶中~ ❤️' : (pickPose === 'sit_tall' ? '企鹅站求摸摸~ ✨' : '撒娇喵喵~ ❤️'));
+          host && host.addScore && host.addScore(6, x, y - 28, lbl, '#FF6B93');
+        } else {
+          const bodyPose = cat.purrHeat > 0.68 ? 'belly' : (stats.pets % 2 === 0 ? 'knead' : 'bliss');
+          setCatPose(bodyPose, 1.65);
+          speakMeow(bodyPose === 'belly' ? 'happy' : 'chirp', pan, 900);
+          try { ASMR.catPurr(0.78, pan, C().voice); } catch (_) {}
+          spawnHeart(x, y - 14);
+          spawnPurrRing(cat.x, cat.y - g.catBaseH * 0.48);
+          host && host.addScore && host.addScore(6, x, y - 26, bodyPose === 'belly' ? '翻肚皮求摸摸~ ❤️' : (bodyPose === 'knead' ? '软爪踩奶中~ ❤️' : '丝绒呼噜~ ❤️'), '#FF6B93');
+        }
+      } else {
+        // 轻点地毯召唤小猫小碎步走过来（严禁走出地毯边界！）
+        cat.targetX = clampGroundX(x);
+        cat.targetY = clampGroundY(y);
+        cat.facing = cat.targetX < cat.x ? -1 : 1;
+        setCatPose('walk', 0.8);
+        speakMeow('greet', pan, 450);
+      }
+    } else if (toolId === 'feather') {
+      wand.active = true; wand.handleX = x; wand.handleY = y;
+      try { ASMR.catBellJingle(0.65, pan); } catch (_) {}
+    } else if (toolId === 'fish') {
+      fish.held = true; fish.hugged = false; cat.nuzzleT = 0; cat.nuzzleKind = '';
+      fish.x = x; fish.y = y; fish.vx = 0; fish.vy = 0;
+      try { ASMR.squish(0.45, pan); } catch (_) {}
+    } else if (toolId === 'ball') {
+      if (Math.hypot(x - ball.x, y - ball.y) < 82) {
+        ball.aiming = true; ball.pullX = x; ball.pullY = y;
+      } else {
+        ball.x = clampGroundX(x); ball.y = clampGroundY(y);
+        ball.vx = 0; ball.vy = 0; ball.aiming = true; ball.pullX = x; ball.pullY = y;
+      }
+    } else if (toolId === 'mouse') {
+      mouse.active = true; mouse.caught = false; cat.nuzzleT = 0; cat.nuzzleKind = '';
+      mouse.x = clampGroundX(x); mouse.y = clampGroundY(y);
+      mouse.dir = mouse.x < g.cx ? 1 : -1;
+      mouse.vx = mouse.dir * (135 + Math.random() * 42);
+      mouse.vy = (Math.random() - 0.5) * 32;
+      mouse.runTimer = 5.0;
+      setCatPose('crouch', 0.9);
+      cat.wiggleT = 0.55;
+      try { ASMR.catMouseSqueak(pan); } catch (_) {}
+      recordToolUse('mouse');
+    } else if (toolId === 'scratch') {
+      if (scratcher.lounging) {
+        if (isOnCat(x, y, 42)) {
+          try { ASMR.catPurr(0.85, pan, C().voice); } catch (_) {}
+          spawnHeart(x, y - 16);
+          speakMeow('chirp', pan, 900);
+          host && host.addScore && host.addScore(8, x, y - 34, '猫抓床打盹真香~ 💤', '#D97706');
+          return;
+        }
+        scratcher.lounging = false; scratcher.meter = 0; scratcher.marks = [];
+      }
+      performScratchStroke(x, y, 0.85, pan);
+    } else if (toolId === 'brush') {
+      if (isOnCat(x, y, 44)) {
+        try { ASMR.catBrushFur(0.75, pan); } catch (_) {}
+        setCatPose('bliss', 1.2);
+      }
+    } else if (toolId === 'box') {
+      const boxTopY = boxObj.y - 115;
+      const inOpening = Math.abs(x - boxObj.x) < 95 && y < boxObj.y - 45 && y > boxTopY - 85;
+      const onBoxBody = Math.abs(x - boxObj.x) < 120 && y >= boxObj.y - 55 && y <= boxObj.y + 45;
+      boxObj.shake = 0.95; boxObj.flapBounce = 1.0;
+      stats.bondXp += 10; recordToolUse('box');
+      if (inOpening && cat.boxState !== 'hide') {
+        if (cat.boxState === 'peek' && Math.hypot(x - boxObj.x, y - (boxObj.y - 118)) < 52) {
+          cat.boxState = 'nap'; cat.boxTargetPeek = 1.12;
+          setCatPose('bliss', 2.6);
+          try { ASMR.catPurr(0.8, pan, C().voice); } catch (_) {}
+          spawnHeart(boxObj.x, boxObj.y - 125, '#FF6B93');
+          showBubbleTip('在纸箱里眯眼打盹啦~ 再点箱壁叫它探头玩📦', 2.4);
+          host && host.addScore && host.addScore(10, boxObj.x, boxObj.y - 140, '箱中打盹呼噜~ 💤', '#D97706');
+        } else {
+          cat.boxState = 'peek'; cat.boxTargetPeek = 1.08; cat.boxSwatT = 0.55;
+          setCatPose('pounce', 0.85);
+          try { ASMR.catBoxRustle(pan); } catch (_) {}
+          speakMeow('play', pan, 350);
+          spawnHeart(boxObj.x, boxObj.y - 145, '#F59E0B');
+          host && host.addScore && host.addScore(12, boxObj.x, boxObj.y - 155, '纸箱探头拍爪喵！📦', '#D97706');
+        }
+      } else if (onBoxBody) {
+        if (cat.boxState === 'hide') {
+          cat.boxState = 'peek'; cat.boxTargetPeek = 1.05; cat.boxSwatT = 0.45;
+          setCatPose('idle', 0.8);
+          try { ASMR.catBoxRustle(pan); } catch (_) {}
+          speakMeow('chirp', pan, 300);
+          spawnHeart(boxObj.x, boxObj.y - 135, '#F59E0B');
+          host && host.addScore && host.addScore(10, boxObj.x, boxObj.y - 145, '咻！探出大圆脸~ 📦', '#D97706');
+        } else {
+          cat.boxState = 'hide'; cat.boxTargetPeek = 0.42;
+          setCatPose('crouch', 1.4);
+          try { ASMR.catBoxRustle(pan); } catch (_) {}
+          showBubbleTip('藏进箱底啦！快敲敲箱子叫它探头~', 2.2);
+        }
+      } else {
+        cat.boxState = 'peek'; cat.boxTargetPeek = 0.88;
+        cat.facing = x < boxObj.x ? -1 : 1;
+        setCatPose('idle', 0.7);
+        try { ASMR.catBoxRustle(pan); } catch (_) {}
+        speakMeow('greet', pan, 450);
+      }
+    } else if (toolId === 'treats') {
+      const tx = clampGroundX(x), ty = clampGroundY(y);
+      for (let i = 0; i < 3; i++) {
+        treats.push({
+          x: clampGroundX(tx + (Math.random() - 0.5) * 42),
+          y: clampGroundY(ty + (Math.random() - 0.5) * 18),
+          z: 56 + Math.random() * 32, vz: -125 - Math.random() * 52,
+          rot: Math.random() * 6.28, eaten: false,
+        });
+      }
+      if (treats.length > 12) treats.splice(0, treats.length - 12);
+      try { ASMR.pop(1.3, pan, false); } catch (_) {}
+      recordToolUse('treats');
+    }
+  }
+
+  function performScratchStroke(x, y, intensity, pan, isVertical = false) {
+    scratcher.shake = Math.min(1, scratcher.shake + 0.45);
+    cat.scratchStrokeCnt++;
+    // 3 种真实猫抓动态轮番切换：① 横趴波浪抓板伸懒腰 ② 站立双爪竖抓剑麻柱 ③ 侧躺撒娇抱住猫抓柱蹭蹭！
+    const mod = cat.scratchStrokeCnt % 4;
+    const mode = isVertical ? 'upright' : (mod === 2 ? 'hug_post' : (mod === 0 ? 'upright' : 'horiz'));
+    cat.scratchMode = mode;
+    if (mode === 'hug_post') {
+      cat.targetX = scratcher.x - 6;
+      cat.targetY = clampGroundY(scratcher.y + 4);
+      cat.facing = 1;
+      setCatPose('hug_post', 2.2);
+      cat.leanX = 4; cat.squashX = 1.03; cat.squashY = 0.97;
+      speakMeow('chirp', pan, 650);
+    } else if (mode === 'upright') {
+      cat.targetX = scratcher.x - 34;
+      cat.targetY = clampGroundY(scratcher.y - 12);
+      cat.facing = 1;
+      setCatPose('pounce', 0.65);
+      cat.leanX = 8; cat.squashX = 0.92; cat.squashY = 1.07;
+    } else {
+      cat.targetX = scratcher.x - 14;
+      cat.targetY = clampGroundY(scratcher.y - 16);
+      cat.facing = 1;
+      setCatPose('stretch', 0.65);
+      cat.leanX = (cat.scratchStrokeCnt % 2 === 0) ? 10 : -4;
+      cat.squashX = 1.06; cat.squashY = 0.94;
+    }
+    stats.scratches++; stats.bondXp += 6; recordToolUse('scratch');
+    try { ASMR.catScratchCardboard(intensity, pan); } catch (_) {}
+    const mx = Math.max(-68, Math.min(68, x - scratcher.x));
+    const my = Math.max(-24, Math.min(16, y - (scratcher.y - 24)));
+    scratcher.marks.push({ x: mx, y: my, len: 18 + Math.random() * 14, ang: mode !== 'horiz' ? -1.15 : (-0.25 + (Math.random() - 0.5) * 0.2) });
+    if (scratcher.marks.length > 26) scratcher.marks.shift();
+    spawnCardboardShreds(scratcher.x + mx * 0.6, scratcher.y - 26, 7);
+    scratcher.meter = Math.min(1, scratcher.meter + 0.14);
+    if (scratcher.meter >= 1 && !scratcher.lounging) {
+      scratcher.lounging = true;
+      cat.nuzzleKind = 'scratch_nap'; cat.nuzzleT = 5.0;
+      cat.targetX = scratcher.x + 2; cat.targetY = clampGroundY(scratcher.y - 14);
+      setCatPose('bliss', 5.0);
+      speakMeow('happy', pan, 200);
+      try { ASMR.catPurr(0.85, pan, C().voice); } catch (_) {}
+      spawnHeart(scratcher.x, scratcher.y - 88, '#F59E0B');
+      host && host.burst && host.burst(scratcher.x, scratcher.y - 45, '#FDE047', 22);
+      host && host.addScore && host.addScore(25, scratcher.x, scratcher.y - 98, '磨爪超满足 · 躺床呼噜！✨', '#D97706');
+      showBubbleTip('磨完爪超舒爽，直接躺进波浪抓板打盹啦~ 💤', 3.0);
+      saveProgress();
+    } else {
+      const scoreTxt = mode === 'hug_post' ? '抱住猫抓柱撒娇~ 🐾' : (mode === 'upright' ? '站立竖抓好爽~ 🐾' : '横趴沙沙磨爪~ 🐾');
+      host && host.addScore && host.addScore(6, scratcher.x + mx * 0.5, scratcher.y - 68, scoreTxt, '#B45309');
+    }
+  }
+
+  function onMove(x, y) {
+    if (!ptrDown) return;
+    const dx = x - prevPtrX, dy = y - prevPtrY;
+    const dist = Math.hypot(dx, dy);
+    ptrSpeed = ptrSpeed * 0.62 + dist * 0.38;
+    prevPtrX = x; prevPtrY = y; ptrX = x; ptrY = y;
+    if (dist > 3.5) ptrStillT = 0;
+
+    const now = performance.now();
+    const g = getStageGeo();
+    const pan = Math.max(-0.7, Math.min(0.7, (x / W) * 2 - 1));
+
+    if (toolId === 'pet') {
+      petHand.tx = x; petHand.ty = y;
+      petHand.strokeDx = petHand.strokeDx * 0.72 + dx * 0.28;
+      if (isOnCat(x, y, 44) && dist > 1.8) {
+        cat.petStrokeAcc += dist;
+        cat.purrHeat = Math.min(1, cat.purrHeat + dist * 0.0085);
+        cat.petPress = 1.0;
+        cat.petWarpX = Math.max(-18, Math.min(18, cat.petWarpX * 0.65 + dx * 0.85));
+        cat.petWarpY = Math.max(-10, Math.min(12, cat.petWarpY * 0.65 + dy * 0.55));
+        cat.petNormY = Math.max(0.06, Math.min(0.88, (y - (cat.y - g.catBaseH)) / Math.max(1, g.catBaseH)));
+        cat.leanX = Math.max(-14, Math.min(14, (x - cat.x) * 0.14));
+        cat.squashX = 1.045; cat.squashY = 0.955;
+        // 持续顺手抚摸升温阶梯：软爪踩奶 -> 闭眼呼噜 -> 极度享受翻肚皮求摸！
+        const petPose = cat.purrHeat > 0.72 ? 'belly' : (cat.purrHeat < 0.34 ? 'knead' : 'bliss');
+        setCatPose(petPose, 1.65);
+        if (now - lastPurrT > 640) {
+          lastPurrT = now;
+          try { ASMR.catPurr(0.65 + cat.purrHeat * 0.3, pan, C().voice); } catch (_) {}
+          spawnPurrRing(cat.x, cat.y - g.catBaseH * 0.46);
+        }
+        if (now - lastHeartT > 280) {
+          lastHeartT = now;
+          spawnHeart(x, y - 14);
+          stats.pets++; stats.bondXp += 4; recordToolUse('pet');
+          if (cat.petStrokeAcc > 260) {
+            cat.petStrokeAcc = 0;
+            speakMeow(cat.purrHeat > 0.74 ? 'happy' : 'chirp', pan, 3200, true);
+            const msg = cat.purrHeat > 0.74 ? '舒服翻肚皮啦 +10 ❤️' : '柔毛呼噜 +8 ❤️';
+            host && host.addScore && host.addScore(cat.purrHeat > 0.74 ? 10 : 8, cat.x, cat.y - g.catBaseH * 0.78, msg, '#FF6B93');
+          }
+        }
+      }
+    } else if (toolId === 'feather') {
+      wand.handleX = x; wand.handleY = y;
+      if (dist > 9 && now - lastSfxT > 180) {
+        lastSfxT = now;
+        try { ASMR.catBellJingle(Math.min(1, dist / 24), pan); } catch (_) {}
+      }
+      if (dist > 22 && now - wand.lastTwangT > 340) {
+        wand.lastTwangT = now;
+        try { ASMR.catElasticTwang(Math.min(1, dist / 34), pan); } catch (_) {}
+      }
+      const tip = wand.nodes[wand.nodes.length - 1];
+      if (tip && wand.snatchedT <= 0 && !cat.jumping) {
+        cat.facing = tip.x < cat.x - 10 ? -1 : 1;
+        if (tip.y < cat.y - g.catBaseH * 0.96 && Math.abs(tip.x - cat.x) < 130) {
+          setCatPose('pounce', 0.35);
+        } else if (tip.y < cat.y - g.catBaseH * 0.72 && Math.abs(tip.x - cat.x) < 150) {
+          setCatPose('sit_tall', 0.45);
+        } else {
+          setCatPose('crouch', 0.55);
+        }
+      }
+    } else if (toolId === 'fish' && fish.held) {
+      fish.vx = dx * 16; fish.vy = dy * 16;
+      fish.x = x; fish.y = y;
+      fish.rot = Math.max(-0.5, Math.min(0.5, dx * 0.03));
+      if (!cat.jumping && cat.pose !== 'pounce') {
+        setCatPose('crouch', 0.55);
+        cat.facing = fish.x < cat.x - 10 ? -1 : 1;
+      }
+    } else if (toolId === 'ball' && ball.aiming) {
+      ball.pullX = x; ball.pullY = y;
+      setCatPose('crouch', 0.5);
+    } else if (toolId === 'scratch' && !scratcher.lounging && dist > 4) {
+      if (now - lastScratchT > 175) {
+        lastScratchT = now;
+        performScratchStroke(x, y, Math.min(1, dist / 16), pan, Math.abs(dy) > Math.abs(dx) * 1.25);
+      }
+    } else if (toolId === 'brush' && isOnCat(x, y, 48) && dist > 2.5) {
+      cat.leanX = Math.max(-12, Math.min(12, dx * 0.9));
+      cat.petPress = 0.7;
+      cat.petWarpX = Math.max(-14, Math.min(14, dx * 0.7));
+      cat.petNormY = Math.max(0.12, Math.min(0.82, (y - (cat.y - g.catBaseH)) / Math.max(1, g.catBaseH)));
+      cat.squashX = 1.05; cat.squashY = 0.95;
+      cat.brushProg += dist * 0.0022;
+      setCatPose('bliss', 1.25);
+      if (now - lastBrushT > 220) {
+        lastBrushT = now;
+        try { ASMR.catBrushFur(Math.min(1, dist / 18), pan); } catch (_) {}
+        spawnFurWisps(x, y, 4);
+      }
+      if (now - lastPurrT > 920) {
+        lastPurrT = now;
+        try { ASMR.catPurr(0.58, pan, C().voice); } catch (_) {}
+      }
+      if (cat.brushProg >= 1.0) {
+        cat.brushProg = 0;
+        stats.furBalls++; stats.bondXp += 18; recordToolUse('brush');
+        const c = C();
+        const piles = getCurFurPiles();
+        const nestX = W - 46, nestY = g.floorBot + 8;
+        const idx = piles.length % 5;
+        piles.push({
+          x: nestX - idx * 14 + (Math.random() - 0.5) * 4,
+          y: nestY - (idx % 2) * 8,
+          r: 13 + Math.min(4, piles.length * 0.5),
+          col: c.furCol, hi: c.furHi, bounce: 1.0, seed: Math.floor(Math.random() * 9999) + idx * 137,
+        });
+        if (piles.length > 5) piles.shift();
+        try { ASMR.pop(1.15, pan, false); } catch (_) {}
+        speakMeow('happy', pan, 300);
+        host && host.burst && host.burst(cat.x, cat.y - g.catBaseH * 0.5, c.furHi, 16);
+        host && host.addScore && host.addScore(20, cat.x, cat.y - g.catBaseH * 0.85, `🧶 搓出软萌毛毡球 ×${stats.furBalls}!`, C().accent);
+        saveProgress();
+      }
+    }
+  }
+
+  function onUp() {
+    if (!ptrDown) return;
+    ptrDown = false;
+    if (toolId === 'fish' && fish.held) {
+      fish.held = false;
+      fish.vx = Math.max(-280, Math.min(280, fish.vx));
+      fish.vy = Math.max(-190, Math.min(190, fish.vy));
+    } else if (toolId === 'ball' && ball.aiming) {
+      ball.aiming = false;
+      const dx = ball.x - ball.pullX, dy = ball.y - ball.pullY;
+      if (Math.hypot(dx, dy) > 14) {
+        ball.vx = Math.max(-500, Math.min(500, dx * 4.2));
+        ball.vy = Math.max(-360, Math.min(360, dy * 3.6));
+        try { ASMR.slingshotRelease(0.8, 0); } catch (_) {}
+        recordToolUse('ball');
+      } else {
+        ball.vx = (Math.random() < 0.5 ? -1 : 1) * 240;
+        ball.vy = -130;
+      }
+    }
+    if (cat.boxState === 'out' && cat.nuzzleT <= 0 && !scratcher.lounging) {
+      cat.targetX = clampGroundX(cat.targetX);
+      cat.targetY = clampGroundY(cat.targetY);
+    }
+  }
+
+  function update(dt) {
+    const step = Math.min(0.05, dt || 0.016);
+    envTime += step;
+    stats.playSec += step;
+    moonBlend += ((moonlight ? 1 : 0) - moonBlend) * Math.min(1, step * 4.5);
+    const g = getStageGeo();
+
+    // 真人抚摸手平滑跟手与进退场
+    const showHand = toolId === 'pet' && ptrDown && isOnCat(ptrX, ptrY, 72);
+    petHand.visible += ((showHand ? 1 : 0) - petHand.visible) * Math.min(1, step * 11);
+    petHand.press += (((showHand && isOnCat(ptrX, ptrY, 44)) ? 1 : 0) - petHand.press) * Math.min(1, step * 13);
+    petHand.x += (petHand.tx - petHand.x) * Math.min(1, step * 20);
+    petHand.y += (petHand.ty - petHand.y) * Math.min(1, step * 20);
+    petHand.strokeDx *= Math.pow(0.06, step);
+
+    // 柔体形变弹性回位
+    cat.petPress = Math.max(0, cat.petPress - step * 3.2);
+    cat.petWarpX *= Math.pow(0.04, step);
+    cat.petWarpY *= Math.pow(0.04, step);
+
+    // 1. 活体呼吸 & 弹性还原 & 姿态平滑过渡
+    cat.breathPh += step * (cat.pose === 'bliss' || cat.pose === 'belly' ? 2.0 : 3.1);
+    cat.squashX += (1 - cat.squashX) * Math.min(1, step * 10);
+    cat.squashY += (1 - cat.squashY) * Math.min(1, step * 10);
+    cat.leanX += (0 - cat.leanX) * Math.min(1, step * 7);
+    cat.leanY += (0 - cat.leanY) * Math.min(1, step * 7);
+    cat.purrHeat = Math.max(0, cat.purrHeat - step * 0.18);
+    if (cat.wiggleT > 0) cat.wiggleT = Math.max(0, cat.wiggleT - step);
+    if (cat.boxSwatT > 0) cat.boxSwatT = Math.max(0, cat.boxSwatT - step);
+    if (cat.tipTimer > 0) cat.tipTimer = Math.max(0, cat.tipTimer - step);
+    if (cat.speechTimer > 0) cat.speechTimer = Math.max(0, cat.speechTimer - step);
+
+    if (cat.poseBlend < 1) cat.poseBlend = Math.min(1, cat.poseBlend + step * 6.2);
+    if (cat.poseHold > 0) {
+      cat.poseHold -= step;
+      if (cat.poseHold <= 0 && !ptrDown && cat.nuzzleT <= 0 && cat.boxState === 'out' && !scratcher.lounging && !cat.jumping) {
+        setCatPose('idle', 0);
+      }
+    }
+
+    // 自主生动生活行为（待机一会儿会自己歪头杀、企鹅站、原地踩奶、伸大懒腰、舔爪洗脸或乖乖闭眼小憩，偶尔轻叫一声绝不吵闹！）
+    if (!ptrDown && !cat.jumping && cat.nuzzleT <= 0 && cat.boxState === 'out' && !scratcher.lounging && cat.pose === 'idle' && treats.length === 0) {
+      cat.idleAutoTimer -= step;
+      if (cat.idleAutoTimer <= 0) {
+        cat.idleAutoTimer = 9.0 + Math.random() * 5.0;
+        const pool = [
+          ['tilt',     2.6, 'chirp'],
+          ['sit_tall', 2.6, 'greet'],
+          ['knead',    2.8, 'happy'],
+          ['groom',    2.8, 'chirp'],
+          ['stretch',  2.5, 'greet'],
+          ['bliss',    3.0, 'happy'],
+        ];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        setCatPose(pick[0], pick[1]);
+        if (Math.random() < 0.45) speakMeow(pick[2], null, 4000, true);
+      }
+    }
+
+    // 抱玩/蹭脸状态（翻肚皮抱小鱼 / 抱老鼠蹭脸 / 躺抓板打盹）
+    if (cat.nuzzleT > 0) {
+      cat.nuzzleT -= step;
+      cat.tiltAng = Math.sin(envTime * 5.0) * 0.048;
+      if (cat.nuzzleKind === 'mouse' && mouse.caught) {
+        mouse.x = cat.x + cat.facing * 26 + Math.sin(envTime * 6.5) * 3;
+        mouse.y = cat.y + 4 + Math.cos(envTime * 6.5) * 2;
+        if (Math.random() < step * 1.4) spawnHeart(cat.x, cat.y - g.catBaseH * 0.60, '#FF85A1');
+      } else if (cat.nuzzleKind === 'fish' && fish.hugged) {
+        fish.x = cat.x + cat.facing * 18;
+        fish.y = cat.y - 26 + Math.sin(envTime * 9.0) * 4;
+        fish.rot = Math.sin(envTime * 9.0) * 0.22;
+        if (Math.random() < step * 1.5) spawnHeart(cat.x, cat.y - g.catBaseH * 0.60, '#FF85A1');
+      } else if (cat.nuzzleKind === 'scratch_nap' && scratcher.lounging) {
+        if (Math.random() < step * 1.0) spawnHeart(scratcher.x, scratcher.y - 76, '#F59E0B');
+      }
+      if (cat.nuzzleT <= 0) {
+        cat.tiltAng = 0;
+        if (cat.nuzzleKind === 'fish') fish.hugged = false;
+        cat.nuzzleKind = '';
+      }
+    } else {
+      cat.tiltAng += (0 - cat.tiltAng) * Math.min(1, step * 8);
+    }
+
+    // 严格贴地抛物线跳跃更新（起跳点 & 落地点 100% 锁在地毯平面，绝不悬空！）
+    if (cat.jumping) {
+      cat.jumpProg = Math.min(1, cat.jumpProg + step / cat.jumpDur);
+      const t = cat.jumpProg;
+      const ease = t < 0.5 ? (2 * t * t) : (1 - Math.pow(-2 * t + 2, 2) * 0.5);
+      cat.x = cat.jumpStartX + (cat.jumpEndX - cat.jumpStartX) * ease;
+      cat.y = cat.jumpStartY + (cat.jumpEndY - cat.jumpStartY) * ease;
+      // 完美抛物线高度：t=0 与 t=1 严格为 0 贴地！
+      cat.jumpY = -4 * cat.jumpPeakH * t * (1 - t);
+      if (cat.jumpProg >= 1) {
+        cat.jumping = false;
+        cat.jumpY = 0;
+        cat.x = cat.jumpEndX;
+        cat.y = clampGroundY(cat.jumpEndY);
+        cat.squashX = 1.13; cat.squashY = 0.86;
+      }
+    } else if (cat.boxState === 'out' && !scratcher.lounging) {
+      // 贴地小碎步行走（移动时自动切换真实 walk 迈步姿态，不再坐着平移！）
+      cat.targetX = clampGroundX(cat.targetX);
+      cat.targetY = clampGroundY(cat.targetY);
+      const dxCat = cat.targetX - cat.x, dyCat = cat.targetY - cat.y;
+      const distCat = Math.hypot(dxCat, dyCat);
+      if (distCat > 5) {
+        cat.walkPh += step * 11;
+        const spd = Math.min(distCat * 4.6, 210);
+        cat.x += (dxCat / distCat) * spd * step;
+        cat.y = clampGroundY(cat.y + (dyCat / distCat) * spd * step);
+        if (Math.abs(dxCat) > 6) cat.facing = dxCat < 0 ? -1 : 1;
+        if (cat.nuzzleT <= 0 && cat.eatT <= 0 && !scratcher.active && cat.pose !== 'crouch' && cat.pose !== 'pounce' && cat.pose !== 'hug_post' && cat.pose !== 'stretch' && cat.pose !== 'eat') {
+          setCatPose('walk', 0.25);
+        }
+      } else {
+        cat.y = clampGroundY(cat.y);
+      }
+    }
+
+    if (boxObj.active) {
+      if (cat.boxState === 'jump_in') {
+        cat.boxEnterProg = Math.min(1, cat.boxEnterProg + step * 1.85);
+        if (cat.boxEnterProg >= 1) {
+          cat.boxState = 'peek';
+          cat.boxPeekY = 0.78;
+          cat.boxTargetPeek = 0.78;
+          cat.x = boxObj.x; cat.y = clampGroundY(boxObj.y - 8);
+          boxObj.shake = 0.95; boxObj.flapBounce = 1.0;
+          setCatPose('idle', 0.8);
+          try { ASMR.catBoxRustle(0); } catch (_) {}
+          spawnHeart(boxObj.x, boxObj.y - 125, '#F59E0B');
+        }
+      } else {
+        cat.boxPeekY += (cat.boxTargetPeek - cat.boxPeekY) * Math.min(1, step * 8.5);
+      }
+      boxObj.shake = Math.max(0, boxObj.shake - step * 3.2);
+      boxObj.flapBounce = Math.max(0, boxObj.flapBounce - step * 3.6);
+    }
+
+    // 2. 弹性拉伸绳逗猫棒 Verlet 物理
+    if (wand.active) {
+      if (!wand.nodes.length) resetWandNodes(g.cx + 76, g.homeY - g.catBaseH * 1.05);
+      if (!ptrDown) {
+        wand.handleX += ((g.cx + 88 + Math.sin(envTime * 1.4) * 32) - wand.handleX) * Math.min(1, step * 3.5);
+        wand.handleY += ((g.homeY - g.catBaseH * 1.08 + Math.cos(envTime * 1.9) * 14) - wand.handleY) * Math.min(1, step * 3.5);
+      } else {
+        ptrStillT += step;
+      }
+
+      const rodTipX = wand.handleX - 66, rodTipY = wand.handleY + 26;
+      wand.nodes[0].x = rodTipX; wand.nodes[0].y = rodTipY;
+      wand.nodes[0].ox = rodTipX; wand.nodes[0].oy = rodTipY;
+
+      const grav = 680 * step * step;
+      for (let i = 1; i < wand.nodes.length; i++) {
+        const n = wand.nodes[i];
+        const vx = (n.x - n.ox) * 0.94, vy = (n.y - n.oy) * 0.94;
+        n.ox = n.x; n.oy = n.y;
+        n.x += vx; n.y += vy + grav * (i === wand.nodes.length - 1 ? 1.55 : 0.9);
+      }
+
+      const tip = wand.nodes[wand.nodes.length - 1];
+      if (wand.snatchedT > 0) {
+        wand.snatchedT -= step;
+        tip.x = cat.x + cat.facing * 30 + Math.sin(envTime * 16) * 4;
+        tip.y = cat.y + cat.jumpY - g.catBaseH * 0.62 + Math.cos(envTime * 16) * 3;
+        cat.leanX = Math.max(-15, Math.min(15, (rodTipX - tip.x) * 0.08));
+      }
+
+      const restTotal = wand.restSeg * (wand.nodes.length - 1);
+      const rawSpan = Math.hypot(tip.x - rodTipX, tip.y - rodTipY);
+      wand.stretchRatio = Math.max(0.85, Math.min(1.95, rawSpan / Math.max(1, restTotal)));
+      const dynSeg = wand.restSeg * (1 + Math.max(0, wand.stretchRatio - 1) * 0.42);
+      for (let iter = 0; iter < 5; iter++) {
+        wand.nodes[0].x = rodTipX; wand.nodes[0].y = rodTipY;
+        if (wand.snatchedT > 0) { tip.x = cat.x + cat.facing * 30; tip.y = cat.y + cat.jumpY - g.catBaseH * 0.62; }
+        for (let i = 0; i < wand.nodes.length - 1; i++) {
+          const a = wand.nodes[i], b = wand.nodes[i + 1];
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001;
+          const diff = (d - dynSeg) / d;
+          if (i === 0) { b.x -= dx * diff; b.y -= dy * diff; }
+          else if (i === wand.nodes.length - 2 && wand.snatchedT > 0) { a.x += dx * diff; a.y += dy * diff; }
+          else { a.x += dx * diff * 0.5; a.y += dy * diff * 0.5; b.x -= dx * diff * 0.5; b.y -= dy * diff * 0.5; }
+        }
+      }
+      for (let i = 1; i < wand.nodes.length; i++) wand.nodes[i].y = Math.min(g.floorBot + 8, wand.nodes[i].y);
+
+      if (wand.caughtCool > 0) wand.caughtCool -= step;
+      const dTip = Math.hypot(tip.x - cat.x, tip.y - (cat.y - g.catBaseH * 0.58));
+      if (wand.snatchedT <= 0 && wand.caughtCool <= 0 && !cat.jumping && dTip < 116 && ((ptrDown && ptrStillT > 0.30) || dTip < 56)) {
+        wand.caughtCool = 2.0;
+        wand.snatchedT = 1.15;
+        // 落点严格钳位在地毯上（绝不因为逗猫棒高就把猫跳上窗台！）
+        triggerPlayCatch(tip.x, clampGroundY(cat.y), '咬住羽毛拔河啦！', { peakH: 36, dur: 0.38, hold: 1.15 });
+        try { ASMR.catElasticTwang(0.95, 0); ASMR.catBellJingle(1, 0); } catch (_) {}
+      }
+    }
+
+    // 3. 针织小鱼（翻肚皮抱鱼踢后腿！）
+    if (fish.active && !fish.held && !fish.hugged) {
+      fish.x += fish.vx * step; fish.y += fish.vy * step;
+      fish.vx *= Math.pow(0.08, step); fish.vy *= Math.pow(0.08, step);
+      fish.x = clampGroundX(fish.x); fish.y = clampGroundY(fish.y);
+      const df = Math.hypot(fish.x - cat.x, fish.y - cat.y);
+      if (df < 125 && df > 34) {
+        cat.targetX = clampGroundX(fish.x - (fish.x > cat.x ? 24 : -24));
+        cat.targetY = clampGroundY(fish.y);
+      } else if (df <= 38 && cat.nuzzleT <= 0 && !cat.jumping) {
+        fish.hugged = true; fish.vx = 0; fish.vy = 0;
+        cat.nuzzleKind = 'fish'; cat.nuzzleT = 3.0;
+        setCatPose('belly', 3.0); // 翻肚皮抱住猫薄荷鱼踢后腿！
+        stats.catches++; stats.bondXp += 14; recordToolUse('fish');
+        speakMeow('happy', null, 400);
+        try { ASMR.catPurr(0.75, 0, C().voice); } catch (_) {}
+        host && host.addScore && host.addScore(15, cat.x, cat.y - g.catBaseH * 0.78, '翻肚皮抱鱼踢后腿~ 🐟', C().accent);
+        showBubbleTip('翻肚皮抱住猫薄荷小鱼啦~ 拖走再逗它一次！', 2.4);
+      }
+    }
+
+    // 4. 手工毛线球（弹射 + 小猫贴地追球拍回）
+    if (ball.active && !ball.aiming) {
+      if (ball.passCool > 0) ball.passCool -= step;
+      ball.x += ball.vx * step; ball.y += ball.vy * step;
+      ball.rot += ball.vx * step * 0.032;
+      ball.vx *= Math.pow(0.32, step); ball.vy *= Math.pow(0.32, step);
+      if (ball.x < g.minX - 14) { ball.x = g.minX - 14; ball.vx = Math.abs(ball.vx) * 0.72; }
+      if (ball.x > g.maxX + 14) { ball.x = g.maxX + 14; ball.vx = -Math.abs(ball.vx) * 0.72; }
+      if (ball.y < g.floorTop) { ball.y = g.floorTop; ball.vy = Math.abs(ball.vy) * 0.72; }
+      if (ball.y > g.floorBot + 14) { ball.y = g.floorBot + 14; ball.vy = -Math.abs(ball.vy) * 0.72; }
+
+      const sp = Math.hypot(ball.vx, ball.vy);
+      if (sp > 24 && ball.passCool <= 0) {
+        cat.targetX = clampGroundX(ball.x);
+        cat.targetY = clampGroundY(ball.y);
+        if (!cat.jumping && Math.hypot(ball.x - cat.x, ball.y - cat.y) < 52) {
+          ball.passCool = 1.6;
+          const toCenterX = g.cx - ball.x, toFrontY = (g.floorBot + 10) - ball.y;
+          ball.vx = toCenterX * 1.45 + (Math.random() - 0.5) * 85;
+          ball.vy = Math.max(105, toFrontY * 1.7);
+          triggerPlayCatch(ball.x, ball.y, '前爪拍球传回给你！', { peakH: 26, dur: 0.34, hold: 0.7 });
+        }
+      }
+    }
+
+    // 5. 麂皮小老鼠（单次贴地扑捕 -> 抱鼠蹭脸炫耀）
+    if (mouse.active && !mouse.caught && mouse.runTimer > 0) {
+      mouse.runTimer -= step; mouse.wiggle += step * 20;
+      mouse.x += mouse.vx * step; mouse.y += mouse.vy * step;
+      if (mouse.x < g.minX - 8) { mouse.x = g.minX - 8; mouse.vx = Math.abs(mouse.vx); mouse.dir = 1; }
+      if (mouse.x > g.maxX + 8) { mouse.x = g.maxX + 8; mouse.vx = -Math.abs(mouse.vx); mouse.dir = -1; }
+      if (mouse.y < g.floorTop + 6 || mouse.y > g.floorBot + 4) mouse.vy *= -0.8;
+      cat.targetX = clampGroundX(mouse.x); cat.targetY = clampGroundY(mouse.y);
+      if (!cat.jumping && Math.hypot(mouse.x - cat.x, mouse.y - cat.y) < 46) {
+        mouse.caught = true; mouse.vx = 0; mouse.vy = 0; mouse.runTimer = 0;
+        cat.nuzzleKind = 'mouse'; cat.nuzzleT = 3.6;
+        launchGroundedJump(mouse.x, mouse.y, 24, 0.30);
+        setCatPose(Math.random() < 0.5 ? 'belly' : 'bliss', 3.6);
+        stats.catches++; stats.bondXp += 16; recordToolUse('mouse');
+        try { ASMR.catMouseSqueak(0); ASMR.catPurr(0.72, 0, C().voice); } catch (_) {}
+        speakMeow('happy', null, 300);
+        spawnHeart(cat.x, cat.y - g.catBaseH * 0.7, '#FF6B93');
+        host && host.burst && host.burst(mouse.x, mouse.y, '#FDE047', 14);
+        host && host.addScore && host.addScore(18, cat.x, cat.y - g.catBaseH * 0.84, '按住小老鼠蹭蹭炫耀~ 🐭', C().accent);
+        showBubbleTip('抓住啦！正抱着小老鼠在怀里蹭蹭呢~ 点地板再放一只', 3.0);
+        saveProgress();
+      }
+    }
+
+    if (scratcher.active) scratcher.shake = Math.max(0, scratcher.shake - step * 3.8);
+
+    // 6. 冻干三文鱼（小跑过去 -> 切换真实张嘴吐小粉舌 eat 姿态 + 节奏咔嚓咀嚼 + 吧唧猫语气泡 -> 吃完舔爪洗脸！）
+    if (cat.eatT > 0) {
+      const prevEatT = cat.eatT;
+      cat.eatT -= step;
+      // 真实低头张嘴咀嚼节律（每口一顿一点头，配合冻干碎屑飞溅！）
+      const chompWave = Math.sin(envTime * 22);
+      cat.leanY = 4 + Math.abs(chompWave) * 7.5;
+      cat.leanX = cat.facing * (3 + chompWave * 2.8);
+      cat.squashX = 1.035 + chompWave * 0.032;
+      cat.squashY = 0.965 - chompWave * 0.032;
+      // 中段再响一声清脆“咔嚓”咬碎声，咀嚼代入感拉满！
+      if (prevEatT > 0.42 && cat.eatT <= 0.42 && cat.eatingTreat) {
+        const pan = Math.max(-0.7, Math.min(0.7, (cat.eatingTreat.x / W) * 2 - 1));
+        try { ASMR.catTreatCrunch(pan); } catch (_) {}
+        spawnSalmonCrumbs(cat.eatingTreat.x, cat.eatingTreat.y, 5);
+      }
+      if (cat.eatingTreat) {
+        cat.eatingTreat.scale = Math.max(0.18, cat.eatT / 0.86);
+        if (Math.random() < step * 11) spawnSalmonCrumbs(cat.eatingTreat.x, cat.eatingTreat.y, 2);
+      }
+      if (cat.eatT <= 0) {
+        cat.leanY = 0; cat.leanX = 0;
+        if (cat.eatingTreat) {
+          cat.eatingTreat.eaten = true;
+          const pan = Math.max(-0.7, Math.min(0.7, (cat.eatingTreat.x / W) * 2 - 1));
+          spawnHeart(cat.x, cat.y - g.catBaseH * 0.65, '#F59E0B');
+          host && host.addScore && host.addScore(10, cat.eatingTreat.x, cat.eatingTreat.y - 38, '吧唧真香！🥫', '#D97706');
+          cat.eatingTreat = null;
+          treats = treats.filter(t => !t.eaten);
+          if (treats.length === 0) {
+            setCatPose('groom', 2.8);
+            speakMeow('happy', pan, 200);
+            showBubbleTip('吃饱啦，正在乖乖舔爪洗脸~ 再撒几颗冻干吧！', 2.8);
+          }
+        }
+      }
+    } else if (treats.length > 0) {
+      let nearest = null, bestD = 1e9;
+      for (const tr of treats) {
+        if (tr.z > 0) {
+          tr.vz -= 520 * step;
+          tr.z = Math.max(0, tr.z + tr.vz * step);
+          if (tr.z === 0 && Math.abs(tr.vz) > 45) tr.vz = -tr.vz * 0.3;
+        }
+        if (!tr.eaten && tr.z < 6) {
+          const d = Math.hypot(tr.x - cat.x, tr.y - cat.y);
+          if (d < bestD) { bestD = d; nearest = tr; }
+        }
+      }
+      if (nearest) {
+        cat.targetX = clampGroundX(nearest.x - (nearest.x > cat.x ? 46 : -46));
+        cat.targetY = clampGroundY(nearest.y);
+        if (bestD < 64) {
+          cat.eatT = 0.86;
+          cat.eatingTreat = nearest;
+          cat.facing = nearest.x < cat.x ? -1 : 1;
+          stats.treats++; stats.bondXp += 8;
+          setCatPose('eat', 0.98);
+          cat.speechSound = '「吧唧咔嚓~」';
+          cat.speechSub = '三文鱼冻干真香呀 😋';
+          cat.speechTimer = 1.6; cat.speechMax = 1.6;
+          const pan = Math.max(-0.7, Math.min(0.7, (nearest.x / W) * 2 - 1));
+          try { ASMR.catTreatCrunch(pan); } catch (_) {}
+          spawnSalmonCrumbs(nearest.x, nearest.y, 6);
+        }
+      }
+    }
+
+    // 7. 粒子与环境微粒（樱花院飘樱花花瓣 / 月夜飘萤火虫光点 / 日光飘暖尘）
+    for (const fb of getCurFurPiles()) fb.bounce = Math.max(0, fb.bounce - step * 3.5);
+    const isSakura = S().id === 'sakura';
+    for (const d of ambientMotes) {
+      d.x += (isSakura ? d.vx * 1.4 : d.vx * 0.6) * step;
+      d.y += (isSakura ? d.vy * 1.5 : (moonBlend > 0.5 ? -d.vy * 0.5 : -d.vy * 0.25)) * step;
+      d.rot += d.vr * step;
+      if (d.x > W + 16) d.x = -14;
+      if (d.y > H * 0.78) d.y = -12;
+      if (d.y < -16) d.y = H * 0.70;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= step * (p.kind === 'ring' ? 1.15 : (p.kind === 'hair' ? 0.72 : 1.0));
+      if (p.kind === 'ring') p.r += (p.maxR - p.r) * step * 3.2;
+      else if (p.kind === 'hair') {
+        // 羽毛般轻盈的空气浮力摇摆缓飘！
+        p.x += (p.vx + Math.sin(envTime * 3.2 + p.swayPh) * 18) * step;
+        p.y += p.vy * step;
+        p.vx *= Math.pow(0.45, step);
+        p.vy += 12 * step; // 极轻慢缓落
+        p.rot += p.vr * step;
+      } else {
+        p.x += p.vx * step; p.y += p.vy * step;
+        if (p.kind === 'shred') { p.vy += 260 * step; p.rot += p.vr * step; }
+      }
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  // ==================== 渲染层（开阔室内外实景 + 月夜光影 + 柔体揉毛形变 + 真人抚摸手） ====================
+  function drawRoomBackground(ctx) {
+    const sc = S();
+    const bg = getImg(sc.src);
+    if (bg) {
+      const iw = bg.naturalWidth || 1280, ih = bg.naturalHeight || 720;
+      const isWide = W > H * 1.15;
+      const scale = Math.max(W / iw, H / ih) * 1.06;
+      const dw = iw * scale, dh = ih * scale;
+      const driftX = Math.sin(envTime * 0.25) * 2.5;
+      // 竖屏微向上取景，完整露出阳光地毯且绝不被底部工具框挡住！
+      const offY = isWide ? -H * 0.02 : -H * 0.055;
+      ctx.drawImage(bg, (W - dw) * 0.5 + driftX, (H - dh) * 0.5 + offY, dw, dh);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#EAF2F8'); grad.addColorStop(1, '#DFCEBA');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.save();
+    // 日光柔和无硬边光晕 vs 月夜清冷月光滤镜
+    if (moonBlend > 0.02) {
+      ctx.fillStyle = `rgba(18, 30, 56, ${(0.54 * moonBlend).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      const mg = ctx.createRadialGradient(W * 0.52, H * 0.28, 12, W * 0.52, H * 0.36, Math.max(W, H) * 0.55);
+      mg.addColorStop(0, `rgba(186, 214, 255, ${(0.22 * moonBlend).toFixed(3)})`);
+      mg.addColorStop(0.5, `rgba(120, 165, 235, ${(0.08 * moonBlend).toFixed(3)})`);
+      mg.addColorStop(1, 'rgba(20, 35, 70, 0)');
+      ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
+    }
+    if (moonBlend < 0.98) {
+      const sway = Math.sin(envTime * 0.55) * 12;
+      const dayA = 1 - moonBlend;
+      const sunG = ctx.createRadialGradient(W * 0.50 + sway, H * 0.32, 12, W * 0.50 + sway, H * 0.42, Math.max(W, H) * 0.52);
+      sunG.addColorStop(0, `rgba(255, 248, 226, ${(0.16 * dayA).toFixed(3)})`);
+      sunG.addColorStop(0.45, `rgba(255, 236, 194, ${(0.06 * dayA).toFixed(3)})`);
+      sunG.addColorStop(1, 'rgba(255, 224, 168, 0)');
+      ctx.fillStyle = sunG; ctx.fillRect(0, 0, W, H);
+    }
+
+    // 氛围飘浮物（樱花庭院飘柔粉花瓣 / 月夜飘暖黄萤火虫 / 日光飘微光尘埃）
+    const isSakura = sc.id === 'sakura';
+    for (const d of ambientMotes) {
+      const tw = 0.45 + 0.55 * Math.sin(envTime * 2.0 + d.ph);
+      if (moonBlend > 0.5) {
+        ctx.fillStyle = `rgba(253, 230, 138, ${(d.a * tw * 1.15).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 1.15, 0, Math.PI * 2); ctx.fill();
+      } else if (isSakura) {
+        ctx.save();
+        ctx.translate(d.x, d.y); ctx.rotate(d.rot);
+        ctx.fillStyle = `rgba(252, 205, 220, ${(d.a * 1.35).toFixed(3)})`;
+        ctx.beginPath(); ctx.ellipse(0, 0, d.r * 2.2, d.r * 1.1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = `rgba(255, 248, 228, ${(d.a * tw).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGroundedShadow(ctx, cx, cy, rx, ry, alphaMul = 1.0) {
+    ctx.save();
+    const darkMul = 1 + moonBlend * 0.22;
+    const softG = ctx.createRadialGradient(cx + rx * 0.12, cy + ry * 0.14, rx * 0.12, cx + rx * 0.12, cy + ry * 0.14, rx * 1.24);
+    softG.addColorStop(0, `rgba(62, 44, 26, ${(0.24 * alphaMul * darkMul).toFixed(3)})`);
+    softG.addColorStop(0.65, `rgba(82, 58, 34, ${(0.10 * alphaMul * darkMul).toFixed(3)})`);
+    softG.addColorStop(1, 'rgba(82, 58, 34, 0)');
+    ctx.fillStyle = softG;
+    ctx.beginPath(); ctx.ellipse(cx + rx * 0.12, cy + ry * 0.14, rx * 1.24, ry * 1.20, 0, 0, Math.PI * 2); ctx.fill();
+
+    const aoG = ctx.createRadialGradient(cx, cy + 2, rx * 0.08, cx, cy + 2, rx * 0.85);
+    aoG.addColorStop(0, `rgba(38, 26, 15, ${(0.42 * alphaMul * darkMul).toFixed(3)})`);
+    aoG.addColorStop(0.7, `rgba(54, 38, 22, ${(0.15 * alphaMul * darkMul).toFixed(3)})`);
+    aoG.addColorStop(1, 'rgba(54, 38, 22, 0)');
+    ctx.fillStyle = aoG;
+    ctx.beginPath(); ctx.ellipse(cx, cy + 2, rx * 0.85, ry * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // 支持 12 段柔体切片形变绘制：抚摸头部/脊背时局部随手势微陷弯曲，底部四爪纹丝不动稳稳贴地！
+  function drawCatPose(ctx, catDef, desiredPose, alpha, drawH) {
+    const key = resolvePoseKey(catDef, desiredPose);
+    const pDef = catDef.poses[key] || catDef.poses.idle;
+    const im = getImg(pDef.src);
+    if (!im) return;
+    const iw = im.naturalWidth || im.width || 400;
+    const ih = im.naturalHeight || im.height || 400;
+    const dh = drawH * (pDef.scale || 1.0);
+    const dw = dh * (iw / ih);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // 为没有单独实拍的备用猫增加轻微姿态区分形变（如伸懒腰拉长、翻肚皮侧倾）
+    if (!catDef.poses[desiredPose]) {
+      if (desiredPose === 'stretch') ctx.scale(1.12, 0.90);
+      else if (desiredPose === 'belly') ctx.rotate(0.11 * Math.sin(envTime * 3.5));
+      else if (desiredPose === 'groom') ctx.rotate(Math.sin(envTime * 6.0) * 0.045);
+    }
+
+    const strip = catDef.spriteStrips && catDef.spriteStrips[key];
+    if (strip && strip.img && strip.cols) {
+      const total = strip.cols * (strip.rows || 1);
+      const fi = Math.floor(envTime * (strip.fps || 12)) % total;
+      const fc = fi % strip.cols, fr = Math.floor(fi / strip.cols);
+      const sw = strip.img.width / strip.cols, sh = strip.img.height / (strip.rows || 1);
+      ctx.drawImage(strip.img, fc * sw, fr * sh, sw, sh, -dw * 0.5, -dh * pDef.footY, dw, dh);
+    } else if (cat.petPress > 0.03 && (Math.abs(cat.petWarpX) > 0.4 || Math.abs(cat.petWarpY) > 0.4)) {
+      // 12 层柔体毛发形变切片（手越靠近哪一层，那一层顺手势产生柔和挤压与位移，爪底为 0 纹丝不动！）
+      const slices = 12;
+      const sh = ih / slices, dstH = dh / slices;
+      const topY = -dh * pDef.footY;
+      for (let i = 0; i < slices; i++) {
+        const ny = (i + 0.5) / slices; // 0=头顶, 1=脚底
+        const footAnchor = Math.pow(1 - ny, 1.35); // 脚底严格固定在地面！
+        const prox = Math.exp(-Math.pow((ny - cat.petNormY) / 0.28, 2));
+        const ox = cat.petWarpX * cat.facing * footAnchor * (0.35 + prox * 0.85);
+        const oy = Math.max(0, cat.petWarpY * 0.35 + cat.petPress * 4.5 * prox) * footAnchor;
+        const wStretch = 1 + cat.petPress * prox * 0.045 * footAnchor;
+        ctx.drawImage(
+          im,
+          0, i * sh, iw, sh + 1.2,
+          -dw * 0.5 * wStretch + ox, topY + i * dstH + oy, dw * wStretch, dstH + 0.8
+        );
+      }
+    } else {
+      ctx.drawImage(im, -dw * 0.5, -dh * pDef.footY, dw, dh);
+    }
+    ctx.restore();
+  }
+
+  function drawLivingCat(ctx) {
+    const g = getStageGeo();
+    const catDef = C();
+    const breath = Math.sin(cat.breathPh);
+    const wiggle = cat.wiggleT > 0 ? Math.sin(envTime * 28) * cat.wiggleT * 5.5 : 0;
+    const isMoving = !cat.jumping && Math.hypot(cat.targetX - cat.x, cat.targetY - cat.y) > 8 && cat.boxState === 'out' && !scratcher.lounging;
+    const walkBob = isMoving ? Math.abs(Math.sin(cat.walkPh)) * -4.5 : 0;
+    const sx = cat.squashX * (1 + breath * 0.013);
+    const sy = cat.squashY * (1 - breath * 0.011);
+
+    // 贴地阴影始终稳稳锁在地面 (cat.x, cat.y)，随跳跃高度自然微缩变柔——零悬空漂浮错觉！
+    if (!boxObj.active) {
+      const altRatio = Math.max(0, Math.min(1, -cat.jumpY / 65));
+      const jumpFactor = 1 - altRatio * 0.42;
+      const widePose = cat.pose === 'bliss' || cat.pose === 'crouch' || cat.pose === 'belly' || cat.pose === 'stretch';
+      const shW = g.catBaseH * (widePose ? 0.55 : 0.43) * (1 - altRatio * 0.22);
+      drawGroundedShadow(ctx, cat.x, cat.y + 2, shW, shW * 0.24, jumpFactor);
+    }
+
+    ctx.save();
+    let drawX = cat.x + cat.leanX + wiggle;
+    let drawY = cat.y + cat.jumpY + cat.leanY + walkBob;
+    let scaleMul = 1.0;
+
+    // 像素级精准 3D 纸箱开口裁切：沿实拍纸箱前翻盖真实折痕 (0.165,0.315)→(0.50,0.478)→(0.835,0.315) 精确遮挡，0 穿模！
+    if (boxObj.active) {
+      const boxW = g.isWide ? 242 : 210;
+      const boxH = boxW * (257 / 318);
+      const topY = boxObj.y - boxH * 0.86;
+      const rimCenterY = topY + boxH * 0.478;
+      const rimSideY = topY + boxH * 0.315;
+      const innerHalfW = boxW * 0.335; // 严格等于纸箱左右内折痕宽度，绝不穿透左右翻盖！
+      const applyInnerBoxClip = () => {
+        ctx.beginPath();
+        ctx.moveTo(boxObj.x - innerHalfW, 0);
+        ctx.lineTo(boxObj.x + innerHalfW, 0);
+        ctx.lineTo(boxObj.x + innerHalfW, rimSideY);
+        ctx.lineTo(boxObj.x, rimCenterY);
+        ctx.lineTo(boxObj.x - innerHalfW, rimSideY);
+        ctx.closePath();
+        ctx.clip();
+      };
+      if (cat.boxState === 'jump_in') {
+        const p = cat.boxEnterProg;
+        const startX = Math.max(g.minX, boxObj.x - 95);
+        drawX = startX + (boxObj.x - 10 - startX) * p;
+        const arcH = Math.sin(p * Math.PI) * 76;
+        drawY = (boxObj.y - 6) - arcH + p * 12;
+        scaleMul = 0.80;
+        if (p > 0.62) applyInnerBoxClip();
+      } else {
+        applyInnerBoxClip();
+        const swatLift = cat.boxSwatT > 0 ? Math.sin(cat.boxSwatT * 14) * 12 : 0;
+        const pDefCur = catDef.poses[resolvePoseKey(catDef, cat.pose)] || catDef.poses.idle;
+        const effH = g.catBaseH * 0.80 * (pDefCur.scale || 1.0);
+        const headCenterOff = (cat.pose === 'bliss')
+          ? ((catDef.id === 'huihui' || catDef.id === 'diandian') ? 22 : 12)
+          : ((catDef.id === 'huihui' || catDef.id === 'diandian') ? (cat.pose === 'pounce' ? -8 : -14) : 0);
+        drawX = boxObj.x + headCenterOff + Math.sin(envTime * 3.0) * 2.0;
+        // 按当前姿态实际身高精确锚定箱口：无论 bliss/idle/pounce/hide 均稳稳露出可爱大圆脸且 0 穿模！
+        drawY = rimCenterY + effH * (0.98 - cat.boxPeekY * 0.44) - swatLift;
+        scaleMul = 0.80;
+      }
+    } else if (scratcher.active && scratcher.lounging) {
+      drawX = scratcher.x + 2;
+      drawY = scratcher.y - 34;
+      scaleMul = 0.92;
+    }
+
+    // 顶部硬保护：保证小猫耳朵与头顶永远完整留在顶栏下方，绝不超出屏幕！
+    const minDrawY = Math.max(132, H * 0.165) + g.catBaseH * 0.95;
+    if (drawY < minDrawY) drawY = minDrawY;
+
+    ctx.translate(drawX, drawY);
+    ctx.scale(cat.facing * sx * scaleMul, sy * scaleMul);
+    ctx.rotate(cat.leanX * 0.004 + cat.tiltAng);
+
+    if (cat.poseBlend < 1 && cat.prevPose !== cat.pose) {
+      drawCatPose(ctx, catDef, cat.prevPose, 1 - cat.poseBlend, g.catBaseH);
+    }
+    drawCatPose(ctx, catDef, cat.pose, cat.poseBlend, g.catBaseH);
+    ctx.restore();
+  }
+
+  // 撸猫手绘制：支持一键切换「🐾 毛茸茸猫爪手套」与「🤚 温柔白嫩手」！
+  function drawPettingHand(ctx) {
+    if (petHand.visible < 0.02) return;
+    const isPaw = petHandStyle === 'paw';
+    const im = getImg(isPaw ? TOY_IMG_MAP.hand : TOY_IMG_MAP.hand_soft) || getImg(TOY_IMG_MAP.hand);
+    if (!im) return;
+    const g = getStageGeo();
+    const anchorX = Math.min(W - 20, Math.max(W * 0.56, petHand.x + 95));
+    const anchorY = H + 70;
+    const ang = Math.atan2(petHand.y - anchorY, petHand.x - anchorX) + Math.PI * 0.5;
+    const handH = isPaw ? (g.isWide ? 148 : 138) : (g.isWide ? 220 : 204);
+    const iw = im.naturalWidth || 400, ih = im.naturalHeight || 400;
+    const handW = handH * (iw / ih);
+    const enterOff = (1 - petHand.visible) * (isPaw ? 48 : 68);
+    const pressScale = 1 - petHand.press * 0.055;
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, petHand.visible * 1.25);
+
+    if (petHand.press > 0.05) {
+      const sg = ctx.createRadialGradient(petHand.x + 6, petHand.y + 12, 6, petHand.x + 6, petHand.y + 12, 46);
+      sg.addColorStop(0, `rgba(32, 22, 14, ${(0.32 * petHand.press).toFixed(3)})`);
+      sg.addColorStop(0.65, `rgba(42, 28, 18, ${(0.12 * petHand.press).toFixed(3)})`);
+      sg.addColorStop(1, 'rgba(42, 28, 18, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.ellipse(petHand.x + 6, petHand.y + 12, 46, 32, ang * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.translate(petHand.x, petHand.y + enterOff);
+    ctx.rotate(Math.max(-0.48, Math.min(0.45, ang * (isPaw ? 0.38 : 0.52) + petHand.strokeDx * 0.013)));
+    ctx.scale(pressScale, pressScale);
+    ctx.drawImage(im, -handW * (isPaw ? 0.50 : 0.46), -handH * (isPaw ? 0.42 : 0.22), handW, handH);
+    ctx.restore();
+  }
+
+  // 仅在梳毛模式展示 + 按猫独立隔离的蓬松自然浮毛团（切工具/换猫绝不残留旧毛，无海胆放射感、无实心硬球！）
+  function drawFluffyFurBalls(ctx) {
+    if (toolId !== 'brush') return;
+    const piles = getCurFurPiles();
+    if (!piles.length) return;
+    const g = getStageGeo();
+    ctx.save();
+    const nx = W - 64, ny = g.floorBot + 14;
+    ctx.fillStyle = 'rgba(244, 232, 214, 0.54)';
+    ctx.strokeStyle = 'rgba(182, 148, 110, 0.30)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(nx, ny, 48, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    for (let idx = 0; idx < piles.length; idx++) {
+      const fb = piles[idx];
+      const sc = 1 + fb.bounce * 0.22;
+      const seed = fb.seed || (idx * 97 + 13);
+      const prand = (k) => {
+        const s = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      ctx.save();
+      ctx.translate(fb.x, fb.y); ctx.scale(sc, sc);
+      drawGroundedShadow(ctx, 0, fb.r * 0.58, fb.r * 0.88, fb.r * 0.28, 0.32);
+
+      // 1. 不规则云絮绒团（柔边羽化叠层，蓬松绵软像刚梳下来的底绒）
+      for (let c = 0; c < 8; c++) {
+        const a = (c / 8) * Math.PI * 2 + prand(c) * 0.9;
+        const dist = (c === 0 ? 0 : fb.r * (0.24 + prand(c + 10) * 0.42));
+        const cx = Math.cos(a) * dist, cy = Math.sin(a) * dist * 0.72;
+        const cr = fb.r * (0.50 + prand(c + 20) * 0.34);
+        const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+        cg.addColorStop(0, c % 2 === 0 ? fb.hi : fb.col);
+        cg.addColorStop(0.62, fb.col);
+        cg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.28 + prand(c + 30) * 0.14;
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 2. 蓬松交错卷曲猫毛丝（切向缠绕 + 边缘随机轻翘毛丝，告别海胆直线放射感！）
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 34; k++) {
+        const baseA = prand(k + 40) * Math.PI * 2;
+        const rad = fb.r * (0.25 + prand(k + 80) * 0.78);
+        const sx = Math.cos(baseA) * rad, sy = Math.sin(baseA) * rad * 0.76;
+        // 大部分沿切线微卷蓬松缠绕，少量沿外缘轻翘（“毛呲呲”蓬松自然！）
+        const dirA = baseA + (k % 3 === 0 ? (prand(k + 110) - 0.5) * 0.7 : (Math.PI * 0.48 + (prand(k + 120) - 0.5) * 0.9));
+        const len = fb.r * (0.45 + prand(k + 150) * 0.62);
+        const ex = sx + Math.cos(dirA) * len, ey = sy + Math.sin(dirA) * len * 0.80;
+        const curl = (prand(k + 190) - 0.5) * len * 0.85;
+        const mx = (sx + ex) * 0.5 - Math.sin(dirA) * curl;
+        const my = (sy + ey) * 0.5 + Math.cos(dirA) * curl * 0.8;
+        ctx.globalAlpha = 0.42 + prand(k + 220) * 0.36;
+        ctx.strokeStyle = (k % 3 === 0) ? fb.hi : fb.col;
+        ctx.lineWidth = 0.7 + prand(k + 250) * 0.65;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(mx, my, ex, ey);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawElasticWand(ctx) {
+    if (!wand.active || !wand.nodes.length) return;
+    const n0 = wand.nodes[0];
+    const tip = wand.nodes[wand.nodes.length - 1];
+    const prev = wand.nodes[wand.nodes.length - 2] || n0;
+
+    ctx.save();
+    const tension = Math.max(0, Math.min(1, (wand.stretchRatio - 1) * 1.6));
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = tension > 0.35 ? 'rgba(235, 198, 148, 0.95)' : 'rgba(218, 185, 145, 0.92)';
+    ctx.lineWidth = 2.6 - tension * 0.9;
+    ctx.beginPath();
+    ctx.moveTo(wand.nodes[0].x, wand.nodes[0].y);
+    for (let i = 1; i < wand.nodes.length - 1; i++) {
+      const xc = (wand.nodes[i].x + wand.nodes[i + 1].x) * 0.5;
+      const yc = (wand.nodes[i].y + wand.nodes[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(wand.nodes[i].x, wand.nodes[i].y, xc, yc);
+    }
+    ctx.lineTo(tip.x, tip.y);
+    ctx.stroke();
+
+    const hx = wand.handleX, hy = wand.handleY;
+    const rodGrad = ctx.createLinearGradient(hx, hy - 8, n0.x, n0.y + 8);
+    rodGrad.addColorStop(0, '#B98758'); rodGrad.addColorStop(0.5, '#E4BD90'); rodGrad.addColorStop(1, '#A67244');
+    ctx.strokeStyle = 'rgba(60, 36, 18, 0.22)'; ctx.lineWidth = 9.5;
+    ctx.beginPath(); ctx.moveTo(hx + 2, hy + 4); ctx.lineTo(n0.x + 2, n0.y + 4); ctx.stroke();
+    ctx.strokeStyle = rodGrad; ctx.lineWidth = 7.5;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(n0.x, n0.y); ctx.stroke();
+    ctx.fillStyle = '#D9A758';
+    ctx.beginPath(); ctx.arc(n0.x, n0.y, 4.2, 0, Math.PI * 2); ctx.fill();
+
+    const im = getImg(TOY_IMG_MAP.feather);
+    const swingAng = Math.atan2(tip.y - prev.y, tip.x - prev.x) - Math.PI * 0.5;
+    ctx.translate(tip.x, tip.y);
+    ctx.rotate(swingAng * 0.85);
+    if (im) {
+      const iw = im.naturalWidth || 200, ih = im.naturalHeight || 260;
+      const fh = 88, fw = fh * (iw / ih);
+      ctx.drawImage(im, -fw * 0.5, -8, fw, fh);
+    }
+    ctx.restore();
+  }
+
+  function drawScratcherBed(ctx) {
+    if (!scratcher.active) return;
+    const g = getStageGeo();
+    const isPost = (cat.scratchMode === 'upright' || cat.scratchMode === 'hug_post') && !scratcher.lounging;
+    const im = getImg(isPost ? TOY_IMG_MAP.scratch_post : TOY_IMG_MAP.scratch) || getImg(TOY_IMG_MAP.scratch);
+    const shk = Math.sin(envTime * 44) * scratcher.shake * 4.2;
+    ctx.save();
+    if (isPost) {
+      // 站立抓时切换为「立式原木剑麻猫抓柱」，稳稳立在小猫双爪正前方！
+      const pw = g.isWide ? 168 : 148, ph = pw * 1.48;
+      ctx.translate(scratcher.x + 34 + shk, scratcher.y + 4);
+      drawGroundedShadow(ctx, 0, 8, pw * 0.42, ph * 0.10, 1.0);
+      if (im) ctx.drawImage(im, -pw * 0.5, -ph * 0.94, pw, ph);
+    } else {
+      const sw = g.isWide ? 268 : 236, sh = sw * 0.56;
+      ctx.translate(scratcher.x + shk, scratcher.y);
+      drawGroundedShadow(ctx, 0, 8, sw * 0.48, sh * 0.24, 1.0);
+      if (im) ctx.drawImage(im, -sw * 0.5, -sh * 0.82, sw, sh);
+    }
+
+    if (scratcher.marks.length && !isPost) {
+      ctx.strokeStyle = 'rgba(255, 240, 206, 0.52)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (const mk of scratcher.marks) {
+        ctx.save(); ctx.translate(mk.x, mk.y - 24); ctx.rotate(mk.ang);
+        ctx.beginPath();
+        ctx.moveTo(-mk.len * 0.5, -3); ctx.lineTo(mk.len * 0.5, -3);
+        ctx.moveTo(-mk.len * 0.4, 0);  ctx.lineTo(mk.len * 0.55, 0);
+        ctx.moveTo(-mk.len * 0.45, 3); ctx.lineTo(mk.len * 0.45, 3);
+        ctx.stroke(); ctx.restore();
+      }
+    }
+    if (!scratcher.lounging && scratcher.meter > 0.02) {
+      const bw = 112, bh = 7, bx = -bw * 0.5, by = 16;
+      ctx.fillStyle = 'rgba(255, 250, 242, 0.88)';
+      ctx.beginPath(); ctx.roundRect(bx - 3, by - 3, bw + 6, bh + 6, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(180, 140, 96, 0.25)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 3.5); ctx.fill();
+      ctx.fillStyle = '#E58A3C';
+      ctx.beginPath(); ctx.roundRect(bx, by, Math.max(8, bw * scratcher.meter), bh, 3.5); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 双层像素级精准 3D 纸箱绘制：
+  // back 层画完整后翻盖与深色箱膛（在猫身后）；front 层按前翻盖真实 V 字折痕多边形裁切，让左右前翻盖与前箱壁严丝合缝盖住猫身，零穿模！
+  function drawDeliveryBox(ctx, layer = 'all') {
+    if (!boxObj.active) return;
+    const g = getStageGeo();
+    const im = getImg(TOY_IMG_MAP.box);
+    const shk = Math.sin(envTime * 38) * boxObj.shake * 4.5;
+    const scY = 1 + Math.sin(boxObj.flapBounce * Math.PI) * 0.04;
+    const bw = g.isWide ? 242 : 210, bh = bw * (257 / 318);
+    const topY = -bh * 0.86;
+    ctx.save();
+    ctx.translate(boxObj.x + shk, boxObj.y);
+    if (layer === 'all' || layer === 'back') {
+      drawGroundedShadow(ctx, 0, 10, bw * 0.44, bh * 0.19, 1.05);
+    }
+    ctx.scale(1 / Math.sqrt(scY), scY);
+    if (im) {
+      if (layer === 'front') {
+        // 精确沿前翻盖实拍折痕裁剪前层（左右两侧前翻盖 + 前箱壁全部位于猫身前方！）
+        ctx.beginPath();
+        ctx.moveTo(-bw * 0.52, topY + bh * 0.315);
+        ctx.lineTo(-bw * 0.335, topY + bh * 0.315);
+        ctx.lineTo(0, topY + bh * 0.478);
+        ctx.lineTo(bw * 0.335, topY + bh * 0.315);
+        ctx.lineTo(bw * 0.52, topY + bh * 0.315);
+        ctx.lineTo(bw * 0.52, topY + bh * 1.02);
+        ctx.lineTo(-bw * 0.52, topY + bh * 1.02);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(im, -bw * 0.5, topY, bw, bh);
+      } else {
+        ctx.drawImage(im, -bw * 0.5, topY, bw, bh);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawToysLayer(ctx) {
+    drawFluffyFurBalls(ctx);
+
+    if (treatBowl.active) {
+      const im = getImg(TOY_IMG_MAP.treats);
+      ctx.save(); ctx.translate(treatBowl.x, treatBowl.y);
+      drawGroundedShadow(ctx, 0, 8, 44, 13, 0.9);
+      if (im) ctx.drawImage(im, -46, -54, 92, 68);
+      ctx.restore();
+    }
+    for (const tr of treats) {
+      const sc = tr.scale || 1.0;
+      ctx.save(); ctx.translate(tr.x, tr.y - tr.z); ctx.scale(sc, sc); ctx.rotate(tr.rot);
+      ctx.fillStyle = 'rgba(56, 38, 22, 0.24)';
+      ctx.beginPath(); ctx.ellipse(0, tr.z + 5, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E0825F'; ctx.beginPath(); ctx.roundRect(-6.5, -5, 13, 10, 3); ctx.fill();
+      ctx.fillStyle = '#FCD5B5'; ctx.fillRect(-4, -3, 5, 3);
+      ctx.restore();
+    }
+
+    if (fish.active) {
+      const im = getImg(TOY_IMG_MAP.fish);
+      ctx.save(); ctx.translate(fish.x, fish.y);
+      if (!fish.held && !fish.hugged) drawGroundedShadow(ctx, 0, 16, 40, 11, 0.85);
+      ctx.rotate(fish.rot);
+      if (im) ctx.drawImage(im, -50, -30, 100, 60);
+      ctx.restore();
+    }
+
+    if (ball.active) {
+      const im = getImg(TOY_IMG_MAP.ball);
+      if (ball.aiming) {
+        const dx = ball.x - ball.pullX, dy = ball.y - ball.pullY;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(232, 114, 82, 0.78)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(ball.x, ball.y); ctx.lineTo(ball.x + dx * 0.9, ball.y + dy * 0.9); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save(); ctx.translate(ball.x, ball.y);
+      drawGroundedShadow(ctx, 0, 22, 28, 9, 0.9);
+      ctx.rotate(ball.rot);
+      if (im) ctx.drawImage(im, -34, -30, 68, 60);
+      ctx.restore();
+    }
+
+    if (mouse.active) {
+      const im = getImg(TOY_IMG_MAP.mouse);
+      ctx.save(); ctx.translate(mouse.x, mouse.y + (mouse.caught ? 0 : Math.sin(mouse.wiggle) * 2.2));
+      drawGroundedShadow(ctx, 0, 14, 34, 9, 0.85);
+      ctx.scale(mouse.dir === 1 ? -1 : 1, 1);
+      if (mouse.caught) ctx.rotate(0.18);
+      if (im) ctx.drawImage(im, -46, -32, 92, 62);
+      ctx.restore();
+    }
+
+    drawElasticWand(ctx);
+
+    // 榉木宠物按摩梳：全新 3/4 侧视木背朝上、梳齿垂直朝下紧贴猫背梳理！
+    if (toolId === 'brush' && ptrDown) {
+      const im = getImg(TOY_IMG_MAP.brush);
+      const tilt = Math.max(-0.18, Math.min(0.18, (ptrX - prevPtrX) * 0.012));
+      ctx.save(); ctx.translate(ptrX, ptrY); ctx.rotate(tilt);
+      if (im) {
+        const bw = 118, bh = bw * (im.naturalHeight || 201) / (im.naturalWidth || 320);
+        // 梳头底部齿面精准落在手指落点 (0, 0)，温润木背朝上，握柄自然朝右上延伸！
+        ctx.drawImage(im, -bw * 0.34, -bh * 0.88, bw, bh);
+      }
+      ctx.restore();
+      if (cat.brushProg > 0.04) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.82)'; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.arc(ptrX, ptrY - 72, 15, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = C().accent; ctx.lineWidth = 4.2;
+        ctx.beginPath(); ctx.arc(ptrX, ptrY - 72, 15, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * cat.brushProg); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawParticlesAndHUD(ctx) {
+    for (const p of particles) {
+      const a = Math.max(0, Math.min(1, p.life));
+      ctx.save(); ctx.globalAlpha = a;
+      if (p.kind === 'ring') {
+        ctx.strokeStyle = p.col; ctx.lineWidth = 2.0; ctx.globalAlpha = a * 0.42;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.kind === 'heart') {
+        ctx.fillStyle = p.col; const r = p.r; ctx.translate(p.x, p.y);
+        ctx.beginPath();
+        ctx.moveTo(0, r * 0.4);
+        ctx.bezierCurveTo(-r, -r * 0.4, -r * 0.6, -r * 1.1, 0, -r * 0.35);
+        ctx.bezierCurveTo(r * 0.6, -r * 1.1, r, -r * 0.4, 0, r * 0.4);
+        ctx.fill();
+      } else if (p.kind === 'shred') {
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.col; ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+      } else if (p.kind === 'hair') {
+        // 纤细柔和、像羽毛般轻飘弯曲的单根真实猫毛丝！
+        const alpha = Math.max(0, Math.min(0.86, (p.life / (p.maxLife || 1.6)) * 1.1));
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.strokeStyle = p.col; ctx.lineWidth = p.lw || 1.2; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-p.len * 0.5, 0);
+        ctx.quadraticCurveTo(0, p.curve, p.len * 0.5, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 顶部法式奶油名片 + 右侧「场景切换 / 月夜切换 / 纪念卡」（自动避让微信胶囊！）
+    const topY = Math.max(76, H * 0.115);
+    const c = C();
+    const isNight = moonBlend > 0.5;
+    const pillBg = isNight ? 'rgba(28, 36, 58, 0.86)' : 'rgba(255, 252, 247, 0.90)';
+    const pillBd = isNight ? 'rgba(148, 178, 232, 0.34)' : 'rgba(186, 152, 118, 0.32)';
+    const txtInk = isNight ? '#F1F5F9' : '#3B281E';
+
+    // 1. 左侧猫咪大头贴头像胶囊（精准裁切猫咪大圆脸居中）
+    const isPetMode = toolId === 'pet';
+    const pw = isPetMode ? Math.min(134, W * 0.355) : Math.min(156, W * 0.41), ph = 42, px = 10;
+    catPillRect = { x: px, y: topY, w: pw, h: ph };
+    ctx.save();
+    ctx.fillStyle = 'rgba(30, 22, 14, 0.08)';
+    ctx.beginPath(); ctx.roundRect(px - 1, topY + 3, pw + 2, ph + 1, 22); ctx.fill();
+    ctx.fillStyle = pillBg;
+    ctx.beginPath(); ctx.roundRect(px, topY, pw, ph, 21); ctx.fill();
+    ctx.strokeStyle = pillBd; ctx.lineWidth = 1; ctx.stroke();
+
+    const avIm = getImg(c.avatar) || getImg(c.poses.idle.src);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px + 21, topY + 21, 16, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = isNight ? '#2B3654' : '#F5EBE0';
+    ctx.fillRect(px + 5, topY + 5, 32, 32);
+    if (avIm) {
+      // 专属独立萌猫大头贴头像，100% 满圆正中显示！
+      ctx.drawImage(avIm, px + 5, topY + 5, 32, 32);
+    }
+    ctx.restore();
+    ctx.strokeStyle = c.accent; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(px + 21, topY + 21, 16, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = txtInk; ctx.font = 'bold 11.5px sans-serif';
+    ctx.fillText(`${c.name} Lv.${getBondLevel()}`, px + 42, topY + 14.5);
+    const bx = px + 42, by = topY + 28, bw = Math.max(52, pw - 52), bh = 5;
+    ctx.fillStyle = isNight ? 'rgba(148, 178, 232, 0.25)' : 'rgba(186, 152, 118, 0.24)';
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 3); ctx.fill();
+    ctx.fillStyle = '#FF6B93';
+    ctx.beginPath(); ctx.roundRect(bx, by, Math.max(8, bw * getBondPct()), bh, 3); ctx.fill();
+
+    // 2. 右侧功能胶囊：「🐾 爪套/🤚 柔手（撸猫时可见）」+「🏡 场景」+「矢量月/日」+「粉猫爪纪念」
+    const rw = isPetMode ? 58 : 68, rx = W - rw - 10;
+    reportBtnRect = { x: rx, y: topY + 4, w: rw, h: 34 };
+    ctx.fillStyle = pillBg;
+    ctx.beginPath(); ctx.roundRect(rx, topY + 4, rw, 34, 17); ctx.fill();
+    ctx.strokeStyle = pillBd; ctx.stroke();
+    const pawCx = rx + 15, pawCy = topY + 22;
+    ctx.fillStyle = isNight ? '#F9A8D4' : '#E06D7E';
+    ctx.beginPath(); ctx.ellipse(pawCx, pawCy + 2.0, 4.1, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    [[-4.1, -1.9], [-1.5, -4.0], [1.5, -4.0], [4.1, -1.9]].forEach(([ox, oy]) => {
+      ctx.beginPath(); ctx.arc(pawCx + ox, pawCy + oy, 1.75, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.textAlign = 'left'; ctx.fillStyle = txtInk; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('纪念', rx + 25, topY + 21.5);
+
+    const mw = 32, mx = rx - mw - 5;
+    moonBtnRect = { x: mx, y: topY + 4, w: mw, h: 34 };
+    ctx.fillStyle = pillBg;
+    ctx.beginPath(); ctx.roundRect(mx, topY + 4, mw, 34, 17); ctx.fill();
+    ctx.strokeStyle = pillBd; ctx.stroke();
+    const icX = mx + mw * 0.5, icY = topY + 21;
+    if (moonlight) {
+      ctx.fillStyle = '#FBBF24';
+      ctx.beginPath(); ctx.arc(icX, icY, 4.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FCD34D'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(icX + Math.cos(a) * 7.0, icY + Math.sin(a) * 7.0);
+        ctx.lineTo(icX + Math.cos(a) * 9.3, icY + Math.sin(a) * 9.3);
+        ctx.stroke();
+      }
+    } else {
+      ctx.save();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.arc(icX - 1, icY, 7.0, 0.45, Math.PI * 2 - 0.85, false);
+      ctx.arc(icX + 3.0, icY - 2.1, 5.6, Math.PI * 1.45, Math.PI * 0.35, true);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#D97706';
+      ctx.beginPath(); ctx.arc(icX + 5.4, icY - 5.0, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    const scW = isPetMode ? 60 : 70, scX = mx - scW - 5;
+    sceneBtnRect = { x: scX, y: topY + 4, w: scW, h: 34 };
+    ctx.fillStyle = pillBg;
+    ctx.beginPath(); ctx.roundRect(scX, topY + 4, scW, 34, 17); ctx.fill();
+    ctx.strokeStyle = pillBd; ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = txtInk; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(S().label, scX + scW * 0.5, topY + 21.5);
+
+    if (isPetMode) {
+      const hw = 60, hx = scX - hw - 5;
+      handBtnRect = { x: hx, y: topY + 4, w: hw, h: 34 };
+      ctx.fillStyle = pillBg;
+      ctx.beginPath(); ctx.roundRect(hx, topY + 4, hw, 34, 17); ctx.fill();
+      ctx.strokeStyle = pillBd; ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = txtInk; ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(petHandStyle === 'paw' ? '🐾 爪套' : '🤚 柔手', hx + hw * 0.5, topY + 21.5);
+    } else {
+      handBtnRect = null;
+    }
+
+    // 3. 头顶萌系「猫语 + 人类翻译」漫画小气泡（跟在猫耳上方，自动避让顶部 HUD！）
+    if (cat.speechTimer > 0 && cat.speechSound) {
+      const g = getStageGeo();
+      const prog = 1 - cat.speechTimer / (cat.speechMax || 2.5);
+      const popIn = prog < 0.12 ? (0.72 + (prog / 0.12) * 0.28) : 1.0;
+      const fadeOut = cat.speechTimer < 0.45 ? (cat.speechTimer / 0.45) : 1.0;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, fadeOut));
+      ctx.font = 'bold 13px sans-serif';
+      const w1 = ctx.measureText(cat.speechSound).width;
+      ctx.font = '600 10.5px sans-serif';
+      const w2 = ctx.measureText(cat.speechSub || '').width;
+      const bw = Math.min(W - 36, Math.max(w1, w2) + 28);
+      const bh = cat.speechSub ? 42 : 28;
+      const anchorX = Math.max(bw * 0.5 + 14, Math.min(W - bw * 0.5 - 14, (boxObj.active ? boxObj.x : cat.x) + 12));
+      const headTopY = (boxObj.active ? (boxObj.y - 148) : (cat.y + cat.jumpY - g.catBaseH * 0.94));
+      const by = Math.max(topY + 52, headTopY - bh - 14 - Math.sin(prog * Math.PI) * 5);
+
+      ctx.translate(anchorX, by + bh * 0.5);
+      ctx.scale(popIn, popIn);
+      ctx.fillStyle = 'rgba(42, 28, 16, 0.09)';
+      ctx.beginPath(); ctx.roundRect(-bw * 0.5 - 1, -bh * 0.5 + 3, bw + 2, bh + 1, 17); ctx.fill();
+      ctx.fillStyle = isNight ? 'rgba(30, 41, 66, 0.94)' : 'rgba(255, 253, 248, 0.95)';
+      ctx.beginPath(); ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 16); ctx.fill();
+      ctx.strokeStyle = isNight ? 'rgba(148, 180, 236, 0.38)' : 'rgba(214, 174, 134, 0.48)';
+      ctx.lineWidth = 1.2; ctx.stroke();
+      // 指向猫头的小三角气泡尾巴
+      ctx.beginPath();
+      ctx.moveTo(-6, bh * 0.5 - 1); ctx.lineTo(0, bh * 0.5 + 7); ctx.lineTo(6, bh * 0.5 - 1);
+      ctx.closePath(); ctx.fill();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isNight ? '#FDE68A' : '#D95D77';
+      ctx.font = 'bold 12.5px sans-serif';
+      ctx.fillText(cat.speechSound, 0, cat.speechSub ? -7.5 : 0);
+      if (cat.speechSub) {
+        ctx.fillStyle = isNight ? '#CBD5E1' : '#6B5446';
+        ctx.font = '600 10.5px sans-serif';
+        ctx.fillText(cat.speechSub, 0, 9.5);
+      }
+      ctx.restore();
+    }
+
+    // 4. 轻量提示气泡
+    if (cat.tipTimer > 0 && cat.tipText) {
+      const a = Math.min(1, cat.tipTimer * 2.2);
+      ctx.globalAlpha = a;
+      ctx.font = '600 12px sans-serif';
+      const tw = Math.min(W - 36, ctx.measureText(cat.tipText).width + 28);
+      const isW = W > H * 1.15;
+      const ty = isW ? 116 : (H - 184);
+      ctx.fillStyle = isNight ? 'rgba(28, 36, 58, 0.92)' : 'rgba(255, 253, 249, 0.93)';
+      ctx.beginPath(); ctx.roundRect((W - tw) * 0.5, ty, tw, 28, 14); ctx.fill();
+      ctx.strokeStyle = pillBd; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = txtInk;
+      ctx.fillText(cat.tipText, W * 0.5, ty + 14);
+    }
+    ctx.restore();
+  }
+
+  function drawReportModal(ctx) {
+    if (!showReport) return;
+    ctx.save();
+    ctx.fillStyle = 'rgba(24, 18, 14, 0.56)';
+    ctx.fillRect(0, 0, W, H);
+
+    const cw = Math.min(W - 36, 336), ch = 382;
+    const cx = (W - cw) * 0.5, cy = (H - ch) * 0.48;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.10)';
+    ctx.beginPath(); ctx.roundRect(cx - 3, cy + 8, cw + 6, ch + 4, 25); ctx.fill();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+    ctx.beginPath(); ctx.roundRect(cx - 1, cy + 5, cw + 2, ch + 1, 23); ctx.fill();
+    ctx.fillStyle = '#FFFDF9';
+    ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 22); ctx.fill();
+
+    const c = C();
+    const idleImg = getImg(c.poses.idle.src);
+    ctx.fillStyle = '#F7EFE4';
+    ctx.beginPath(); ctx.roundRect(cx + 18, cy + 18, cw - 36, 112, 16); ctx.fill();
+    if (idleImg) {
+      const iw = idleImg.naturalWidth || 320, ih = idleImg.naturalHeight || 420;
+      const dh = 96, dw = dh * (iw / ih);
+      ctx.drawImage(idleImg, cx + 28, cy + 26, dw, dh);
+    }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#8C5E44'; ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('PLAYTIME REPORT · 陪玩纪念卡', cx + 122, cy + 44);
+    ctx.fillStyle = '#2E1E16'; ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(`${c.icon} ${c.name}`, cx + 122, cy + 72);
+    ctx.fillStyle = '#D97706'; ctx.font = '600 12.5px sans-serif';
+    ctx.fillText(`亲密 Lv.${getBondLevel()} · ${c.breed}`, cx + 122, cy + 100);
+
+    const mins = Math.floor(stats.playSec / 60), secs = Math.floor(stats.playSec % 60);
+    const timeStr = mins > 0 ? `${mins}分${secs}秒` : `${secs}秒`;
+    const cells = [
+      ['陪伴时长', timeStr],
+      ['丝绒呼噜', `${stats.pets} 次`],
+      ['玩耍扑抓', `${stats.catches} 次`],
+      ['软萌毛毡球', `${stats.furBalls} 颗`],
+    ];
+    cells.forEach(([k, v], i) => {
+      const r = Math.floor(i / 2), col = i % 2;
+      const bw = (cw - 48) * 0.5, bh = 58;
+      const bx = cx + 18 + col * (bw + 12), by = cy + 146 + r * (bh + 10);
+      ctx.fillStyle = '#FAF4EC';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8C7466'; ctx.font = '500 11.5px sans-serif';
+      ctx.fillText(k, bx + bw * 0.5, by + 19);
+      ctx.fillStyle = '#3B251B'; ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(v, bx + bw * 0.5, by + 40);
+    });
+
+    let favId = 'pet', favCnt = -1;
+    Object.entries(stats.toolUses).forEach(([k, v]) => { if (v > favCnt) { favCnt = v; favId = k; } });
+    const favTool = TOOLS.find(t => t.id === favId) || TOOLS[0];
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7C5D4A'; ctx.font = '600 12.5px sans-serif';
+    ctx.fillText(`🏆 本次最爱互动：${favTool.label} ${favTool.name}`, cx + cw * 0.5, cy + 292);
+
+    const btnW = cw - 52, btnH = 42, btnX = cx + 26, btnY = cy + ch - 58;
+    ctx.fillStyle = '#E26A45';
+    ctx.beginPath(); ctx.roundRect(btnX, btnY, btnW, btnH, 21); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('继续陪小猫玩 ✨', cx + cw * 0.5, btnY + 21);
+    ctx.restore();
+  }
+
+  function draw(ctx) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    drawRoomBackground(ctx);
+    // 真实 3D 纸箱前后分层遮挡：后翻盖在猫背后 -> 猫真坐进箱膛 -> 前箱壁盖住下半身！
+    if (boxObj.active && cat.boxState === 'jump_in' && cat.boxEnterProg < 0.62) {
+      drawDeliveryBox(ctx, 'all');
+      drawLivingCat(ctx);
+    } else if (boxObj.active) {
+      drawDeliveryBox(ctx, 'back');
+      drawLivingCat(ctx);
+      drawDeliveryBox(ctx, 'front');
+    } else {
+      if (scratcher.active) drawScratcherBed(ctx);
+      drawLivingCat(ctx);
+    }
+    drawToysLayer(ctx);
+    drawPettingHand(ctx);
+    // 月夜全屏柔和统一月光融合纱（零矩形接缝，前景猫+玩具+背景融为一体！）
+    if (moonBlend > 0.02) {
+      ctx.save();
+      ctx.fillStyle = `rgba(22, 38, 72, ${(0.18 * moonBlend).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    drawParticlesAndHUD(ctx);
+    drawReportModal(ctx);
+  }
+
+  function renderUI() {
+    const toolPills = TOOLS.map(t => `<button class="pill ${t.id === toolId ? 'on' : ''}" data-act="catTool" data-v="${t.id}">${t.label}</button>`).join('');
+    // 4 只猫完全差异化图标（🧸小灰灰 / 🍊金点点 / 🎀糯米 / 🌙墨墨；未解锁用 🔒 区分，彻底告别千篇一律小黄猫与打板器！）
+    const catBtns = CATS.map((c, i) => {
+      const unlocked = isCatUnlocked(c);
+      const lbl = unlocked ? `${c.icon} ${c.name}` : `🔒 ${c.name}`;
+      return `<button class="act-btn ${i === catIdx ? 'on' : ''}" data-act="catSwitch" data-v="${i}">${lbl}</button>`;
+    }).join('');
+    return `<div class="sub-pills">${toolPills}</div><div class="sub-stat-bar"><span>${C().icon} ${C().name}（${C().breed}） Lv.<b>${getBondLevel()}</b></span><span class="stat-hint">🧶 毛毡球 ${stats.furBalls}</span></div><div class="sub-actions wide-grid cols-4">${catBtns}</div>`;
+  }
+
+  function onAction(act, val) {
+    if (act === 'catSwitch') {
+      const idx = Number(val) || 0;
+      const target = CATS[idx];
+      if (!target) return;
+      if (!isCatUnlocked(target)) {
+        unlockCatViaAd(idx);
+        return;
+      }
+      catIdx = idx;
+      // 切换猫咪时立刻清理上一只猫飘在空中的浮毛粒子（底部毛团按每只猫独立隔离，绝不串毛！）
+      particles = particles.filter(p => p.kind !== 'hair');
+      cat.brushProg = 0;
+      const g = getStageGeo();
+      cat.squashX = 1.09; cat.squashY = 0.91;
+      cat.jumping = false; cat.jumpY = 0;
+      cat.y = clampGroundY(cat.y);
+      setCatPose('idle', 0.6);
+      speakMeow('greet', 0, 0);
+      host && host.burst && host.burst(cat.x, cat.y - g.catBaseH * 0.5, target.eyeCol, 18);
+      showBubbleTip(target.greetLine, 2.8);
+      host && host.refreshUI && host.refreshUI();
+    } else if (act === 'catTool') {
+      showReport = false;
+      resetSceneForTool(val || 'pet');
+      try { ASMR.ratchetTick(1, 0); } catch (_) {}
+    } else if (act === 'catReport') {
+      showReport = !showReport;
+      try { ASMR.chime(0); } catch (_) {}
+    }
+  }
+
+  return {
+    id: 'cat_room', name: '阳光真猫客厅',
+    get dark() { return moonlight; },
+    get hint() { return T().hint; },
+    init, resize, onDown, onMove, onUp, update, draw, renderUI, onAction,
+    onExit() { ptrDown = false; showReport = false; saveProgress(true); },
   };
 })();
 

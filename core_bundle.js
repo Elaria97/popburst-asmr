@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Core Bundle (v9.0.36) */
+/* PopBurst ASMR Overseas Core Bundle (v9.0.37) */
 try { if (window.bridge && window.bridge.isInitialized && typeof window.bridge.setGameLoadingProgress === "function") window.bridge.setGameLoadingProgress(55); } catch (_) {}
 
 ;/*=== config.js ===*/
@@ -12,7 +12,7 @@ try { if (window.bridge && window.bridge.isInitialized && typeof window.bridge.s
 window.POP_CONFIG = {
   appName: '爽感爆爆屋',
   appNameEn: 'PopBurst ASMR',
-  version: '9.0.36',
+  version: '9.0.37',
 
   // 1. 微信小游戏多形态官方广告配置（已正式接入流量主真实广告位）
   ads: {
@@ -6327,55 +6327,198 @@ const ASMR = (() => {
     return { ...base, f0: 660 * mul };
   }
 
+  // 微信原生高清猫呼噜 MP3 双槽池 + 海外 Web Audio 实录猫呼噜解码播放（与抖音版 100% 同源，手机外放/桌面端均清晰饱满，异常自动降级加强版合成呼噜）
+  const wxPurrPool = [];
+  let wxPurrCursor = 0;
+  let wxPurrDisabled = false;
+  let lastWxPurrMs = 0;
+
+  let webPurrBuf = null;
+  let webPurrBufCtx = null;
+  let webPurrRawAb = null;
+  let webPurrLoading = false;
+  let webPurrFailed = false;
+  let lastWebPurrMs = 0;
+  let activeWebPurrSrc = null;
+
+  function stopWxPurrPool() {
+    for (let i = 0; i < wxPurrPool.length; i++) {
+      try { wxPurrPool[i] && wxPurrPool[i].stop(); } catch (_) {}
+    }
+    if (activeWebPurrSrc) {
+      try { activeWebPurrSrc.stop(); } catch (_) {}
+      activeWebPurrSrc = null;
+    }
+  }
+
+  function decodeWebPurr(c, ab) {
+    if (!c || !ab || typeof c.decodeAudioData !== 'function') return;
+    webPurrLoading = true;
+    const copy = typeof ab.slice === 'function' ? ab.slice(0) : ab;
+    new Promise((res, rej) => {
+      try {
+        const p = c.decodeAudioData(copy, res, rej);
+        if (p && typeof p.then === 'function') p.then(res, rej);
+      } catch (e) { rej(e); }
+    }).then(buf => {
+      webPurrBuf = buf;
+      webPurrBufCtx = c;
+      webPurrLoading = false;
+    }).catch(() => {
+      webPurrLoading = false;
+      webPurrFailed = true;
+    });
+  }
+
+  function loadWebPurrMp3(c) {
+    if (webPurrLoading || webPurrFailed || !c) return;
+    if (webPurrBuf && webPurrBufCtx === c) return;
+    if (webPurrRawAb) { decodeWebPurr(c, webPurrRawAb); return; }
+    if (typeof fetch !== 'function' || typeof c.decodeAudioData !== 'function') {
+      webPurrFailed = true;
+      return;
+    }
+    webPurrLoading = true;
+    fetch('assets/sfx_cat_purr.mp3')
+      .then(r => (r && r.ok ? r.arrayBuffer() : Promise.reject(new Error('purr fetch failed'))))
+      .then(ab => {
+        webPurrRawAb = ab;
+        decodeWebPurr(c, ab);
+      })
+      .catch(() => {
+        webPurrLoading = false;
+        webPurrFailed = true;
+      });
+  }
+
+  function playWebPurrMp3(intensity, pan) {
+    if (webPurrFailed || muted || bgSuspended) return false;
+    if (typeof wx !== 'undefined' && typeof wx.createInnerAudioContext === 'function') return false;
+    const c = ensure();
+    if (!c || muted) return false;
+    if (!webPurrBuf || webPurrBufCtx !== c) {
+      loadWebPurrMp3(c);
+      return false;
+    }
+    const now = performance.now();
+    if (now - lastWebPurrMs < 460) return true;
+    lastWebPurrMs = now;
+    try {
+      const t = c.currentTime, dest = outNode(pan);
+      const src = c.createBufferSource();
+      src.buffer = webPurrBuf;
+      const g = c.createGain();
+      const gainVal = Math.max(0.42, Math.min(1.30, 0.90 + Math.min(1, intensity) * 0.36));
+      const dur = Math.max(0.25, webPurrBuf.duration || 0.8);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(gainVal, t + 0.035);
+      g.gain.setValueAtTime(gainVal, t + Math.max(0.08, dur - 0.08));
+      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+      src.connect(g); g.connect(dest);
+      if (activeWebPurrSrc) {
+        try { activeWebPurrSrc.stop(); } catch (_) {}
+      }
+      activeWebPurrSrc = src;
+      bindAutoDisconnect(src, [src, g]);
+      const prevEnd = src.onended;
+      src.onended = () => {
+        if (activeWebPurrSrc === src) activeWebPurrSrc = null;
+        if (prevEnd) prevEnd();
+      };
+      src.start(t);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function playWxPurrMp3(intensity) {
+    if (wxPurrDisabled || muted || bgSuspended) return false;
+    if (typeof wx === 'undefined' || typeof wx.createInnerAudioContext !== 'function') return false;
+    const now = performance.now();
+    if (now - lastWxPurrMs < 460) return true;
+    lastWxPurrMs = now;
+    try {
+      if (wxPurrPool.length < 2) {
+        for (let i = wxPurrPool.length; i < 2; i++) {
+          const ctxAud = wx.createInnerAudioContext();
+          try { ctxAud.obeyMuteSwitch = false; } catch (_) {}
+          ctxAud.src = 'assets_core/sfx_cat_purr.mp3';
+          if (typeof ctxAud.onError === 'function') {
+            ctxAud.onError(() => { wxPurrDisabled = true; });
+          }
+          wxPurrPool.push(ctxAud);
+        }
+      }
+      const a = wxPurrPool[wxPurrCursor % wxPurrPool.length];
+      wxPurrCursor = (wxPurrCursor + 1) % wxPurrPool.length;
+      const targetVol = Math.max(0.15, Math.min(1, volume * Math.min(0.95, 0.68 + Math.min(1, intensity) * 0.28)));
+      a.volume = targetVol;
+      try { a.stop(); } catch (_) {}
+      a.play();
+      return true;
+    } catch (_) {
+      wxPurrDisabled = true;
+      return false;
+    }
+  }
+
   function catPurr(intensity = 0.85, pan = 0, profile = 'huihui') {
+    if (muted || bgSuspended) return;
+    if (playWxPurrMp3(intensity) || playWebPurrMp3(intensity, pan)) {
+      vibe([6, 38, 6]);
+      return;
+    }
     const c = ensure(); if (!c || muted) return;
     const t = c.currentTime, dest = outNode(pan);
     const vp = resolveCatVoice(profile);
-    const dur = 0.82;
-    // 轻柔丝绒感真猫呼噜：纯正弦低暖胸腔共振 + 单极温和脉冲包络 + 细腻气声（彻底消除生硬发沉杂音）
-    const amp = 0.052 + Math.min(1, intensity) * 0.044;
+    const dur = 0.72;
+    // 手机外放清晰饱满丝绒呼噜兜底（提亮 130~420Hz 胸腔泛音与温暖气声，兼顾耳机与手机扬声器！）
+    const amp = 0.16 + Math.min(1, intensity) * 0.14;
     const carrier = c.createOscillator(), harm = c.createOscillator(), harmG = c.createGain();
+    const warm = c.createOscillator(), warmG = c.createGain();
     carrier.type = 'sine';
-    carrier.frequency.setValueAtTime(vp.purrBase, t);
-    carrier.frequency.linearRampToValueAtTime(vp.purrBase * 0.92, t + dur);
-    harm.type = 'sine';
-    harm.frequency.setValueAtTime(vp.purrBase * 2.0, t);
-    harmG.gain.value = 0.28;
+    carrier.frequency.setValueAtTime(vp.purrBase * 1.45, t);
+    carrier.frequency.linearRampToValueAtTime(vp.purrBase * 1.32, t + dur);
+    harm.type = 'triangle';
+    harm.frequency.setValueAtTime(vp.purrBase * 2.8, t);
+    harmG.gain.value = 0.42;
+    warm.type = 'sine';
+    warm.frequency.setValueAtTime(vp.purrBase * 4.2, t);
+    warmG.gain.value = 0.18;
 
-    // 温和单极 AM 脉动：基准 0.68 ± 0.28（永不倒相削波，柔和如真猫喉部轻震）
     const pulseG = c.createGain();
-    pulseG.gain.setValueAtTime(0.68, t);
+    pulseG.gain.setValueAtTime(0.64, t);
     const lfo = c.createOscillator(), lfoG = c.createGain();
     lfo.type = 'sine'; lfo.frequency.setValueAtTime(vp.purrHz, t);
-    lfoG.gain.setValueAtTime(0.28, t);
+    lfoG.gain.setValueAtTime(0.32, t);
     lfo.connect(lfoG); lfoG.connect(pulseG.gain);
 
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(185, t);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(420, t);
     const envG = c.createGain();
     envG.gain.setValueAtTime(0.0005, t);
-    envG.gain.linearRampToValueAtTime(amp, t + 0.16);
-    envG.gain.linearRampToValueAtTime(amp * 0.82, t + dur * 0.72);
+    envG.gain.linearRampToValueAtTime(amp, t + 0.12);
+    envG.gain.linearRampToValueAtTime(amp * 0.85, t + dur * 0.74);
     envG.gain.exponentialRampToValueAtTime(0.0001, t + dur);
 
-    carrier.connect(lp); harm.connect(harmG); harmG.connect(lp);
+    carrier.connect(lp); harm.connect(harmG); harmG.connect(lp); warm.connect(warmG); warmG.connect(lp);
     lp.connect(pulseG); pulseG.connect(envG); envG.connect(dest);
-    bindAutoDisconnect(carrier, [carrier, harm, harmG, lfo, lfoG, lp, pulseG, envG]);
-    carrier.start(t); harm.start(t); lfo.start(t);
-    carrier.stop(t + dur + 0.04); harm.stop(t + dur + 0.04); lfo.stop(t + dur + 0.04);
+    bindAutoDisconnect(carrier, [carrier, harm, harmG, warm, warmG, lfo, lfoG, lp, pulseG, envG]);
+    carrier.start(t); harm.start(t); warm.start(t); lfo.start(t);
+    carrier.stop(t + dur + 0.04); harm.stop(t + dur + 0.04); warm.stop(t + dur + 0.04); lfo.stop(t + dur + 0.04);
 
-    // 柔软细腻的呼噜呼吸气声（主听感来源，轻飘温暖不轰头）
     if (pinkBuf) {
       const br = c.createBufferSource(); br.buffer = pinkBuf;
       const bbp = c.createBiquadFilter(); bbp.type = 'bandpass';
-      bbp.frequency.setValueAtTime(vp.purrAir, t); bbp.Q.value = 1.05;
-      const brPulse = c.createGain(); brPulse.gain.setValueAtTime(0.72, t);
+      bbp.frequency.setValueAtTime(vp.purrAir, t); bbp.Q.value = 0.95;
+      const brPulse = c.createGain(); brPulse.gain.setValueAtTime(0.68, t);
       const brLfo = c.createOscillator(), brLfoG = c.createGain();
       brLfo.type = 'sine'; brLfo.frequency.setValueAtTime(vp.purrHz, t);
-      brLfoG.gain.setValueAtTime(0.24, t);
+      brLfoG.gain.setValueAtTime(0.28, t);
       brLfo.connect(brLfoG); brLfoG.connect(brPulse.gain);
       const bg = c.createGain();
       bg.gain.setValueAtTime(0.0005, t);
-      bg.gain.linearRampToValueAtTime(amp * 0.72, t + 0.18);
+      bg.gain.linearRampToValueAtTime(amp * 0.88, t + 0.14);
       bg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       br.connect(bbp); bbp.connect(brPulse); brPulse.connect(bg); bg.connect(dest);
       bindAutoDisconnect(br, [br, bbp, brLfo, brLfoG, brPulse, bg]);
@@ -6703,15 +6846,18 @@ const ASMR = (() => {
     get effectiveMuted() { return muted; },
     setMuted(m) {
       userMuted = !!m;
+      if (userMuted) stopWxPurrPool();
       applyEffectiveMuteState(true);
     },
     setPlatformMuted(m) {
       platformMuted = !!m;
+      if (platformMuted) stopWxPurrPool();
       applyEffectiveMuteState(false);
     },
     suspendForBg() {
       bgSuspended = true;
       needsGestureWake = true;
+      stopWxPurrPool();
       clearTimeout(muteSuspendTimer); muteSuspendTimer = null;
       clearPendingSfxTimers();
       clearTimeout(candleCrackleTimer); candleCrackleTimer = null;
@@ -11719,7 +11865,7 @@ const ToyChallenge = (() => {
  * - CrazyGames gameplayStart/gameplayStop throttle-safe coalescing (eliminates {"status":"throttled"})
  */
 window.PopOverseasSDK = (() => {
-  const BUILD_VERSION = '9.0.36';
+  const BUILD_VERSION = '9.0.37';
   if (typeof window !== 'undefined' && window.bridge && window.bridge.isInitialized) {
     try { window.bridge.gameVersion = BUILD_VERSION; } catch (_) {}
   }

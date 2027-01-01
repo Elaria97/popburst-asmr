@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Toys Bundle (v9.0.36) */
+/* PopBurst ASMR Overseas Toys Bundle (v9.0.37) */
 
 ;/*=== toys_squishy.js ===*/
 /* 玩法 1 · 超仿真脆皮捏捏 V6（实拍热封磨砂 OPP 袋 + 局部酥皮破壳流沙 + 真实变宽粘稠拉丝 + 一键撕袋直捏 + 微震动反馈）
@@ -37085,7 +37085,7 @@ const ToyCat = (() => {
   // 4 只独具个性的实拍真猫（小灰灰 & 金点点配备 8 套实拍动作姿态！每只猫独立头像人脸裁剪框 + 独立可爱图标 + 独立声线）
   const CATS = [
     {
-      id: 'huihui', name: '小灰灰', breed: '英短蓝猫', voice: 'huihui',
+      id: 'huihui', name: '小灰灰', breed: '英短蓝猫', voice: 'huihui', defaultFacing: -1,
       icon: '🧸', free: true, accent: '#6B7C93', furCol: '#69727D', furHi: '#C2CBD6', eyeCol: '#EAB308',
       avatar: 'assets/cat_av_huihui.webp',
       greetLine: '嗯喵~ 我是英短小灰灰，伸手摸摸我大圆脸吧',
@@ -37099,13 +37099,13 @@ const ToyCat = (() => {
         idle:     { src: 'assets/cat_huihui_idle.webp',     footY: 0.94, scale: 1.00 },
         crouch:   { src: 'assets/cat_huihui_crouch.webp',   footY: 0.93, scale: 0.76 },
         pounce:   { src: 'assets/cat_huihui_pounce.webp',   footY: 0.95, scale: 1.04 },
-        bliss:    { src: 'assets/cat_huihui_bliss.webp',    footY: 0.94, scale: 0.75 },
+        bliss:    { src: 'assets/cat_huihui_bliss.webp',    footY: 0.94, scale: 0.75, headDir: -1 },
         stretch:  { src: 'assets/cat_huihui_stretch.webp',  footY: 0.94, scale: 0.84 },
-        belly:    { src: 'assets/cat_huihui_belly.webp',    footY: 0.95, scale: 0.78 },
+        belly:    { src: 'assets/cat_huihui_belly.webp',    footY: 0.95, scale: 0.78, headDir: -1 },
         groom:    { src: 'assets/cat_huihui_groom.webp',    footY: 0.94, scale: 0.96 },
         walk:     { src: 'assets/cat_huihui_walk.webp',     footY: 0.94, scale: 0.94 },
         hug_post: { src: 'assets/cat_huihui_hug_post.webp', footY: 0.94, scale: 0.96 },
-        knead:    { src: 'assets/cat_huihui_knead.webp',    footY: 0.94, scale: 0.90 },
+        knead:    { src: 'assets/cat_huihui_knead.webp',    footY: 0.94, scale: 0.90, headDir: -1 },
         sit_tall: { src: 'assets/cat_huihui_sit_tall.webp', footY: 0.95, scale: 1.02 },
         tilt:     { src: 'assets/cat_huihui_tilt.webp',     footY: 0.94, scale: 1.00 },
         eat:      { src: 'assets/cat_huihui_eat.webp',      footY: 0.94, scale: 0.78 },
@@ -37113,7 +37113,7 @@ const ToyCat = (() => {
       spriteStrips: null,
     },
     {
-      id: 'diandian', name: '金点点', breed: '英短橘白', voice: 'diandian',
+      id: 'diandian', name: '金点点', breed: '英短橘白', voice: 'diandian', defaultFacing: -1,
       icon: '🍊', free: true, accent: '#E58A3C', furCol: '#FAF8F5', furHi: '#FFFFFF', eyeCol: '#CA8A04',
       avatar: 'assets/cat_av_diandian.webp',
       greetLine: '咪呀！我是橘白金点点，快甩逗猫棒陪我玩~',
@@ -37124,24 +37124,24 @@ const ToyCat = (() => {
         chirp: [['咪呜？', '快甩逗猫棒陪我玩嘛！'], ['喵~', '饿饿，想吃三文鱼干~']],
       },
       poses: {
-        idle:     { src: 'assets/cat_diandian_idle.webp',     footY: 0.94, scale: 1.00 },
+        idle:     { src: 'assets/cat_diandian_idle.webp',     footY: 0.94, scale: 1.00, headDir: -1 },
         crouch:   { src: 'assets/cat_diandian_crouch.webp',   footY: 0.93, scale: 0.78 },
-        pounce:   { src: 'assets/cat_diandian_pounce.webp',   footY: 0.95, scale: 1.04 },
-        bliss:    { src: 'assets/cat_diandian_bliss.webp',    footY: 0.94, scale: 0.76 },
+        pounce:   { src: 'assets/cat_diandian_pounce.webp',   footY: 0.95, scale: 1.04, headDir: -1 },
+        bliss:    { src: 'assets/cat_diandian_bliss.webp',    footY: 0.94, scale: 0.76, headDir: -1 },
         stretch:  { src: 'assets/cat_diandian_stretch.webp',  footY: 0.94, scale: 0.90 },
-        belly:    { src: 'assets/cat_diandian_belly.webp',    footY: 0.95, scale: 0.80 },
-        groom:    { src: 'assets/cat_diandian_groom.webp',    footY: 0.94, scale: 0.98 },
+        belly:    { src: 'assets/cat_diandian_belly.webp',    footY: 0.95, scale: 0.80, headDir: -1 },
+        groom:    { src: 'assets/cat_diandian_groom.webp',    footY: 0.94, scale: 0.98, headDir: -1 },
         walk:     { src: 'assets/cat_diandian_walk.webp',     footY: 0.94, scale: 0.94 },
-        hug_post: { src: 'assets/cat_diandian_hug_post.webp', footY: 0.94, scale: 1.02 },
-        knead:    { src: 'assets/cat_diandian_knead.webp',    footY: 0.94, scale: 0.78 },
-        sit_tall: { src: 'assets/cat_diandian_sit_tall.webp', footY: 0.95, scale: 1.02 },
-        tilt:     { src: 'assets/cat_diandian_tilt.webp',     footY: 0.94, scale: 1.00 },
-        eat:      { src: 'assets/cat_diandian_eat.webp',      footY: 0.94, scale: 0.98 },
+        hug_post: { src: 'assets/cat_diandian_hug_post.webp', footY: 0.94, scale: 1.02, headDir: -1 },
+        knead:    { src: 'assets/cat_diandian_knead.webp',    footY: 0.94, scale: 0.78, headDir: -1 },
+        sit_tall: { src: 'assets/cat_diandian_sit_tall.webp', footY: 0.95, scale: 1.02, headDir: -1 },
+        tilt:     { src: 'assets/cat_diandian_tilt.webp',     footY: 0.94, scale: 1.00, headDir: -1 },
+        eat:      { src: 'assets/cat_diandian_eat.webp',      footY: 0.94, scale: 0.98, headDir: -1 },
       },
       spriteStrips: null,
     },
     {
-      id: 'nuomi', name: '糯米', breed: '海双布偶', voice: 'nuomi',
+      id: 'nuomi', name: '糯米', breed: '海双布偶', voice: 'nuomi', defaultFacing: -1,
       icon: '🎀', free: false, accent: '#5B8FD6', furCol: '#F3ECE3', furHi: '#8D7765', eyeCol: '#60A5FA',
       avatar: 'assets/cat_av_nuomi.webp',
       greetLine: '咪——呜~ 我是布偶糯米，最喜欢轻轻梳毛啦',
@@ -37155,7 +37155,7 @@ const ToyCat = (() => {
         idle:     { src: 'assets/cat_nuomi_idle.webp',     footY: 0.94, scale: 1.02 },
         crouch:   { src: 'assets/cat_nuomi_crouch.webp',   footY: 0.92, scale: 0.78 },
         pounce:   { src: 'assets/cat_nuomi_pounce.webp',   footY: 0.95, scale: 1.04 },
-        bliss:    { src: 'assets/cat_nuomi_bliss.webp',    footY: 0.93, scale: 0.74 },
+        bliss:    { src: 'assets/cat_nuomi_bliss.webp',    footY: 0.93, scale: 0.74, headDir: -1 },
         stretch:  { src: 'assets/cat_nuomi_stretch.webp',  footY: 0.94, scale: 0.92 },
         belly:    { src: 'assets/cat_nuomi_belly.webp',    footY: 0.95, scale: 0.74 },
         groom:    { src: 'assets/cat_nuomi_groom.webp',    footY: 0.94, scale: 0.98 },
@@ -37165,7 +37165,7 @@ const ToyCat = (() => {
       spriteStrips: null,
     },
     {
-      id: 'momo', name: '墨墨', breed: '琥珀黑猫', voice: 'momo',
+      id: 'momo', name: '墨墨', breed: '琥珀黑猫', voice: 'momo', defaultFacing: -1,
       icon: '🌙', free: false, accent: '#D97706', furCol: '#29292E', furHi: '#62636E', eyeCol: '#F59E0B',
       avatar: 'assets/cat_av_momo.webp',
       greetLine: '喵～嗯，我是琥珀眼墨墨，快递纸箱归我咯',
@@ -37176,14 +37176,14 @@ const ToyCat = (() => {
         chirp: [['喵？', '叫本王有何贵干？'], ['嗯~', '好吧再陪你玩一会儿']],
       },
       poses: {
-        idle:     { src: 'assets/cat_momo_idle.webp',     footY: 0.94, scale: 1.00 },
+        idle:     { src: 'assets/cat_momo_idle.webp',     footY: 0.94, scale: 1.00, headDir: -1 },
         crouch:   { src: 'assets/cat_momo_crouch.webp',   footY: 0.92, scale: 0.76 },
         pounce:   { src: 'assets/cat_momo_pounce.webp',   footY: 0.95, scale: 1.03 },
-        bliss:    { src: 'assets/cat_momo_bliss.webp',    footY: 0.93, scale: 0.75 },
+        bliss:    { src: 'assets/cat_momo_bliss.webp',    footY: 0.93, scale: 0.75, headDir: -1 },
         stretch:  { src: 'assets/cat_momo_stretch.webp',  footY: 0.94, scale: 0.88 },
-        belly:    { src: 'assets/cat_momo_belly.webp',    footY: 0.95, scale: 0.72 },
+        belly:    { src: 'assets/cat_momo_belly.webp',    footY: 0.95, scale: 0.72, headDir: -1 },
         groom:    { src: 'assets/cat_momo_groom.webp',    footY: 0.94, scale: 0.96 },
-        sit_tall: { src: 'assets/cat_momo_sit_tall.webp', footY: 0.95, scale: 1.02 },
+        sit_tall: { src: 'assets/cat_momo_sit_tall.webp', footY: 0.95, scale: 1.02, headDir: -1 },
         eat:      { src: 'assets/cat_momo_eat.webp',      footY: 0.94, scale: 0.78 },
       },
       spriteStrips: null,
@@ -37231,16 +37231,24 @@ const ToyCat = (() => {
     return (rec.ok || (rec.img.complete && rec.img.naturalWidth > 0)) ? rec.img : null;
   }
 
-  function preloadAll() {
+  function preloadActiveRoom() {
     const isOverseas = typeof window !== 'undefined' && !!window.POP_OVERSEAS_PLATFORM;
     SCENES.forEach(s => {
       getImg(s.src);
       if (isOverseas && s.srcPort) getImg(s.srcPort);
     });
-    Object.values(TOY_IMG_MAP).forEach(getImg);
+    getImg(TOY_IMG_MAP.hand);
+    getImg(TOY_IMG_MAP.hand_soft);
+    const cur = C();
+    if (cur) {
+      if (cur.avatar) getImg(cur.avatar);
+      ['idle', 'bliss', 'belly', 'knead', 'tilt', 'sit_tall', 'groom', 'walk'].forEach(k => {
+        if (cur.poses && cur.poses[k]) getImg(cur.poses[k].src);
+      });
+    }
     CATS.forEach(c => {
       if (c.avatar) getImg(c.avatar);
-      Object.values(c.poses).forEach(p => getImg(p.src));
+      if (c.poses && c.poses.idle) getImg(c.poses.idle.src);
     });
   }
 
@@ -37315,17 +37323,26 @@ const ToyCat = (() => {
   function getBondLevel() { return 1 + Math.floor(stats.bondXp / 100); }
   function getBondPct() { return (stats.bondXp % 100) / 100; }
 
-  // ==================== 精准地毯 3D 地面约束（绝不悬空跳、绝不飞上墙！） ====================
+  // ==================== 精准地毯 3D 地面约束（绝不悬空跳、绝不被底部工具条遮挡！） ====================
+  function getDockTopY() {
+    if (host && typeof host.dockTop === 'number' && host.dockTop > 120) return host.dockTop;
+    if (typeof G !== 'undefined' && typeof G.__PLAY_DOCK_TOP_LOCAL === 'number' && G.__PLAY_DOCK_TOP_LOCAL > 120) return G.__PLAY_DOCK_TOP_LOCAL;
+    const isWide = W > H * 1.15;
+    return H - (isWide ? 116 : 176);
+  }
+
   function getStageGeo() {
     const isWide = W > H * 1.15;
     const sc = S();
-    const floorTop = H * (isWide ? sc.floorTopW : sc.floorTopP);
-    const floorBot = H * (isWide ? sc.floorBotW : sc.floorBotP);
-    const homeY = H * (isWide ? sc.homeYW : sc.homeYP);
+    const dockTop = getDockTopY();
+    const maxFloorBot = Math.max(H * 0.52, dockTop - (isWide ? 44 : 46));
+    const floorBot = Math.min(H * (isWide ? sc.floorBotW : sc.floorBotP), maxFloorBot);
+    const homeY = Math.min(H * (isWide ? sc.homeYW : sc.homeYP), floorBot - 10);
+    const floorTop = Math.min(H * (isWide ? sc.floorTopW : sc.floorTopP), homeY - 32);
     const catBaseH = isWide ? Math.min(260, H * 0.37) : Math.min(242, Math.max(W * 0.585, H * 0.295));
     return {
-      isWide, cx: W * 0.5, floorTop, floorBot, homeY, catBaseH,
-      minX: Math.max(68, W * 0.17), maxX: Math.min(W - 68, W * 0.83),
+      isWide, cx: W * 0.5, floorTop, floorBot, homeY, catBaseH, dockTop,
+      minX: Math.max(106, W * 0.28), maxX: Math.min(W - 106, W * 0.72),
     };
   }
 
@@ -37407,22 +37424,24 @@ const ToyCat = (() => {
     }));
   }
 
+  function showCatSpeech(mood = 'greet') {
+    const bank = (C().speech && C().speech[mood]) || (C().speech && C().speech.greet);
+    if (bank && bank.length) {
+      const pick = bank[Math.floor(Math.random() * bank.length)];
+      cat.speechSound = `「${pick[0]}」`;
+      cat.speechSub = pick[1];
+      cat.speechTimer = 2.5;
+      cat.speechMax = 2.5;
+    }
+  }
+
   function speakMeow(mood = 'greet', pan = null, minGap = 950, showBubble = true) {
     const now = performance.now();
     if (now - lastMeowT < Math.max(850, minGap)) return;
     lastMeowT = now;
     const p = pan !== null ? pan : Math.max(-0.65, Math.min(0.65, (cat.x / Math.max(1, W)) * 2 - 1));
     try { ASMR.catMeow(C().voice, p, mood); } catch (_) {}
-    if (showBubble) {
-      const bank = (C().speech && C().speech[mood]) || (C().speech && C().speech.greet);
-      if (bank && bank.length) {
-        const pick = bank[Math.floor(Math.random() * bank.length)];
-        cat.speechSound = `「${pick[0]}」`;
-        cat.speechSub = pick[1];
-        cat.speechTimer = 2.5;
-        cat.speechMax = 2.5;
-      }
-    }
+    if (showBubble) showCatSpeech(mood);
   }
 
   // 解析目标姿态（4只猫共配备 40 套实拍真实动态，缺省时优雅映射到最贴切姿态！）
@@ -37570,7 +37589,7 @@ const ToyCat = (() => {
     treats = [];
 
     const showToolTip = (msg, dur) => {
-      if (host && host.setHint) {
+      if (typeof window !== 'undefined' && window.POP_OVERSEAS_PLATFORM && host && host.setHint) {
         cat.tipTimer = 0; cat.tipText = '';
       } else {
         showBubbleTip(msg, dur);
@@ -37583,11 +37602,11 @@ const ToyCat = (() => {
       setCatPose('crouch', 0.5);
       showToolTip('甩动木杆会拉伸弹力绳！停一下让它小跳扑咬拔河~', 2.8);
     } else if (nextTool === 'fish') {
-      fish.x = g.cx + 82; fish.y = g.homeY + 12; fish.vx = 0; fish.vy = 0; fish.rot = -0.1;
+      fish.x = g.cx + 82; fish.y = g.homeY + 10; fish.vx = 0; fish.vy = 0; fish.rot = -0.1;
       cat.targetX = g.cx - 32; cat.targetY = g.homeY; cat.facing = 1;
       showToolTip('拖动猫薄荷小鱼靠近它，看它翻肚皮抱鱼踢后腿~', 2.6);
     } else if (nextTool === 'ball') {
-      ball.x = g.cx; ball.y = g.floorBot + 12; ball.vx = 0; ball.vy = 0;
+      ball.x = g.cx; ball.y = Math.min(g.floorBot - 10, g.dockTop - 64); ball.vx = 0; ball.vy = 0;
       cat.targetX = g.cx; cat.targetY = g.floorTop + 14;
       setCatPose('crouch', 0.6);
       showToolTip('按住毛线球向后拉松手弹射，它会小跑追球拍回给你！', 2.8);
@@ -37601,17 +37620,18 @@ const ToyCat = (() => {
       showToolTip('小老鼠跑起来啦！扑住后会抱在怀里蹭蹭，点地板再放一只', 2.9);
     } else if (nextTool === 'scratch') {
       const sh = (g.isWide ? 316 : 284) * (177 / 300);
-      scratcher.x = g.cx; scratcher.y = g.homeY + 34;
+      scratcher.x = g.cx; scratcher.y = Math.min(g.homeY + 24, g.dockTop - 66);
       cat.targetX = scratcher.x - 10; cat.targetY = scratcher.y - sh * 0.24; cat.facing = 1;
       cat.x = cat.targetX; cat.y = cat.targetY;
       setCatPose('stretch', 1.2); // 先来一个超可爱的伸懒腰动作准备磨爪！
       showToolTip('在波浪猫抓板上来回滑动帮它磨爪，满槽就会蜷进抓板打盹哦~ 🪵', 2.9);
     } else if (nextTool === 'brush') {
       cat.targetX = g.cx; cat.targetY = g.homeY;
+      cat.facing = C().defaultFacing || 1;
       setCatPose('idle', 0.3);
       showToolTip('顺着小猫背部轻梳，攒满浮毛搓出同款色毛毡球~', 2.6);
     } else if (nextTool === 'box') {
-      boxObj.x = g.cx; boxObj.y = g.homeY + 14;
+      boxObj.x = g.cx; boxObj.y = Math.min(g.homeY + 14, g.dockTop - 54);
       // 真实连贯「跳进快递箱」动画：先从纸箱旁助跑起跳，跃过箱沿落进箱膛里！
       cat.x = Math.max(g.minX, boxObj.x - 95);
       cat.y = clampGroundY(boxObj.y - 6);
@@ -37622,11 +37642,12 @@ const ToyCat = (() => {
       speakMeow('chirp', 0, 200);
       showToolTip('咻！跳进快递纸箱里啦！点箱口探头拍手，点箱壁躲猫猫📦', 3.1);
     } else if (nextTool === 'treats') {
-      treatBowl.x = Math.max(66, g.minX + 10); treatBowl.y = g.homeY + 18;
+      treatBowl.x = Math.max(66, g.minX + 10); treatBowl.y = Math.min(g.homeY + 14, g.dockTop - 54);
       cat.targetX = g.cx + 18; cat.targetY = g.homeY;
       showToolTip('轻点地毯撒下冻干三文鱼，吃完还会乖乖舔爪洗脸~', 2.7);
     } else {
       cat.targetX = g.cx; cat.targetY = g.homeY;
+      cat.facing = C().defaultFacing || 1;
       setCatPose('idle', 0.3);
       showBubbleTip(C().greetLine, 2.7);
     }
@@ -37673,8 +37694,10 @@ const ToyCat = (() => {
       if (toolId === 'fish') { fish.hugged = false; fish.held = false; }
       if (toolId === 'mouse') { mouse.caught = false; }
       cat.y = clampGroundY(cat.y);
+      cat.facing = target.defaultFacing || 1;
       setCatPose('idle', 0.6);
     }
+    preloadActiveRoom();
     cat.prevPose = cat.pose;
     cat.poseBlend = 1;
     speakMeow('greet', 0, 0);
@@ -37715,12 +37738,12 @@ const ToyCat = (() => {
   function init(h) {
     host = h;
     loadSave();
-    preloadAll();
+    preloadActiveRoom();
     const g = getStageGeo();
     cat.x = g.cx; cat.y = g.homeY; cat.targetX = g.cx; cat.targetY = g.homeY;
     initAmbientMotes();
     resetSceneForTool('pet');
-    setTimeout(() => { try { speakMeow('greet', 0, 0); } catch (_) {} }, 260);
+    setTimeout(() => { try { showCatSpeech('greet'); } catch (_) {} }, 260);
   }
 
   function resize(w, h) {
@@ -37728,10 +37751,10 @@ const ToyCat = (() => {
     const g = getStageGeo();
     cat.x = clampGroundX(cat.x || g.cx);
     cat.y = clampGroundY(cat.y || g.homeY);
-    if (boxObj.active) { boxObj.x = g.cx; boxObj.y = g.homeY + 14; cat.targetX = boxObj.x; cat.targetY = clampGroundY(boxObj.y - 8); }
+    if (boxObj.active) { boxObj.x = g.cx; boxObj.y = Math.min(g.homeY + 14, g.dockTop - 54); cat.targetX = boxObj.x; cat.targetY = clampGroundY(boxObj.y - 8); }
     else if (scratcher.active) {
       const sh = (g.isWide ? 316 : 284) * (177 / 300);
-      scratcher.x = g.cx; scratcher.y = g.homeY + 34;
+      scratcher.x = g.cx; scratcher.y = Math.min(g.homeY + 24, g.dockTop - 66);
       cat.targetX = scratcher.lounging ? scratcher.x + 2 : scratcher.x - 10;
       cat.targetY = scratcher.lounging ? scratcher.y - sh * 0.35 : scratcher.y - sh * 0.24;
     }
@@ -37776,12 +37799,13 @@ const ToyCat = (() => {
     }
     if (hitRect(sceneBtnRect, x, y)) {
       sceneIdx = (sceneIdx + 1) % SCENES.length;
+      preloadActiveRoom();
       const g = getStageGeo();
       cat.y = clampGroundY(g.homeY); cat.targetY = g.homeY;
-      if (boxObj.active) boxObj.y = g.homeY + 14;
+      if (boxObj.active) boxObj.y = Math.min(g.homeY + 14, g.dockTop - 54);
       if (scratcher.active) {
         const sh = (g.isWide ? 316 : 284) * (177 / 300);
-        scratcher.y = g.homeY + 34;
+        scratcher.y = Math.min(g.homeY + 24, g.dockTop - 66);
         if (scratcher.lounging) { cat.x = scratcher.x + 2; cat.y = scratcher.y - sh * 0.35; }
       }
       saveProgress(true);
@@ -37814,20 +37838,20 @@ const ToyCat = (() => {
         cat.petNormY = Math.max(0.08, Math.min(0.85, (y - (cat.y - g.catBaseH)) / Math.max(1, g.catBaseH)));
         stats.pets++; stats.bondXp += 6; recordToolUse('pet');
         if (isOnCatHead(x, y)) {
-          // 轻拍大脑袋随机触发「歪头杀」「企鹅站」或「舒服踩奶」+ 猫语撒娇！
+          // 轻拍大脑袋随机触发「歪头杀」「企鹅站」或「舒服踩奶」+ 纯净丝绒呼噜声！
           const headPoses = ['tilt', 'knead', 'sit_tall', 'bliss'];
           const pickPose = headPoses[stats.pets % headPoses.length];
           setCatPose(pickPose, 1.85);
-          speakMeow(pickPose === 'sit_tall' ? 'greet' : 'chirp', pan, 520);
-          try { ASMR.catPurr(0.72, pan, C().voice); } catch (_) {}
+          showCatSpeech(pickPose === 'sit_tall' ? 'greet' : 'chirp');
+          try { ASMR.catPurr(0.78, pan, C().voice); } catch (_) {}
           spawnHeart(x, y - 18);
-          const lbl = pickPose === 'tilt' ? '歪头杀卖萌喵~ ❤️' : (pickPose === 'knead' ? '舒服踩奶中~ ❤️' : (pickPose === 'sit_tall' ? '企鹅站求摸摸~ ✨' : '撒娇喵喵~ ❤️'));
+          const lbl = pickPose === 'tilt' ? '歪头杀卖萌~ ❤️' : (pickPose === 'knead' ? '舒服踩奶中~ ❤️' : (pickPose === 'sit_tall' ? '企鹅站求摸摸~ ✨' : '丝绒呼噜~ ❤️'));
           host && host.addScore && host.addScore(6, x, y - 28, lbl, '#FF6B93');
         } else {
           const bodyPose = cat.purrHeat > 0.68 ? 'belly' : (stats.pets % 2 === 0 ? 'knead' : 'bliss');
           setCatPose(bodyPose, 1.65);
-          speakMeow(bodyPose === 'belly' ? 'happy' : 'chirp', pan, 900);
-          try { ASMR.catPurr(0.78, pan, C().voice); } catch (_) {}
+          showCatSpeech(bodyPose === 'belly' ? 'happy' : 'greet');
+          try { ASMR.catPurr(0.84, pan, C().voice); } catch (_) {}
           spawnHeart(x, y - 14);
           spawnPurrRing(cat.x, cat.y - g.catBaseH * 0.48);
           host && host.addScore && host.addScore(6, x, y - 26, bodyPose === 'belly' ? '翻肚皮求摸摸~ ❤️' : (bodyPose === 'knead' ? '软爪踩奶中~ ❤️' : '丝绒呼噜~ ❤️'), '#FF6B93');
@@ -37838,7 +37862,7 @@ const ToyCat = (() => {
         cat.targetY = clampGroundY(y);
         cat.facing = cat.targetX < cat.x ? -1 : 1;
         setCatPose('walk', 0.8);
-        speakMeow('greet', pan, 450);
+        showCatSpeech('greet');
       }
     } else if (toolId === 'feather') {
       wand.active = true; wand.handleX = x; wand.handleY = y;
@@ -38032,9 +38056,9 @@ const ToyCat = (() => {
         // 持续顺手抚摸升温阶梯：软爪踩奶 -> 闭眼呼噜 -> 极度享受翻肚皮求摸！
         const petPose = cat.purrHeat > 0.72 ? 'belly' : (cat.purrHeat < 0.34 ? 'knead' : 'bliss');
         setCatPose(petPose, 1.65);
-        if (now - lastPurrT > 640) {
+        if (now - lastPurrT > 520) {
           lastPurrT = now;
-          try { ASMR.catPurr(0.65 + cat.purrHeat * 0.3, pan, C().voice); } catch (_) {}
+          try { ASMR.catPurr(0.72 + cat.purrHeat * 0.28, pan, C().voice); } catch (_) {}
           spawnPurrRing(cat.x, cat.y - g.catBaseH * 0.46);
         }
         if (now - lastHeartT > 280) {
@@ -38043,7 +38067,7 @@ const ToyCat = (() => {
           stats.pets++; stats.bondXp += 4; recordToolUse('pet');
           if (cat.petStrokeAcc > 260) {
             cat.petStrokeAcc = 0;
-            speakMeow(cat.purrHeat > 0.74 ? 'happy' : 'chirp', pan, 3200, true);
+            showCatSpeech(cat.purrHeat > 0.74 ? 'happy' : 'greet');
             const msg = cat.purrHeat > 0.74 ? '舒服翻肚皮啦 +10 ❤️' : '柔毛呼噜 +8 ❤️';
             host && host.addScore && host.addScore(cat.purrHeat > 0.74 ? 10 : 8, cat.x, cat.y - g.catBaseH * 0.78, msg, '#FF6B93');
           }
@@ -38108,7 +38132,7 @@ const ToyCat = (() => {
         stats.furBalls++; stats.bondXp += 18; recordToolUse('brush');
         const c = C();
         const piles = getCurFurPiles();
-        const nestX = W - 46, nestY = g.floorBot + 8;
+        const nestX = W - 46, nestY = Math.min(g.floorBot - 10, g.dockTop - 58);
         const idx = piles.length % 5;
         piles.push({
           x: nestX - idx * 14 + (Math.random() - 0.5) * 4,
@@ -38530,17 +38554,15 @@ const ToyCat = (() => {
     const bleedTop = wxBleed ? wxBleed.top : 22;
     const bleedBot = wxBleed ? wxBleed.bot : 12;
     const fullH = H + bleedTop + bleedBot;
-    const bg = (!isWide && isOverseas && sc.srcPort ? getImg(sc.srcPort) : null) || getImg(sc.src);
+    const bg = (!isWide && isOverseas && sc.srcPort ? getImg(sc.srcPort) : null) || getImg(sc.src) || getImg(SCENES[0].src);
     if (bg) {
       const iw = bg.naturalWidth || 1280, ih = bg.naturalHeight || 720;
       const isPortImg = ih > iw;
-      // 竖屏原生 9:16 高清图贴合全屏含刘海与底部安全区出血（零白边、零二次放大发糊），横屏图自然铺满
       const scale = Math.max(W / iw, fullH / ih) * (isWide ? 1.06 : (isPortImg ? 1.02 : 1.18));
       const dw = iw * scale, dh = ih * scale;
-      const driftX = Math.sin(envTime * 0.25) * 2.5;
       const offY = H * (isWide ? (sc.offYW ?? -0.025) : (isPortImg ? 0 : (sc.offYP ?? -0.055)));
       const bgY = Math.min(-bleedTop, Math.max(H + bleedBot - dh, -bleedTop + (fullH - dh) * 0.5 + offY));
-      ctx.drawImage(bg, (W - dw) * 0.5 + driftX, bgY, dw, dh);
+      ctx.drawImage(bg, (W - dw) * 0.5, bgY, dw, dh);
     } else {
       const grad = ctx.createLinearGradient(0, -bleedTop, 0, H + bleedBot);
       grad.addColorStop(0, '#EAF2F8'); grad.addColorStop(1, '#DFCEBA');
@@ -38608,19 +38630,52 @@ const ToyCat = (() => {
     ctx.restore();
   }
 
+  function computePoseSize(pDef, im, drawH) {
+    const iw = (im && (im.naturalWidth || im.width)) || 400;
+    const ih = (im && (im.naturalHeight || im.height)) || 400;
+    let dh = drawH * (pDef.scale || 1.0);
+    let dw = dh * (iw / ih);
+    const maxPoseW = Math.max(180, Math.min(W - 28, W * 0.88));
+    if (dw > maxPoseW) {
+      const shrink = maxPoseW / dw;
+      dw = maxPoseW;
+      dh *= shrink;
+    }
+    return { iw, ih, dw, dh };
+  }
+
+  function getClampedCatX(catDef, rawX, scaleMul = 1.0) {
+    if (boxObj.active) return rawX;
+    const g = getStageGeo();
+    const curKey = resolvePoseKey(catDef, cat.pose);
+    const curPDef = catDef.poses[curKey] || catDef.poses.idle;
+    const curIm = getImg(curPDef.src) || getImg(catDef.poses.idle.src);
+    const sz = computePoseSize(curPDef, curIm, g.catBaseH);
+    const effHalfW = sz.dw * scaleMul * 0.5;
+    const edgePad = 14;
+    const minDrawX = Math.min(W * 0.5, effHalfW + edgePad);
+    const maxDrawX = Math.max(W * 0.5, W - effHalfW - edgePad);
+    return Math.max(minDrawX, Math.min(maxDrawX, rawX));
+  }
+
   // 支持 12 段柔体切片形变绘制：抚摸头部/脊背时局部随手势微陷弯曲，底部四爪纹丝不动稳稳贴地！
   function drawCatPose(ctx, catDef, desiredPose, alpha, drawH) {
-    const key = resolvePoseKey(catDef, desiredPose);
-    const pDef = catDef.poses[key] || catDef.poses.idle;
-    const im = getImg(pDef.src);
+    let key = resolvePoseKey(catDef, desiredPose);
+    let pDef = catDef.poses[key] || catDef.poses.idle;
+    let im = getImg(pDef.src);
+    if (!im && key !== 'idle') {
+      key = 'idle';
+      pDef = catDef.poses.idle;
+      im = getImg(pDef.src);
+    }
     if (!im) return;
-    const iw = im.naturalWidth || im.width || 400;
-    const ih = im.naturalHeight || im.height || 400;
-    const dh = drawH * (pDef.scale || 1.0);
-    const dw = dh * (iw / ih);
+    const { iw, ih, dw, dh } = computePoseSize(pDef, im, drawH);
+    // 统一各姿态原始实拍朝向（headDir === -1 的图水平校正至规范朝右，与 cat.facing 严格一致，告别动作切向跳变！）
+    const poseFlip = (pDef.headDir && pDef.headDir < 0) ? -1 : 1;
 
     ctx.save();
     ctx.globalAlpha = alpha;
+    if (poseFlip < 0) ctx.scale(-1, 1);
     // 为没有单独实拍的备用猫增加轻微姿态区分形变（如伸懒腰拉长、翻肚皮侧倾）
     if (!catDef.poses[desiredPose]) {
       if (desiredPose === 'stretch') ctx.scale(1.12, 0.90);
@@ -38644,7 +38699,7 @@ const ToyCat = (() => {
         const ny = (i + 0.5) / slices; // 0=头顶, 1=脚底
         const footAnchor = Math.pow(1 - ny, 1.35); // 脚底严格固定在地面！
         const prox = Math.exp(-Math.pow((ny - cat.petNormY) / 0.28, 2));
-        const ox = cat.petWarpX * cat.facing * footAnchor * (0.35 + prox * 0.85);
+        const ox = cat.petWarpX * (cat.facing * poseFlip) * footAnchor * (0.35 + prox * 0.85);
         const oy = Math.max(0, cat.petWarpY * 0.35 + cat.petPress * 4.5 * prox) * footAnchor;
         const wStretch = 1 + cat.petPress * prox * 0.045 * footAnchor;
         ctx.drawImage(
@@ -38659,14 +38714,15 @@ const ToyCat = (() => {
     ctx.restore();
   }
 
-  function drawCatFloorShadow(ctx) {
+  function drawCatFloorShadow(ctx, customX = null) {
     if (boxObj.active || (scratcher.active && (scratcher.lounging || cat.scratchMode === 'horiz'))) return;
     const g = getStageGeo();
     const altRatio = Math.max(0, Math.min(1, -cat.jumpY / 65));
     const jumpFactor = 1 - altRatio * 0.42;
     const widePose = cat.pose === 'bliss' || cat.pose === 'crouch' || cat.pose === 'belly' || cat.pose === 'stretch';
     const shW = g.catBaseH * (widePose ? 0.52 : 0.41) * (1 - altRatio * 0.22);
-    drawGroundedShadow(ctx, cat.x, cat.y + 2, shW, shW * 0.22, jumpFactor);
+    const sx = customX !== null ? customX : getClampedCatX(C(), cat.x, 1.0);
+    drawGroundedShadow(ctx, sx, cat.y + 2, shW, shW * 0.22, jumpFactor);
   }
 
   function drawLivingCat(ctx, skipFloorShadow = false) {
@@ -38721,9 +38777,10 @@ const ToyCat = (() => {
         const swatLift = cat.boxSwatT > 0 ? Math.sin(cat.boxSwatT * 14) * 12 : 0;
         const pDefCur = catDef.poses[resolvePoseKey(catDef, cat.pose)] || catDef.poses.idle;
         const effH = g.catBaseH * 0.80 * (pDefCur.scale || 1.0);
-        const headCenterOff = (cat.pose === 'bliss')
-          ? ((catDef.id === 'huihui' || catDef.id === 'diandian') ? 22 : 12)
-          : ((catDef.id === 'huihui' || catDef.id === 'diandian') ? (cat.pose === 'pounce' ? -8 : -14) : 0);
+        const headShift = (cat.pose === 'bliss')
+          ? ((catDef.id === 'huihui' || catDef.id === 'diandian') ? -20 : -14)
+          : (cat.pose === 'pounce' ? -8 : -10);
+        const headCenterOff = headShift * cat.facing;
         drawX = boxObj.x + headCenterOff + Math.sin(envTime * 3.0) * 2.0;
         // 按当前姿态实际身高精确锚定箱口：无论 bliss/idle/pounce/hide 均稳稳露出可爱大圆脸且 0 穿模！
         drawY = rimCenterY + effH * (0.98 - cat.boxPeekY * 0.44) - swatLift;
@@ -38744,11 +38801,16 @@ const ToyCat = (() => {
       drawGroundedShadow(ctx, drawX, drawY + 4, g.catBaseH * 0.28, g.catBaseH * 0.06, 0.28);
     }
 
-    // 顶部硬保护（按当前实际姿态高度计算，绝不把蜷卧在抓板上的小猫错误往下推离抓板！）
+    // 顶部 + 左右边缘硬保护（按当前姿态实际宽高计算：绝不把蜷卧抓板推离，也绝不让左转/右转或翻肚皮时猫头超出左右画面！）
     const curPDef = catDef.poses[resolvePoseKey(catDef, cat.pose)] || catDef.poses.idle;
-    const effCatH = g.catBaseH * (curPDef.scale || 1.0) * scaleMul;
+    const curIm = getImg(curPDef.src) || getImg(catDef.poses.idle.src);
+    const curSz = computePoseSize(curPDef, curIm, g.catBaseH);
+    const effCatH = curSz.dh * scaleMul;
     const minDrawY = Math.max(118, H * 0.145) + effCatH * 0.92;
     if (drawY < minDrawY) drawY = minDrawY;
+    if (!boxObj.active && !scratcher.active) {
+      drawX = getClampedCatX(catDef, drawX, scaleMul);
+    }
 
     ctx.translate(drawX, drawY);
     ctx.scale(cat.facing * sx * scaleMul, sy * scaleMul);
@@ -38803,7 +38865,7 @@ const ToyCat = (() => {
     if (!piles.length) return;
     const g = getStageGeo();
     ctx.save();
-    const nx = W - 64, ny = g.floorBot + 14;
+    const nx = W - 64, ny = Math.min(g.floorBot - 10, g.dockTop - 58);
     ctx.fillStyle = 'rgba(244, 232, 214, 0.54)';
     ctx.strokeStyle = 'rgba(182, 148, 110, 0.30)';
     ctx.lineWidth = 1.2;
@@ -39097,7 +39159,7 @@ const ToyCat = (() => {
     }
 
     // 顶部法式奶油名片 + 右侧「场景切换 / 月夜切换 / 纪念卡」（自动避让微信胶囊！）
-    const topY = Math.max(76, H * 0.115);
+    const topY = Math.max(58, H * 0.082);
     const c = C();
     const isNight = moonBlend > 0.5;
     const pillBg = isNight ? 'rgba(28, 36, 58, 0.86)' : 'rgba(255, 252, 247, 0.90)';
@@ -39278,21 +39340,23 @@ const ToyCat = (() => {
       ctx.restore();
     }
 
-    // 4. 轻量提示气泡（上移避让微信/H5 底部控制栏，窄屏不遮挡、长文自动适配不溢出）
-    if (cat.tipTimer > 0 && cat.tipText) {
-      const g = getStageGeo();
-      const a = Math.min(1, cat.tipTimer * 2.2);
+    // 4. 底部统一提示条（放回底部工具栏正上方黄金视线区，留 8px 清晰间距；有临时反馈优先显示，微信端结束后常驻显示当前道具玩法提示，海外端尊重顶部 #hintBar 不重复展示！）
+    const isOverseasUi = typeof window !== 'undefined' && !!window.POP_OVERSEAS_PLATFORM;
+    const activeTip = (cat.tipTimer > 0 && cat.tipText) ? cat.tipText : ((!isOverseasUi && T() && T().hint) ? T().hint : '');
+    if (activeTip) {
+      const a = (cat.tipTimer > 0 && cat.tipText) ? Math.min(1, cat.tipTimer * 2.2) : 0.96;
       ctx.globalAlpha = a;
-      ctx.font = '600 12px sans-serif';
-      const tw = Math.min(W - 32, ctx.measureText(cat.tipText).width + 28);
-      const isW = W > H * 1.15;
-      const ty = isW ? 116 : Math.min(H - 226, Math.max(g.homeY + 14, H * 0.71));
-      ctx.fillStyle = isNight ? 'rgba(28, 36, 58, 0.92)' : 'rgba(255, 253, 249, 0.93)';
-      ctx.beginPath(); ctx.roundRect((W - tw) * 0.5, ty, tw, 28, 14); ctx.fill();
-      ctx.strokeStyle = pillBd; ctx.stroke();
+      ctx.font = '600 11.5px sans-serif';
+      const tw = Math.min(W - 24, ctx.measureText(activeTip).width + 26);
+      const dockTop = getDockTopY();
+      const bh = 26;
+      const ty = Math.max(topY + 52, dockTop - bh - 8);
+      ctx.fillStyle = isNight ? 'rgba(28, 36, 58, 0.92)' : 'rgba(255, 253, 249, 0.94)';
+      ctx.beginPath(); ctx.roundRect((W - tw) * 0.5, ty, tw, bh, 13); ctx.fill();
+      ctx.strokeStyle = pillBd; ctx.lineWidth = 1; ctx.stroke();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = txtInk;
-      ctx.fillText(cat.tipText, W * 0.5, ty + 14, tw - 22);
+      ctx.fillText(activeTip, W * 0.5, ty + bh * 0.5 + 0.5, tw - 20);
     }
     ctx.restore();
   }
@@ -39402,7 +39466,7 @@ const ToyCat = (() => {
 
   function draw(ctx) {
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingQuality = 'medium';
     drawRoomBackground(ctx);
     // 真实 3D 纸箱前后分层遮挡：后翻盖在猫背后 -> 猫真坐进箱膛 -> 前箱壁盖住下半身！
     if (boxObj.active && cat.boxState === 'jump_in' && cat.boxEnterProg < 0.62) {
@@ -39471,7 +39535,11 @@ const ToyCat = (() => {
     get dark() { return moonlight; },
     get hint() { return T().hint; },
     init, resize, onDown, onMove, onUp, update, draw, renderUI, onAction,
-    onExit() { ptrDown = false; showReport = false; saveProgress(true); },
+    onExit() {
+      ptrDown = false;
+      showReport = false;
+      saveProgress(true);
+    },
   };
 })();
 

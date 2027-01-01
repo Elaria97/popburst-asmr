@@ -38526,42 +38526,46 @@ const ToyCat = (() => {
     const sc = S();
     const isWide = W > H * 1.15;
     const isOverseas = typeof window !== 'undefined' && !!window.POP_OVERSEAS_PLATFORM;
+    const wxBleed = G && G.__WX_BG_BLEED;
+    const bleedTop = wxBleed ? wxBleed.top : 22;
+    const bleedBot = wxBleed ? wxBleed.bot : 12;
+    const fullH = H + bleedTop + bleedBot;
     const bg = (!isWide && isOverseas && sc.srcPort ? getImg(sc.srcPort) : null) || getImg(sc.src);
     if (bg) {
       const iw = bg.naturalWidth || 1280, ih = bg.naturalHeight || 720;
       const isPortImg = ih > iw;
-      // 竖屏原生 9:16 高清图仅留 2% 微动裕度（零二次放大发糊），横屏图保持自然铺满
-      const scale = Math.max(W / iw, H / ih) * (isWide ? 1.06 : (isPortImg ? 1.02 : 1.18));
+      // 竖屏原生 9:16 高清图贴合全屏含刘海与底部安全区出血（零白边、零二次放大发糊），横屏图自然铺满
+      const scale = Math.max(W / iw, fullH / ih) * (isWide ? 1.06 : (isPortImg ? 1.02 : 1.18));
       const dw = iw * scale, dh = ih * scale;
       const driftX = Math.sin(envTime * 0.25) * 2.5;
       const offY = H * (isWide ? (sc.offYW ?? -0.025) : (isPortImg ? 0 : (sc.offYP ?? -0.055)));
-      const bgY = Math.min(0, Math.max(H - dh, (H - dh) * 0.5 + offY));
+      const bgY = Math.min(-bleedTop, Math.max(H + bleedBot - dh, -bleedTop + (fullH - dh) * 0.5 + offY));
       ctx.drawImage(bg, (W - dw) * 0.5 + driftX, bgY, dw, dh);
     } else {
-      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      const grad = ctx.createLinearGradient(0, -bleedTop, 0, H + bleedBot);
       grad.addColorStop(0, '#EAF2F8'); grad.addColorStop(1, '#DFCEBA');
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = grad; ctx.fillRect(-6, -bleedTop - 6, W + 12, fullH + 12);
     }
 
     ctx.save();
-    // 日光柔和无硬边光晕 vs 月夜清冷月光滤镜
+    // 日光柔和无硬边光晕 vs 月夜清冷月光滤镜（同覆盖顶/底安全区，夜色零接缝）
     if (moonBlend > 0.02) {
       ctx.fillStyle = `rgba(18, 30, 56, ${(0.54 * moonBlend).toFixed(3)})`;
-      ctx.fillRect(0, 0, W, H);
-      const mg = ctx.createRadialGradient(W * 0.52, H * 0.28, 12, W * 0.52, H * 0.36, Math.max(W, H) * 0.55);
+      ctx.fillRect(-6, -bleedTop - 6, W + 12, fullH + 12);
+      const mg = ctx.createRadialGradient(W * 0.52, H * 0.28, 12, W * 0.52, H * 0.36, Math.max(W, fullH) * 0.55);
       mg.addColorStop(0, `rgba(186, 214, 255, ${(0.22 * moonBlend).toFixed(3)})`);
       mg.addColorStop(0.5, `rgba(120, 165, 235, ${(0.08 * moonBlend).toFixed(3)})`);
       mg.addColorStop(1, 'rgba(20, 35, 70, 0)');
-      ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = mg; ctx.fillRect(-6, -bleedTop - 6, W + 12, fullH + 12);
     }
     if (moonBlend < 0.98) {
       const sway = Math.sin(envTime * 0.55) * 12;
       const dayA = 1 - moonBlend;
-      const sunG = ctx.createRadialGradient(W * 0.50 + sway, H * 0.32, 12, W * 0.50 + sway, H * 0.42, Math.max(W, H) * 0.52);
+      const sunG = ctx.createRadialGradient(W * 0.50 + sway, H * 0.32, 12, W * 0.50 + sway, H * 0.42, Math.max(W, fullH) * 0.52);
       sunG.addColorStop(0, `rgba(255, 248, 226, ${(0.16 * dayA).toFixed(3)})`);
       sunG.addColorStop(0.45, `rgba(255, 236, 194, ${(0.06 * dayA).toFixed(3)})`);
       sunG.addColorStop(1, 'rgba(255, 224, 168, 0)');
-      ctx.fillStyle = sunG; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = sunG; ctx.fillRect(-6, -bleedTop - 6, W + 12, fullH + 12);
     }
 
     // 氛围飘浮物（樱花庭院飘柔粉花瓣 / 月夜飘暖黄萤火虫 / 日光飘微光尘埃）

@@ -1,4 +1,4 @@
-/* PopBurst ASMR Overseas Toys Bundle (v9.0.33) */
+/* PopBurst ASMR Overseas Toys Bundle (v9.0.34) */
 
 ;/*=== toys_squishy.js ===*/
 /* 玩法 1 · 超仿真脆皮捏捏 V6（实拍热封磨砂 OPP 袋 + 局部酥皮破壳流沙 + 真实变宽粘稠拉丝 + 一键撕袋直捏 + 微震动反馈）
@@ -10176,29 +10176,30 @@ const ToySlime = (() => {
       }
       ctx.lineTo(cx + p[b].rx + ox, cy + p[b].ry + oy);
     }
-    ctx.filter = 'blur(5.2px)';
+    function strokeFeathered(drawFn, baseW, baseAlpha, spreadPx) {
+      const passes = [
+        { addW: spreadPx * 1.45, mulW: 1.0, a: 0.22 },
+        { addW: spreadPx * 0.65, mulW: 1.0, a: 0.38 },
+        { addW: 0, mulW: 0.78, a: 0.62 },
+      ];
+      for (const ps of passes) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, baseAlpha * ps.a));
+        ctx.lineWidth = Math.max(1, baseW * ps.mulW + ps.addW);
+        drawFn();
+        ctx.stroke();
+      }
+    }
     ctx.strokeStyle = t.swirlShadow;
     for (const s of segs) {
-      ctx.globalAlpha = sw.alpha * s.alphaMul * 0.82;
-      ctx.lineWidth = sw.maxW * s.wMul * 1.18;
-      traceSeg(s.a, s.b, 5, 6);
-      ctx.stroke();
+      strokeFeathered(() => traceSeg(s.a, s.b, 5, 6), sw.maxW * s.wMul * 1.18, sw.alpha * s.alphaMul * 0.82, 5.2);
     }
-    ctx.filter = 'blur(3.8px)';
     ctx.strokeStyle = t.swirlMid;
     for (const s of segs) {
-      ctx.globalAlpha = sw.alpha * s.alphaMul * 0.94;
-      ctx.lineWidth = sw.maxW * s.wMul;
-      traceSeg(s.a, s.b, 0, 0);
-      ctx.stroke();
+      strokeFeathered(() => traceSeg(s.a, s.b, 0, 0), sw.maxW * s.wMul, sw.alpha * s.alphaMul * 0.94, 3.8);
     }
-    ctx.filter = 'blur(2.4px)';
     ctx.strokeStyle = t.swirlHi;
     for (const s of segs) {
-      ctx.globalAlpha = sw.alpha * s.alphaMul * 0.88;
-      ctx.lineWidth = sw.maxW * s.wMul * 0.50;
-      traceSeg(s.a, s.b, -2.5, -2.5);
-      ctx.stroke();
+      strokeFeathered(() => traceSeg(s.a, s.b, -2.5, -2.5), sw.maxW * s.wMul * 0.50, sw.alpha * s.alphaMul * 0.88, 2.4);
     }
     ctx.restore();
   }
@@ -10361,40 +10362,55 @@ const ToySlime = (() => {
       drawSoftSwirl(ctx, sw, t);
     }
 
-    // 4c. 折叠揉入后的饱满奶油软褶
+    // 4c. 折叠揉入后的饱满奶油软褶（多层羽化柔边，100% 兼容微信真机 2D Canvas，零 ctx.filter）
     for (const pl of foldPleats) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(pl.ang);
-      ctx.globalAlpha = pl.life * 0.68;
       ctx.lineCap = 'round';
-      ctx.filter = 'blur(3.6px)';
+      const baseA = pl.life * 0.68;
+      const pleatPasses = [
+        { addW: 5.4, a: 0.22 },
+        { addW: 2.2, a: 0.38 },
+        { addW: -1.8, a: 0.60 },
+      ];
       ctx.strokeStyle = t.dimpleDark;
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.moveTo(-baseR * 0.68, pl.offset + 5);
-      ctx.bezierCurveTo(-baseR * 0.25, pl.offset + pl.wave + 5, baseR * 0.25, pl.offset - pl.wave + 5, baseR * 0.68, pl.offset + 5);
-      ctx.stroke();
+      for (const pp of pleatPasses) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, baseA * pp.a));
+        ctx.lineWidth = Math.max(2, 14 + pp.addW);
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.68, pl.offset + 5);
+        ctx.bezierCurveTo(-baseR * 0.25, pl.offset + pl.wave + 5, baseR * 0.25, pl.offset - pl.wave + 5, baseR * 0.68, pl.offset + 5);
+        ctx.stroke();
+      }
       ctx.strokeStyle = t.swirlHi;
-      ctx.lineWidth = 11;
-      ctx.beginPath();
-      ctx.moveTo(-baseR * 0.66, pl.offset - 3);
-      ctx.bezierCurveTo(-baseR * 0.25, pl.offset + pl.wave - 3, baseR * 0.25, pl.offset - pl.wave - 3, baseR * 0.66, pl.offset - 3);
-      ctx.stroke();
+      for (const pp of pleatPasses) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, baseA * pp.a));
+        ctx.lineWidth = Math.max(2, 11 + pp.addW);
+        ctx.beginPath();
+        ctx.moveTo(-baseR * 0.66, pl.offset - 3);
+        ctx.bezierCurveTo(-baseR * 0.25, pl.offset + pl.wave - 3, baseR * 0.25, pl.offset - pl.wave - 3, baseR * 0.66, pl.offset - 3);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
-    // 4d. 柔焦厚膏刮抹沟槽（双侧卷起冰淇淋奶油脊 + 深凹槽；复用离屏画布合并单次 blur，消除百次逐笔高斯模糊卡顿）
+    // 4d. 柔焦厚膏刮抹沟槽（双侧卷起冰淇淋奶油脊 + 深凹槽；0.5× 离屏半采样双线性柔化 + 羽化描边，100% 兼容微信真机且零 ctx.filter 卡顿）
     if (smears.length > 0) {
       const box = Math.max(120, Math.ceil(baseR * 3.2));
       const half = box * 0.5;
+      const sScale = 0.5;
+      const smallBox = Math.max(64, Math.ceil(box * sScale));
       if (!draw._smearCv) draw._smearCv = document.createElement('canvas');
-      if (draw._smearCv.width !== box || draw._smearCv.height !== box) {
-        draw._smearCv.width = box;
-        draw._smearCv.height = box;
+      if (draw._smearCv.width !== smallBox || draw._smearCv.height !== smallBox) {
+        draw._smearCv.width = smallBox;
+        draw._smearCv.height = smallBox;
       }
       const sctx = draw._smearCv.getContext('2d');
-      sctx.clearRect(0, 0, box, box);
+      sctx.save();
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.clearRect(0, 0, smallBox, smallBox);
+      sctx.scale(sScale, sScale);
       sctx.lineCap = 'round';
       for (const sm of smears) {
         const x1 = half + sm.rx1, y1 = half + sm.ry1;
@@ -10404,30 +10420,37 @@ const ToySlime = (() => {
         if (len < 0.5) continue;
         const nx = -dy / len, ny = dx / len;
         const halfW = sm.w * 0.48;
-        sctx.globalAlpha = sm.life * 0.88;
+        const baseA = sm.life * 0.88;
+        // 羽化奶油脊高光
         sctx.strokeStyle = t.smearRidge;
-        sctx.lineWidth = 7.5;
-        sctx.beginPath();
-        sctx.moveTo(x1 + nx * halfW, y1 + ny * halfW);
-        sctx.lineTo(x2 + nx * halfW, y2 + ny * halfW);
-        sctx.stroke();
+        sctx.globalAlpha = baseA * 0.36;
+        sctx.lineWidth = 11.5;
+        sctx.beginPath(); sctx.moveTo(x1 + nx * halfW, y1 + ny * halfW); sctx.lineTo(x2 + nx * halfW, y2 + ny * halfW); sctx.stroke();
+        sctx.globalAlpha = baseA * 0.68;
+        sctx.lineWidth = 6.5;
+        sctx.beginPath(); sctx.moveTo(x1 + nx * halfW, y1 + ny * halfW); sctx.lineTo(x2 + nx * halfW, y2 + ny * halfW); sctx.stroke();
+        // 羽化外缘柔影
         sctx.strokeStyle = t.swirlShadow;
-        sctx.lineWidth = 5.5;
-        sctx.beginPath();
-        sctx.moveTo(x1 - nx * halfW, y1 - ny * halfW);
-        sctx.lineTo(x2 - nx * halfW, y2 - ny * halfW);
-        sctx.stroke();
+        sctx.globalAlpha = baseA * 0.34;
+        sctx.lineWidth = 9.0;
+        sctx.beginPath(); sctx.moveTo(x1 - nx * halfW, y1 - ny * halfW); sctx.lineTo(x2 - nx * halfW, y2 - ny * halfW); sctx.stroke();
+        sctx.globalAlpha = baseA * 0.62;
+        sctx.lineWidth = 4.8;
+        sctx.beginPath(); sctx.moveTo(x1 - nx * halfW, y1 - ny * halfW); sctx.lineTo(x2 - nx * halfW, y2 - ny * halfW); sctx.stroke();
+        // 羽化主沟槽
         sctx.strokeStyle = t.smearGroove;
-        sctx.lineWidth = sm.w * 0.72;
-        sctx.beginPath();
-        sctx.moveTo(x1, y1);
-        sctx.lineTo(x2, y2);
-        sctx.stroke();
+        sctx.globalAlpha = baseA * 0.32;
+        sctx.lineWidth = sm.w * 0.92;
+        sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.stroke();
+        sctx.globalAlpha = baseA * 0.66;
+        sctx.lineWidth = sm.w * 0.62;
+        sctx.beginPath(); sctx.moveTo(x1, y1); sctx.lineTo(x2, y2); sctx.stroke();
       }
-      sctx.globalAlpha = 1;
+      sctx.restore();
       ctx.save();
-      ctx.filter = 'blur(2.5px)';
-      ctx.drawImage(draw._smearCv, cx - half, cy - half, box, box);
+      ctx.imageSmoothingEnabled = true;
+      try { ctx.imageSmoothingQuality = 'high'; } catch (_) {}
+      ctx.drawImage(draw._smearCv, 0, 0, smallBox, smallBox, cx - half, cy - half, box, box);
       ctx.restore();
     }
 
@@ -37266,6 +37289,18 @@ const ToyCat = (() => {
       localStorage.setItem(SAVE_KEY, JSON.stringify(stats));
       localStorage.setItem(SCENE_KEY, JSON.stringify({ sceneIdx, moonlight, petHandStyle }));
     } catch (_) {}
+    try {
+      if (typeof window !== 'undefined' && window.PopOverseasSDK && window.PopOverseasSDK.syncStorage) {
+        window.PopOverseasSDK.syncStorage(!!force);
+      }
+    } catch (_) {}
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('popasmr:cloudsync', () => {
+      loadSave();
+      try { host && host.refreshUI && host.refreshUI(); } catch (_) {}
+    });
   }
 
   function isCatUnlocked(c) { return !!(c && (c.free || unlockedCats[c.id])); }

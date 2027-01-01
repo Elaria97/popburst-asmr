@@ -2880,3 +2880,125 @@ body.dark .lang-opt.on {
   border-color: #818CF8;
 }
 body.dark .lang-opt.on .l-chk { color: #C7D2FE; }
+/* === V9.0.34: Playgama Banner Safe Zone (Rule 2.3.2 zero-overlap) + Challenge Result Action Card === */
+@media (max-width: 1199px) {
+  html.has-pg-banner #lobby {
+    padding-bottom: max(68px, 12vh) !important;
+  }
+}
+.chal-result-card {
+  position: absolute;
+  left: 50%;
+  bottom: 138px;
+  transform: translateX(-50%);
+  z-index: 26;
+  width: min(352px, calc(100% - 24px));
+  padding: 11px 13px 11px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid rgba(14, 165, 233, 0.35);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.chal-result-card.hide { display: none !important; }
+.chal-result-card .cr-x {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.18);
+  color: #475569;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.chal-result-card .cr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 26px;
+  font: 800 13.5px/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #0F172A;
+}
+.chal-result-card .cr-head span {
+  font-size: 12px;
+  color: #0284C7;
+  background: #E0F2FE;
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.chal-result-card .cr-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.chal-result-card .cr-dot {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 999px;
+  background: #E2E8F0;
+}
+.chal-result-card .cr-dot.on {
+  background: linear-gradient(90deg, #10B981, #0EA5E9);
+}
+.chal-result-card .cr-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chal-result-card .cr-acts .act-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px !important;
+  font-size: 12.5px !important;
+}
+.chal-result-card .cr-ad-btn {
+  background: linear-gradient(135deg, #F59E0B, #EC4899) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 3px 10px rgba(236, 72, 153, 0.30) !important;
+}
+.chal-result-card .cr-jump {
+  border: 1px dashed rgba(139, 92, 246, 0.45);
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: linear-gradient(135deg, #F5F3FF, #FDF2F8);
+  color: #5B21B6;
+  font: 700 11.5px/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
+  cursor: pointer;
+  text-align: center;
+}
+.chal-result-card .cr-jump em {
+  font-style: normal;
+  background: #FEF3C7;
+  color: #B45309;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  font-size: 10px;
+}
+@media (max-height: 480px) {
+  .chal-result-card {
+    bottom: 74px;
+    width: min(440px, calc(100% - 20px));
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .chal-result-card .cr-acts {
+    flex-direction: row;
+  }
+  .chal-result-card .cr-acts .act-btn {
+    flex: 1 1 0;
+    min-height: 30px;
+    font-size: 11px !important;
+    padding: 5px 6px !important;
+  }
+}

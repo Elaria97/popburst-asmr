@@ -37451,7 +37451,7 @@ const ToyCat = (() => {
     const g = getStageGeo();
     toolId = nextTool;
     cat.boxState = 'out'; cat.boxEnterProg = 1; cat.boxPeekY = 0; cat.boxTargetPeek = 0; cat.boxSwatT = 0;
-    cat.eatT = 0; cat.eatingTreat = null; cat.scratchStrokeCnt = 0;
+    cat.eatT = 0; cat.eatingTreat = null; cat.scratchStrokeCnt = 0; cat.scratchMode = 'horiz';
     cat.nuzzleT = 0; cat.nuzzleKind = '';
     cat.jumping = false; cat.jumpY = 0;
     cat.y = clampGroundY(cat.y);
@@ -37528,6 +37528,53 @@ const ToyCat = (() => {
     host && host.refreshUI && host.refreshUI();
   }
 
+  function syncCatToCurrentTool(target) {
+    const g = getStageGeo();
+    particles = particles.filter(p => p.kind !== 'hair');
+    cat.brushProg = 0;
+    cat.nuzzleT = 0; cat.nuzzleKind = '';
+    cat.eatT = 0; cat.eatingTreat = null;
+    cat.jumping = false; cat.jumpY = 0; cat.poseHold = 0;
+    cat.squashX = 1.09; cat.squashY = 0.91;
+    if (toolId === 'scratch') {
+      scratcher.lounging = false;
+      scratcher.meter = 0;
+      scratcher.marks = [];
+      scratcher.shake = 0;
+      cat.scratchStrokeCnt = 0;
+      cat.scratchMode = 'horiz';
+      cat.x = scratcher.x - 18;
+      cat.y = clampGroundY(scratcher.y - 16);
+      cat.targetX = cat.x;
+      cat.targetY = cat.y;
+      cat.facing = 1;
+      setCatPose('stretch', 1.2);
+    } else if (toolId === 'box') {
+      cat.x = Math.max(g.minX, boxObj.x - 95);
+      cat.y = clampGroundY(boxObj.y - 6);
+      cat.targetX = boxObj.x;
+      cat.targetY = clampGroundY(boxObj.y - 8);
+      cat.facing = 1;
+      cat.boxState = 'jump_in';
+      cat.boxEnterProg = 0;
+      cat.boxPeekY = 0.72;
+      cat.boxTargetPeek = 0.78;
+      cat.boxSwatT = 0;
+      setCatPose('pounce', 0.65);
+    } else {
+      if (toolId === 'fish') { fish.hugged = false; fish.held = false; }
+      if (toolId === 'mouse') { mouse.caught = false; }
+      cat.y = clampGroundY(cat.y);
+      setCatPose('idle', 0.6);
+    }
+    cat.prevPose = cat.pose;
+    cat.poseBlend = 1;
+    speakMeow('greet', 0, 0);
+    host && host.burst && host.burst(cat.x, cat.y - g.catBaseH * 0.5, target.eyeCol, 18);
+    showBubbleTip(target.greetLine, 2.8);
+    host && host.refreshUI && host.refreshUI();
+  }
+
   function unlockCatViaAd(targetIdx) {
     const target = CATS[targetIdx];
     if (!target) return;
@@ -37535,13 +37582,9 @@ const ToyCat = (() => {
       unlockedCats[target.id] = true;
       catIdx = targetIdx;
       saveProgress(true);
-      const g = getStageGeo();
       try { ASMR.giftFanfare(0); } catch (_) {}
-      speakMeow('happy', 0, 0);
-      host && host.burst && host.burst(g.cx, g.homeY - g.catBaseH * 0.45, target.eyeCol, 28);
       host && host.toast && host.toast(`✨ 已永久领养「${target.name}（${target.breed}）」！`, 2400);
-      showBubbleTip(target.greetLine, 2.8);
-      host && host.refreshUI && host.refreshUI();
+      syncCatToCurrentTool(target);
     };
     if (host && typeof host.showRewardAd === 'function') {
       host.showRewardAd({
@@ -37715,6 +37758,7 @@ const ToyCat = (() => {
           return;
         }
         scratcher.lounging = false; scratcher.meter = 0; scratcher.marks = [];
+        cat.scratchStrokeCnt = 0; cat.scratchMode = 'horiz'; cat.nuzzleT = 0; cat.nuzzleKind = '';
       }
       performScratchStroke(x, y, 0.85, pan);
     } else if (toolId === 'brush') {
@@ -37784,9 +37828,9 @@ const ToyCat = (() => {
   function performScratchStroke(x, y, intensity, pan, isVertical = false) {
     scratcher.shake = Math.min(1, scratcher.shake + 0.45);
     cat.scratchStrokeCnt++;
-    // 3 种真实猫抓动态轮番切换：① 横趴波浪抓板伸懒腰 ② 站立双爪竖抓剑麻柱 ③ 侧躺撒娇抱住猫抓柱蹭蹭！
-    const mod = cat.scratchStrokeCnt % 4;
-    const mode = isVertical ? 'upright' : (mod === 2 ? 'hug_post' : (mod === 0 ? 'upright' : 'horiz'));
+    // 3 种真实猫抓动态按 4 下节奏平滑轮换（不再每划一下就闪切）：① 横趴波浪抓板伸懒腰 ② 站立双爪竖抓剑麻柱 ③ 侧躺撒娇抱住猫抓柱蹭蹭！
+    const phase = Math.floor((cat.scratchStrokeCnt - 1) / 4) % 4;
+    const mode = isVertical ? 'upright' : (phase === 1 ? 'upright' : (phase === 2 ? 'hug_post' : 'horiz'));
     cat.scratchMode = mode;
     if (mode === 'hug_post') {
       cat.targetX = scratcher.x - 6;
@@ -37799,13 +37843,13 @@ const ToyCat = (() => {
       cat.targetX = scratcher.x - 34;
       cat.targetY = clampGroundY(scratcher.y - 12);
       cat.facing = 1;
-      setCatPose('pounce', 0.65);
+      setCatPose('pounce', 0.95);
       cat.leanX = 8; cat.squashX = 0.92; cat.squashY = 1.07;
     } else {
       cat.targetX = scratcher.x - 14;
       cat.targetY = clampGroundY(scratcher.y - 16);
       cat.facing = 1;
-      setCatPose('stretch', 0.65);
+      setCatPose('stretch', 0.95);
       cat.leanX = (cat.scratchStrokeCnt % 2 === 0) ? 10 : -4;
       cat.squashX = 1.06; cat.squashY = 0.94;
     }
@@ -37816,7 +37860,8 @@ const ToyCat = (() => {
     scratcher.marks.push({ x: mx, y: my, len: 18 + Math.random() * 14, ang: mode !== 'horiz' ? -1.15 : (-0.25 + (Math.random() - 0.5) * 0.2) });
     if (scratcher.marks.length > 26) scratcher.marks.shift();
     spawnCardboardShreds(scratcher.x + mx * 0.6, scratcher.y - 26, 7);
-    scratcher.meter = Math.min(1, scratcher.meter + 0.14);
+    // 延长磨爪享受时长：单次递增 0.045（约 23 下 / 5~7 秒沉浸爽抓后才满槽躺床打盹！）
+    scratcher.meter = Math.min(1, scratcher.meter + 0.045);
     if (scratcher.meter >= 1 && !scratcher.lounging) {
       scratcher.lounging = true;
       cat.nuzzleKind = 'scratch_nap'; cat.nuzzleT = 5.0;
@@ -37912,7 +37957,7 @@ const ToyCat = (() => {
       ball.pullX = x; ball.pullY = y;
       setCatPose('crouch', 0.5);
     } else if (toolId === 'scratch' && !scratcher.lounging && dist > 4) {
-      if (now - lastScratchT > 175) {
+      if (now - lastScratchT > 220) {
         lastScratchT = now;
         performScratchStroke(x, y, Math.min(1, dist / 16), pan, Math.abs(dy) > Math.abs(dx) * 1.25);
       }
@@ -39203,18 +39248,7 @@ const ToyCat = (() => {
         return;
       }
       catIdx = idx;
-      // 切换猫咪时立刻清理上一只猫飘在空中的浮毛粒子（底部毛团按每只猫独立隔离，绝不串毛！）
-      particles = particles.filter(p => p.kind !== 'hair');
-      cat.brushProg = 0;
-      const g = getStageGeo();
-      cat.squashX = 1.09; cat.squashY = 0.91;
-      cat.jumping = false; cat.jumpY = 0;
-      cat.y = clampGroundY(cat.y);
-      setCatPose('idle', 0.6);
-      speakMeow('greet', 0, 0);
-      host && host.burst && host.burst(cat.x, cat.y - g.catBaseH * 0.5, target.eyeCol, 18);
-      showBubbleTip(target.greetLine, 2.8);
-      host && host.refreshUI && host.refreshUI();
+      syncCatToCurrentTool(target);
     } else if (act === 'catTool') {
       showReport = false;
       resetSceneForTool(val || 'pet');
